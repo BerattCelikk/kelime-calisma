@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kelime">
+  <rect width="512" height="512" rx="112" fill="#1f5d4c"/>
+  <rect x="64" y="64" width="384" height="384" rx="72" fill="#fffcf6" opacity=".08"/>
+  <text x="256" y="348" text-anchor="middle" font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif" font-weight="700" font-size="300" fill="#fbf6ea">K</text>
+  <circle cx="392" cy="128" r="26" fill="#e0a45c"/>
+</svg>

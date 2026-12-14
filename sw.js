@@ -1,0 +1,72 @@
+/* Kelime — çevrimdışı önbellek (service worker)
+   Dosyaları önbellekten sunar, arka planda günceller. */
+var VERSION = 'v1';
+var CACHE = 'kelime-' + VERSION;
+var SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/css/style.css',
+  './assets/js/app.js',
+  './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/data/en-b2.js',
+  './assets/data/en-c1.js',
+  './assets/data/en-ielts.js',
+  './assets/data/de-a1.js',
+  './assets/data/de-a2.js',
+  './assets/data/de-b1.js'
+];
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(function (cache) {
+        return cache.addAll(SHELL.map(function (p) { return new URL(p, self.location).href; }));
+      })
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys()
+      .then(function (keys) {
+        return Promise.all(keys.map(function (k) {
+          if (k.indexOf('kelime-') === 0 && k !== CACHE) return caches.delete(k);
+          return null;
+        }));
+      })
+      .then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith((async function () {
+    var cache = await caches.open(CACHE);
+    var cached = await cache.match(req, { ignoreSearch: true });
+    var fresh = fetch(req).then(function (res) {
+      if (res && res.ok && url.search === '' && !/\/sw\.js$/.test(url.pathname)) cache.put(req, res.clone());
+      return res;
+    }).catch(function () { return null; });
+
+    if (cached) return cached;
+
+    var res = await fresh;
+    if (res) return res;
+
+    if (req.mode === 'navigate') {
+      var fallback = await cache.match(new URL('./index.html', self.location).href);
+      if (fallback) return fallback;
+    }
+    return new Response('Çevrimdışısınız.', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  })());
+});
