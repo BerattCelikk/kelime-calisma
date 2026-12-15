@@ -4,9 +4,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 
 ## Özellikler
 
-- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime)
+- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (352 kelime)
 - **Almanca:** A1 (382 kelime), A2 (396 kelime), B1 (387 kelime), B2 (181 kelime) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 2215 kelime
+- **Toplam:** 2567 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
@@ -78,6 +78,7 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `en-b2.js` | İngilizce B2 |
 | `en-c1.js` | İngilizce C1 |
 | `en-ielts.js` | IELTS akademik |
+| `en-ielts2.js` | IELTS+ ileri akademik |
 | `de-a1.js` | Almanca A1 |
 | `de-a2.js` | Almanca A2 |
 | `de-b1.js` | Almanca B1 |
@@ -97,7 +98,7 @@ Yeni bir seviye eklemek için `assets/data/` altına dosyayı koyun, `index.html
 
 ## Veri kaynakları
 
-Kelimeler ve anlamlar; Oxford 5000 (B2/C1), Coxhead Akademik Kelime Listesi (IELTS), Goethe-Institut A1/A2/B1 kelime listeleri ve IELTS akademik konu başlıkları (çevre, eğitim, sağlık, teknoloji, ekonomi, şehir) esas alınarak derlenmiştir. Türkçe karşılıklar tek tek elden yazılmıştır.
+Kelimeler ve anlamlar; Oxford 5000 (B2/C1), Coxhead Akademik Kelime Listesi (IELTS ve IELTS+), Goethe-Institut A1/A2/B1 kelime listeleri ve IELTS akademik konu başlıkları (çevre, eğitim, sağlık, teknoloji, ekonomi, şehir) esas alınarak derlenmiştir. Türkçe karşılıklar tek tek elden yazılmıştır.
 
 ## Klasör yapısı
 

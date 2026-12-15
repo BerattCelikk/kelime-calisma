@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v5';
+var VERSION = 'v6';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -17,6 +17,7 @@ var SHELL = [
   './assets/data/en-b2.js',
   './assets/data/en-c1.js',
   './assets/data/en-ielts.js',
+  './assets/data/en-ielts2.js',
   './assets/data/de-a1.js',
   './assets/data/de-a2.js',
   './assets/data/de-b1.js',
