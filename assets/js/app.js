@@ -45,6 +45,11 @@
     { id: 'wrong', label: 'Yanlışlar' },
     { id: 'fav', label: 'Favoriler' }
   ];
+  var THEMES = [
+    { id: 'system', label: 'Sistem' },
+    { id: 'light', label: 'Açık' },
+    { id: 'dark', label: 'Koyu' }
+  ];
 
   var CAN_SPEAK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 
@@ -109,7 +114,7 @@
       daily: { date: todayStr(), count: 0 },
       days: {},
       lastLang: 'en',
-      settings: { goal: 20, qtype: 'choice' }
+      settings: { goal: 20, qtype: 'choice', theme: 'system' }
     };
   }
 
@@ -134,6 +139,7 @@
     if (typeof d.settings.goal !== 'number' || !(d.settings.goal >= 1)) d.settings.goal = 20;
     if (d.settings.goal > 500) d.settings.goal = 500;
     if (!QTYPES[d.settings.qtype]) d.settings.qtype = 'choice';
+    if (d.settings.theme !== 'light' && d.settings.theme !== 'dark') d.settings.theme = 'system';
     d.v = 2;
     return d;
   }
@@ -152,6 +158,14 @@
   }
 
   var db = loadDB();
+
+  function applyTheme() {
+    var t = (db.settings && db.settings.theme) || 'system';
+    var root = document.documentElement;
+    if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t);
+    else root.removeAttribute('data-theme');
+  }
+  applyTheme();
 
   function getGoal() { return db.settings.goal || 20; }
 
@@ -522,6 +536,7 @@
     var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {} };
     var known = 0;
     for (var i = 0; i < arr.length; i++) if (st.known && st.known[arr[i].w]) known++;
+    var favCount = st.fav ? Object.keys(st.fav).length : 0;
     return '<section class="view" data-view="list">' +
       '<header class="sub-top">' +
         '<button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">' + ICON_BACK + '</button>' +
@@ -533,6 +548,7 @@
           return '<button class="qtype-chip' + (state.listFilter === fl.id ? ' is-on' : '') + '" aria-pressed="' + (state.listFilter === fl.id) + '" data-act="filter" data-filter="' + fl.id + '">' + fl.label + '</button>';
         }).join('') +
       '</div>' +
+      (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run" data-level="' + lv.id + '">Favorileri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
       '<ul class="word-list" id="word-list">' + listItemsHTML(lv) + '</ul>' +
     '</section>';
   }
@@ -634,6 +650,7 @@
         '<h3 class="panel-title">Zayıf kelimeler</h3>' +
         '<p class="panel-desc">En çok yanlış yapılanlar önce gelir.</p>' +
         weakHTML +
+        (weak.length ? '<button class="btn btn-ghost run-btn" data-act="weak-run">Zayıf kelimeleri çalış (' + Math.min(weak.length, ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Güçlü kelimeler</h3>' +
@@ -649,6 +666,10 @@
     var presets = GOAL_PRESETS.map(function (g) {
       return '<button class="qtype-chip' + (g === goal ? ' is-on' : '') + '" aria-pressed="' + (g === goal) + '" data-act="goal" data-goal="' + g + '">' + g + ' soru</button>';
     }).join('');
+    var curTheme = db.settings.theme || 'system';
+    var themes = THEMES.map(function (t) {
+      return '<button class="qtype-chip' + (t.id === curTheme ? ' is-on' : '') + '" aria-pressed="' + (t.id === curTheme) + '" data-act="theme" data-theme="' + t.id + '">' + t.label + '</button>';
+    }).join('');
     return '<section class="view" data-view="settings">' +
       '<header class="sub-top">' +
         '<button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">' + ICON_BACK + '</button>' +
@@ -658,6 +679,11 @@
         '<h3 class="panel-title">Günlük hedef</h3>' +
         '<p class="panel-desc">Günde kaç soru çözmek istiyorsun?</p>' +
         '<div class="qtype-row">' + presets + '</div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Görünüm</h3>' +
+        '<p class="panel-desc">Tema seç. “Sistem” telefonun açık/koyu ayarını izler.</p>' +
+        '<div class="qtype-row">' + themes + '</div>' +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Yedekleme</h3>' +
@@ -869,6 +895,27 @@
         .slice(0, ROUND)
         .map(function (e) { return { e: e, levelId: levelId }; });
       title = LANGS[lang].label + ' · ' + lv.code + ' tekrar';
+    } else if (mode === 'fav') {
+      var stF = lstate(levelId);
+      items = shuffle(data(levelId).filter(function (e) { return stF.fav && stF.fav[e.w]; }))
+        .slice(0, ROUND)
+        .map(function (e) { return { e: e, levelId: levelId }; });
+      title = LANGS[lang].label + ' · ' + lv.code + ' favoriler';
+    } else if (mode === 'weak') {
+      var poolW = [];
+      langLevels(lang).forEach(function (l) {
+        var stW = db.levels[l.id];
+        if (!stW || !stW.srs) return;
+        data(l.id).forEach(function (e) {
+          var s = stW.srs[e.w];
+          if (!(stW.known && stW.known[e.w]) && s && (s.bad || 0) >= 1) {
+            poolW.push({ e: e, levelId: l.id, weight: (s.bad || 0) - (s.ok || 0) * 0.1 });
+          }
+        });
+      });
+      poolW.sort(function (a, b) { return b.weight - a.weight; });
+      items = poolW.slice(0, ROUND);
+      title = LANGS[lang].label + ' · Zayıf kelimeler';
     } else {
       var st = lstate(levelId);
       var all = data(levelId);
@@ -1116,6 +1163,17 @@
     if (act === 'mix') { startLevelQuiz(el.dataset.level || langLevels(state.lang)[0].id, 'mixed'); return; }
     if (act === 'review') { startLevelQuiz(el.dataset.level, 'review'); return; }
     if (act === 'list') { openList(el.dataset.level); return; }
+    if (act === 'fav-run') { startLevelQuiz(el.dataset.level, 'fav'); return; }
+    if (act === 'weak-run') { startLevelQuiz(langLevels(state.lang)[0].id, 'weak'); return; }
+    if (act === 'theme') {
+      var th = el.dataset.theme;
+      if (th !== 'system' && th !== 'light' && th !== 'dark') return;
+      db.settings.theme = th;
+      saveDB();
+      applyTheme();
+      render();
+      return;
+    }
     if (act === 'filter') {
       var fl = el.dataset.filter;
       if (!fl) return;
@@ -1171,11 +1229,7 @@
       if (fSt.fav[fW]) delete fSt.fav[fW];
       else fSt.fav[fW] = 1;
       saveDB();
-      var fLvl = levelById(fLv);
-      if (state.view === 'list' && state.levelId === fLv) {
-        var listEl = document.getElementById('word-list');
-        if (listEl) listEl.innerHTML = listItemsHTML(fLvl);
-      }
+      if (state.view === 'list' && state.levelId === fLv) render();
       return;
     }
 

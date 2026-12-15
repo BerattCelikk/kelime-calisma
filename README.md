@@ -15,13 +15,14 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Karma Çalış:** Seçili dilin tüm seviyelerinden 15 soru
 - **Aralıklı tekrar:** Doğru bilinen kelime 1, 3, 7, 14, 30, 60 gün aralıklarla tekrar takvimine girer. Zamanı gelen kelimeler seviye kartında “Tekrar zamanı” olarak görünür ve tura öncelikli girer.
 - **Günlük hedef:** Ayarlardan 10 / 20 / 30 / 50 soru seçilir. Ana sayfada ilerleme çubuğu gösterilir. Hedefe ulaşılan ardışık günler "günlük seri" olarak sayılır; istatistiklerde en uzun seri de görünür.
-- **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama ve durum filtresiyle (Tümü / Yeni / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır.
+- **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama ve durum filtresiyle (Tümü / Yeni / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar.
 - **Bilmiyorum:** Testte "Bilmiyorum, cevabı göster" düğmesi doğru cevabı gösterir ve kelimeyi tekrar listesine ekler.
-- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru grafiği, zayıf ve güçlü kelimeler
+- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır.
 - **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`)
 - **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir ve geri yüklenir. Tüm ilerleme sıfırlanabilir.
 - **Güncelleme bildirimi:** Yeni sürüm yayına girince uygulama “Yeni sürüm hazır · Yenile” çubuğu gösterir.
-- **Mobil:** 320 px'e kadar dar ekranlarda taşma olmadan çalışır. Açık/koyu tema sistemi otomatik izler. “Ana ekrana ekle” ile uygulama gibi açılabilir (manifest + service worker).
+- **Görünüm:** Ayarlardan Sistem / Açık / Koyu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
+- **Mobil:** 320 px'e kadar dar ekranlarda taşma olmadan çalışır. “Ana ekrana ekle” ile uygulama gibi açılabilir (manifest + service worker).
 
 Cihazlar arası otomatik eşitleme için sunucu hesabı gerekir. Şimdilik yedek dosyası ile taşınır.
 
