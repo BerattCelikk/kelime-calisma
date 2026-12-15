@@ -33,9 +33,10 @@
     reverse: { label: 'Ters çevir' },
     write: { label: 'Yazarak' },
     listen: { label: 'Dinleyerek' },
+    dictate: { label: 'Dinleyip yaz' },
     mixed: { label: 'Karışık türler' }
   };
-  var MIX_QTYPES = ['choice', 'reverse', 'write', 'listen'];
+  var MIX_QTYPES = ['choice', 'reverse', 'write', 'listen', 'dictate'];
 
   var ROUND = 10;      // Normal ve tekrar turlarındaki soru sayısı
   var ROUND_MIX = 15;  // Karma turdaki soru sayısı
@@ -115,6 +116,12 @@
   /* Yazma cevabını karşılaştırma: noktalama ve fazla boşluk fark etmez */
   function normAnswer(s) {
     return normTr(s).replace(/[.,!?;:()[\]"'’]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /* Yabancı kelime yazımı: Türkçe harf kuralı uygulanmaz, ß = ss sayılır */
+  function normForeign(s) {
+    return String(s).toLocaleLowerCase('en').replace(/ß/g, 'ss')
+      .replace(/[.,!?;:()[\]"'’\-]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
   function editDistance(a, b) {
@@ -440,7 +447,7 @@
 
     var qtype = db.settings.qtype;
     var qtypeRow = Object.keys(QTYPES).filter(function (k) {
-      return k !== 'listen' || CAN_SPEAK;
+      return (k !== 'listen' && k !== 'dictate') || CAN_SPEAK;
     }).map(function (k) {
       return '<button class="qtype-chip' + (qtype === k ? ' is-on' : '') + '" aria-pressed="' + (qtype === k) + '" data-act="qtype" data-qtype="' + k + '">' + QTYPES[k].label + '</button>';
     }).join('');
@@ -529,6 +536,16 @@
         '<p class="q-hint">Duyduğun kelimenin Türkçe anlamını seç</p>';
       body = '<div class="options" role="group" aria-label="Seçenekler">' +
         q.opts.map(function (o, i) { return optionHTML(o, i); }).join('') + '</div>';
+    } else if (qt === 'dictate') {
+      prompt = '<div class="listen-box">' +
+          '<button class="listen-btn" data-act="speak-q" aria-label="Kelimeyi tekrar dinle">' + ICON_SPEAK + '</button>' +
+          '<span class="listen-lab">Kelimeyi dinle</span>' +
+        '</div>' +
+        '<p class="q-hint">' + esc(LANGS[lv.lang].label) + ' kelimeyi yaz</p>';
+      body = '<div class="write-row">' +
+        '<input id="write-input" class="write-input" type="text" lang="' + lv.lang + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kelimeyi yaz..." aria-label="Duyduğun kelimeyi yaz">' +
+        '<button class="btn btn-primary write-btn" data-act="check">Kontrol Et</button>' +
+      '</div>';
     } else {
       prompt = '<div class="q-word-row">' +
           '<h2 class="q-word" lang="' + lv.lang + '">' + formatWord(q) + '</h2>' +
@@ -1021,11 +1038,11 @@
     if (state.view === 'quiz' && state.quiz && !state.quiz.answered) {
       var q = currentQ();
       if (q) {
-        if (q.qtype === 'write' && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        if ((q.qtype === 'write' || q.qtype === 'dictate') && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
           var wi = document.getElementById('write-input');
           if (wi) wi.focus();
         }
-        if (q.qtype === 'listen') speak(cleanWord(q.w), levelById(q.levelId).lang);
+        if (q.qtype === 'listen' || q.qtype === 'dictate') speak(cleanWord(q.w), levelById(q.levelId).lang);
       }
     }
   }
@@ -1071,9 +1088,10 @@
   /* ---------- Test mantığı ---------- */
   function makeQuestion(entry, pool, levelId, qtype) {
     if (qtype === 'listen' && !CAN_SPEAK) qtype = 'choice';
+    if (qtype === 'dictate' && !CAN_SPEAK) qtype = 'write';
     var q = { levelId: levelId, w: entry.w, tr: entry.tr, p: entry.p, qtype: qtype };
 
-    if (qtype === 'write') {
+    if (qtype === 'write' || qtype === 'dictate') {
       return q;
     }
 
@@ -1109,7 +1127,7 @@
   function launchQuiz(cfg) {
     var qtype = cfg.qtype || db.settings.qtype || 'choice';
     if (!QTYPES[qtype]) qtype = 'choice';
-    var mixedPool = MIX_QTYPES.filter(function (k) { return k !== 'listen' || CAN_SPEAK; });
+    var mixedPool = MIX_QTYPES.filter(function (k) { return (k !== 'listen' && k !== 'dictate') || CAN_SPEAK; });
     var qs = [];
     for (var i = 0; i < cfg.items.length; i++) {
       var it = cfg.items[i];
@@ -1327,6 +1345,9 @@
     if (q.qtype === 'reverse') {
       return '<span lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</span>';
     }
+    if (q.qtype === 'dictate') {
+      return '<span lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</span> · ' + esc(q.tr);
+    }
     return esc(q.tr);
   }
 
@@ -1372,7 +1393,7 @@
     if (!q) return;
     recordAnswer(q, false);
 
-    if (q.qtype === 'write') {
+    if (q.qtype === 'write' || q.qtype === 'dictate') {
       var input = document.getElementById('write-input');
       if (input) { input.disabled = true; input.classList.add('is-wrong'); }
       var btn = app.querySelector('.write-btn');
@@ -1405,15 +1426,21 @@
     var qz = state.quiz;
     if (!qz || qz.answered) return;
     var q = currentQ();
-    if (!q || q.qtype !== 'write') return;
+    if (!q || (q.qtype !== 'write' && q.qtype !== 'dictate')) return;
     var input = document.getElementById('write-input');
     var val = input ? input.value : '';
     if (!normTr(val).trim()) { if (input) input.focus(); return; }
 
-    var given = normAnswer(val);
-    var target = normAnswer(q.tr);
+    var isDictate = q.qtype === 'dictate';
+    var given = isDictate ? normForeign(val) : normAnswer(val);
+    var target = isDictate ? normForeign(cleanWord(q.w)) : normAnswer(q.tr);
     var typo = false;
     var ok = given === target;
+    if (!ok && isDictate) {
+      // Almanca isimde artikel yazmadan da doğru say
+      var mArt = /^(der|die|das)\s+(.+)$/.exec(target);
+      if (mArt && given === mArt[2]) ok = true;
+    }
     if (!ok && target.replace(/ /g, '').length >= 4) {
       var dist = editDistance(given.replace(/ /g, ''), target.replace(/ /g, ''));
       if (dist <= 1) { ok = true; typo = true; }
@@ -1432,7 +1459,11 @@
     var fb = app.querySelector('.feedback');
     if (fb) {
       fb.className = 'feedback ' + (ok ? 'is-ok' : 'is-bad');
-      if (ok) fb.innerHTML = typo ? 'Doğru! Küçük yazım hatası var, doğrusu: <strong>' + esc(q.tr) + '</strong>' : 'Doğru!';
+      if (isDictate) {
+        var ansHTML = '<strong lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</strong> · ' + esc(q.tr);
+        if (ok) fb.innerHTML = typo ? 'Doğru! Küçük yazım hatası var, doğrusu: ' + ansHTML : 'Doğru! ' + ansHTML;
+        else fb.innerHTML = 'Yanlış. Doğru cevap: ' + ansHTML;
+      } else if (ok) fb.innerHTML = typo ? 'Doğru! Küçük yazım hatası var, doğrusu: <strong>' + esc(q.tr) + '</strong>' : 'Doğru!';
       else fb.innerHTML = 'Yanlış. Doğru cevap: <strong>' + esc(q.tr) + '</strong>';
     }
 
@@ -1544,7 +1575,7 @@
 
     if (act === 'qtype') {
       var qt = el.dataset.qtype;
-      if (!QTYPES[qt] || (qt === 'listen' && !CAN_SPEAK)) return;
+      if (!QTYPES[qt] || ((qt === 'listen' || qt === 'dictate') && !CAN_SPEAK)) return;
       db.settings.qtype = qt;
       saveDB();
       render();
@@ -1656,7 +1687,7 @@
     var q = currentQ();
     if (!q) return;
     if (!state.quiz.answered) {
-      if (q.qtype === 'write') {
+      if (q.qtype === 'write' || q.qtype === 'dictate') {
         if (ev.key === 'Enter') { ev.preventDefault(); checkWrite(); }
         return;
       }

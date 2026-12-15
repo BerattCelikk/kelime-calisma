@@ -12,6 +12,7 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
   - **Yazarak:** Kelime görünür, Türkçe anlamı yazılır. Küçük/büyük harf, boşluk ve noktalama fark etmez. Tek harflik küçük yazım hatası da doğru sayılır ve doğrusu gösterilir.
   - **Dinleyerek:** Kelime sesli okunur, Türkçe anlamı seçilir (tarayıcı konuşma sentezi varsa).
+  - **Dinleyip yaz:** Kelime sesli okunur, duyulan kelime yazılır. Küçük/büyük harf ve tek harflik yazım hatası hoş görülür. Almanca isimlerde artikel yazılmasa da doğru sayılır. (Tarayıcı konuşma sentezi varsa.)
   - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir.
 - **Günün kelimesi:** Ana sayfada seçili dilin tüm seviyelerinden o güne özel bir kelime, Türkçe anlamı ve telaffuzu görünür. Aynı gün içinde hep aynı kelime gelir.
 - **Karma Çalış:** Seçili dilin tüm seviyelerinden 15 soru
