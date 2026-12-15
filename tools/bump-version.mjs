@@ -1,4 +1,4 @@
-/* sw.js içindeki önbellek sürümünü bir artırır.
+/* sw.js içindeki önbellek sürümünü bir artırır ve sitemap lastmod tarihini günceller.
    Kullanım: node tools/bump-version.mjs  (v1 -> v2) */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,3 +15,14 @@ if (!m) {
 const next = 'v' + (parseInt(m[1], 10) + 1);
 fs.writeFileSync(file, src.replace(m[0], "var VERSION = '" + next + "';"));
 console.log('Service worker sürümü: v' + m[1] + ' -> ' + next);
+
+const sitemap = path.join(root, 'sitemap.xml');
+if (fs.existsSync(sitemap)) {
+  const sm = fs.readFileSync(sitemap, 'utf8');
+  const today = new Date().toISOString().slice(0, 10);
+  const updated = sm.replace(/<lastmod>[^<]*<\/lastmod>/, '<lastmod>' + today + '</lastmod>');
+  if (updated !== sm) {
+    fs.writeFileSync(sitemap, updated);
+    console.log('sitemap.xml lastmod: ' + today);
+  }
+}

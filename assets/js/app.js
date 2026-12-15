@@ -3,6 +3,8 @@
 (function () {
   'use strict';
 
+  var core = window.KelimeCore;
+
   /* ---------- Sabitler ---------- */
   var LEVELS = [
     { id: 'en-b1', lang: 'en', code: 'B1', name: 'Orta', desc: 'Günlük konuşma ve temel iş İngilizcesi' },
@@ -38,8 +40,6 @@
     dictate: { label: 'Dinleyip yaz' },
     mixed: { label: 'Karışık türler' }
   };
-  var MIX_QTYPES = ['choice', 'reverse', 'write', 'listen', 'dictate'];
-
   var ROUND = 10;      // Normal ve tekrar turlarındaki soru sayısı
   var ROUND_MIX = 15;  // Karma turdaki soru sayısı
   var EXAM_COUNT = 20; // Deneme sınavındaki soru sayısı
@@ -56,12 +56,21 @@
   ];
   var STORE_KEY = 'kelime.v2';
   var OLD_KEY = 'kelime.v1';
+  var BACKUP_KEY = 'kelime.backup.v1';
+  var FIRST_SEEN_KEY = 'kelime.firstseen.v1';
+  var BACKUP_HINT_KEY = 'kelime.backuphint.v1';
+  var INSTALL_HINT_KEY = 'kelime.installhint.v1';
+  var BACKUP_REMIND_DAYS = 14;
+  var BACKUP_HINT_DELAY_DAYS = 3;
+  var HINT_SNOOZE_DAYS = 7;
   var GOAL_PRESETS = [10, 20, 30, 50];
   var BOX_DAYS = [0, 1, 3, 7, 14, 30, 60]; // aralıklı tekrar: kutu → sonraki tekrar günü
+  var KNOWN_BOX = core.KNOWN_BOX; // bir kelime 3. kutuya ulaşınca (3 doğru) "öğrenildi" sayılır
   var DAY_LABELS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
   var LIST_FILTERS = [
     { id: 'all', label: 'Tümü' },
     { id: 'new', label: 'Yeni' },
+    { id: 'learning', label: 'Öğreniliyor' },
     { id: 'known', label: 'Öğrenilen' },
     { id: 'wrong', label: 'Yanlışlar' },
     { id: 'fav', label: 'Favoriler' }
@@ -85,12 +94,9 @@
     });
   }
 
-  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function pad2(n) { return core.pad2(n); }
 
-  function todayStr() {
-    var d = new Date();
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  }
+  function todayStr() { return core.dateStr(new Date()); }
 
   function fmtTime(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
@@ -98,12 +104,7 @@
     return pad2(m) + ':' + pad2(s);
   }
 
-  function addDays(dateStr, n) {
-    var p = dateStr.split('-');
-    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-    d.setDate(d.getDate() + n);
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  }
+  function addDays(dateStr, n) { return core.addDays(dateStr, n); }
 
   function shuffle(arr) {
     for (var i = arr.length - 1; i > 0; i--) {
@@ -113,35 +114,11 @@
     return arr;
   }
 
-  function normTr(s) { return String(s).toLocaleLowerCase('tr'); }
-
-  /* Yazma cevabını karşılaştırma: noktalama ve fazla boşluk fark etmez */
-  function normAnswer(s) {
-    return normTr(s).replace(/[.,!?;:()[\]"'’]/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-
-  /* Yabancı kelime yazımı: Türkçe harf kuralı uygulanmaz, ß = ss sayılır */
-  function normForeign(s) {
-    return String(s).toLocaleLowerCase('en').replace(/ß/g, 'ss')
-      .replace(/[.,!?;:()[\]"'’\-]/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-
-  function editDistance(a, b) {
-    if (a === b) return 0;
-    if (Math.abs(a.length - b.length) > 2) return 3;
-    var prev = [], cur = [];
-    for (var j = 0; j <= b.length; j++) prev[j] = j;
-    for (var i = 1; i <= a.length; i++) {
-      cur[0] = i;
-      for (var k = 1; k <= b.length; k++) {
-        var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
-        var v = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
-        cur[k] = v;
-      }
-      for (var m = 0; m <= b.length; m++) prev[m] = cur[m];
-    }
-    return prev[b.length];
-  }
+  function normTr(s) { return core.normTr(s); }
+  function normAnswer(s) { return core.normAnswer(s); }
+  function normForeign(s) { return core.normForeign(s); }
+  function editDistance(a, b) { return core.editDistance(a, b); }
+  function foldTr(s) { return core.foldTr(s); }
 
   function levelById(id) {
     for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i];
@@ -157,49 +134,12 @@
     return Array.isArray(v) ? v : [];
   }
 
-  function cleanWord(w) {
-    return String(w).replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
-  }
+  function cleanWord(w) { return core.cleanWord(w); }
 
-  /* ---------- Kalıcı kayıt (v2: aralıklı tekrar + ayarlar + günlük geçmiş) ---------- */
-  function freshDB() {
-    return {
-      v: 2,
-      levels: {},
-      daily: { date: todayStr(), count: 0 },
-      days: {},
-      lastLang: 'en',
-      settings: { goal: 20, qtype: 'choice', theme: 'system', rate: 'normal', size: 'normal' }
-    };
-  }
+  /* ---------- Kalıcı kayıt (cihazda tek yerel ilerleme) ---------- */
+  function freshDB() { return core.freshDB(todayStr()); }
 
-  function normalizeDB(d) {
-    if (!d || typeof d !== 'object') d = freshDB();
-    if (!d.levels || typeof d.levels !== 'object') d.levels = {};
-    Object.keys(d.levels).forEach(function (id) {
-      var st = d.levels[id];
-      if (!st || typeof st !== 'object') { d.levels[id] = { known: {}, wrong: {}, srs: {}, fav: {} }; return; }
-      if (!st.known || typeof st.known !== 'object') st.known = {};
-      if (!st.wrong || typeof st.wrong !== 'object') st.wrong = {};
-      if (!st.srs || typeof st.srs !== 'object') st.srs = {};
-      if (!st.fav || typeof st.fav !== 'object') st.fav = {};
-    });
-    if (!d.daily || typeof d.daily !== 'object') d.daily = { date: todayStr(), count: 0 };
-    if (typeof d.daily.count !== 'number' || d.daily.count !== d.daily.count) d.daily.count = 0;
-    if (!d.days || typeof d.days !== 'object') d.days = {};
-    if (d.daily.date === todayStr() && d.daily.count > 0 && !d.days[todayStr()]) d.days[todayStr()] = d.daily.count;
-    if (d.daily.date !== todayStr()) d.daily = { date: todayStr(), count: 0 };
-    if (d.lastLang !== 'de') d.lastLang = 'en';
-    if (!d.settings || typeof d.settings !== 'object') d.settings = {};
-    if (typeof d.settings.goal !== 'number' || !(d.settings.goal >= 1)) d.settings.goal = 20;
-    if (d.settings.goal > 500) d.settings.goal = 500;
-    if (!QTYPES[d.settings.qtype]) d.settings.qtype = 'choice';
-    if (d.settings.theme !== 'light' && d.settings.theme !== 'dark') d.settings.theme = 'system';
-    if (d.settings.rate !== 'slow' && d.settings.rate !== 'fast') d.settings.rate = 'normal';
-    if (d.settings.size !== 'large') d.settings.size = 'normal';
-    d.v = 2;
-    return d;
-  }
+  function normalizeDB(d) { return core.normalizeDB(d, todayStr()); }
 
   function loadDB() {
     var d = null;
@@ -214,7 +154,210 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { /* gizli sekme vb. */ }
   }
 
-  var db = loadDB();
+  // Eski hesap sürümünden gelen ilerlemeyi cihazın tek yerel kaydına taşı.
+  // Oturumdaki hesabın verisi varsa o, yoksa ilerlemesi olan son hesap kullanılır.
+  function migrateAccountStorage() {
+    var sessionId = '';
+    var accountsRaw = '';
+    try {
+      sessionId = localStorage.getItem('kelime.session.v1') || '';
+      accountsRaw = localStorage.getItem('kelime.accounts.v1') || '';
+    } catch (e) { return; }
+    if (!sessionId && !accountsRaw) return;
+
+    var sourceKey = '';
+    var sourceData = null;
+    function readKey(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    if (sessionId) {
+      sourceKey = STORE_KEY + '.u.' + encodeURIComponent(sessionId);
+      sourceData = readKey(sourceKey);
+    }
+    if (!sourceData && accountsRaw) {
+      try {
+        var arr = JSON.parse(accountsRaw);
+        if (Array.isArray(arr)) {
+          for (var i = arr.length - 1; i >= 0; i--) {
+            if (!arr[i] || typeof arr[i].id !== 'string') continue;
+            var k = STORE_KEY + '.u.' + encodeURIComponent(arr[i].id);
+            var v = readKey(k);
+            if (v) { sourceKey = k; sourceData = v; break; }
+          }
+        }
+      } catch (e) { /* bozuk hesap listesi */ }
+    }
+
+    if (sourceData) {
+      try { localStorage.setItem(STORE_KEY, sourceData); } catch (e) { return; }
+      try { localStorage.removeItem(sourceKey); } catch (e) { /* yok say */ }
+    }
+    try {
+      localStorage.removeItem('kelime.accounts.v1');
+      localStorage.removeItem('kelime.session.v1');
+    } catch (e) { /* yok say */ }
+  }
+
+  /* ---------- Yedek durumu ve telefon ipuçları ---------- */
+  function readIsoMeta(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return 0;
+      var t = Date.parse(raw);
+      return isNaN(t) ? 0 : t;
+    } catch (e) { return 0; }
+  }
+
+  function daysSince(t) {
+    if (!t) return null;
+    var diff = Date.now() - t;
+    if (diff < 0) return 0;
+    return Math.floor(diff / 86400000);
+  }
+
+  function backupInfo() {
+    try {
+      var raw = localStorage.getItem(BACKUP_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return o && typeof o.at === 'string' ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function backupStatus() {
+    var info = backupInfo();
+    if (!info) return { exists: false, days: null, label: 'Henüz yedek alınmadı', overdue: true };
+    var t = Date.parse(info.at);
+    var d = daysSince(t);
+    if (d === null) return { exists: true, days: null, label: 'Yedek tarihi okunamadı', overdue: true };
+    var label = d === 0 ? 'Bugün alındı' : d === 1 ? 'Dün alındı' : d + ' gün önce alındı';
+    return { exists: true, days: d, label: label, overdue: d >= BACKUP_REMIND_DAYS };
+  }
+
+  function markBackupDone() {
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* yok say */ }
+  }
+
+  function hasProgress() {
+    if (db.daily && db.daily.count > 0) return true;
+    return core.backupSummary(db).words > 0;
+  }
+
+  function shouldShowBackupHint() {
+    if (!hasProgress()) return false;
+    var st = backupStatus();
+    if (st.exists && !st.overdue) return false;
+    var first = readIsoMeta(FIRST_SEEN_KEY);
+    if (!st.exists && first && daysSince(first) < BACKUP_HINT_DELAY_DAYS) return false;
+    var snoozed = readIsoMeta(BACKUP_HINT_KEY);
+    if (snoozed && daysSince(snoozed) < HINT_SNOOZE_DAYS) return false;
+    return true;
+  }
+
+  function isStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      return window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  function isPhone() {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    return /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  }
+
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  }
+
+  function shouldShowInstallHint() {
+    if (isStandalone() || !isPhone()) return false;
+    var snoozed = readIsoMeta(INSTALL_HINT_KEY);
+    if (snoozed && daysSince(snoozed) < 30) return false;
+    return true;
+  }
+
+  function storageApi() {
+    return (window.navigator && navigator.storage) ? navigator.storage : null;
+  }
+
+  function canPersistStorage() {
+    var s = storageApi();
+    return !!(s && typeof s.persist === 'function' && typeof s.persisted === 'function');
+  }
+
+  function refreshStorageStatus() {
+    var el = document.getElementById('storage-status');
+    if (!el) return;
+    var s = storageApi();
+    if (!s || typeof s.persisted !== 'function') {
+      el.textContent = 'Bu tarayıcı kalıcı depolamayı desteklemiyor. Yedek almak en güvenlisi.';
+      return;
+    }
+    s.persisted().then(function (p) {
+      var node = document.getElementById('storage-status');
+      if (!node) return;
+      node.textContent = p
+        ? 'Kalıcı depolama açık ✓'
+        : 'Kalıcı depolama kapalı. Tarayıcı yer açmak için verileri silebilir.';
+      node.className = 'panel-note' + (p ? ' is-ok' : '');
+    }).catch(function () {
+      var node = document.getElementById('storage-status');
+      if (node) node.textContent = 'Depolama durumu okunamadı.';
+    });
+  }
+
+  function requestPersistence(silent) {
+    var s = storageApi();
+    if (!canPersistStorage()) {
+      if (!silent) window.alert('Bu tarayıcı kalıcı depolamayı desteklemiyor. Yedek almak en güvenlisi.');
+      return Promise.resolve(false);
+    }
+    return s.persist().then(function (granted) {
+      if (!silent) {
+        window.alert(granted
+          ? 'Kalıcı depolama açıldı. Yine de düzenli yedek almanı öneririz.'
+          : 'Tarayıcı kalıcı depolamaya izin vermedi. Yedek almak en güvenlisi.');
+      }
+      refreshStorageStatus();
+      return granted;
+    }).catch(function () {
+      if (!silent) window.alert('Kalıcı depolama açılamadı. Yedek almak en güvenlisi.');
+      return false;
+    });
+  }
+
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredInstall = null;
+    try { localStorage.setItem(INSTALL_HINT_KEY, new Date().toISOString()); } catch (e) { /* yok say */ }
+    if (state.view === 'home' || state.view === 'settings') render();
+  });
+
+  function ensureDaily() {
+    var today = todayStr();
+    if (!db.daily) {
+      db.daily = { date: today, count: 0 };
+      return true;
+    }
+    if (db.daily.date !== today) {
+      if (db.daily.count > 0 && db.daily.date && !db.days[db.daily.date]) {
+        db.days[db.daily.date] = db.daily.count;
+      }
+      db.daily = { date: today, count: 0 };
+      return true;
+    }
+    return false;
+  }
+
+  var db = freshDB();
 
   function applyTheme() {
     var t = (db.settings && db.settings.theme) || 'system';
@@ -243,31 +386,18 @@
     return st;
   }
 
+  function isLearning(e, st) {
+    return !!(e && st && st.srs && st.srs[e.w] &&
+      !(st.known && st.known[e.w]) && !(st.wrong && st.wrong[e.w]));
+  }
+
   /* Günlük hedefe ulaşılan gün sayısı: şu anki seri ve en uzun seri */
   function streakInfo() {
-    var goal = getGoal();
-    var cur = 0;
-    var d = todayStr();
-    if ((db.days[d] || 0) < goal) d = addDays(d, -1);
-    while ((db.days[d] || 0) >= goal) { cur++; d = addDays(d, -1); }
-    var best = 0, run = 0, prev = null;
-    Object.keys(db.days).sort().forEach(function (k) {
-      if ((db.days[k] || 0) >= goal) {
-        run = (prev !== null && k === addDays(prev, 1)) ? run + 1 : 1;
-        prev = k;
-        if (run > best) best = run;
-      } else {
-        run = 0; prev = null;
-      }
-    });
-    return { cur: cur, best: Math.max(best, cur) };
+    return core.streakInfo(db.days, todayStr(), getGoal());
   }
 
   function isDue(e, st) {
-    if (!st) return false;
-    if (st.wrong && st.wrong[e.w]) return true;
-    var s = st.srs && st.srs[e.w];
-    return !!(s && s.due && s.due <= todayStr());
+    return core.isDue(e, st, todayStr());
   }
 
   function dueCount(levelId) {
@@ -295,14 +425,16 @@
 
   /* ---------- Telaffuz ---------- */
   var voices = [];
+  var speechUnlocked = false;
 
   function loadVoices() {
     if (!CAN_SPEAK) return;
     try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
   }
 
-  function speak(text, lang) {
+  function speak(text, lang, fromGesture) {
     if (!CAN_SPEAK) return;
+    if (fromGesture) speechUnlocked = true;
     try {
       if (!voices.length) loadVoices();
       var synth = window.speechSynthesis;
@@ -353,9 +485,10 @@
   function levelCardHTML(l) {
     var arr = data(l.id);
     var st = db.levels[l.id] || { known: {}, wrong: {}, srs: {} };
-    var known = 0;
+    var known = 0, learning = 0;
     for (var i = 0; i < arr.length; i++) {
       if (st.known && st.known[arr[i].w]) known++;
+      else if (isLearning(arr[i], st)) learning++;
     }
     var pct = arr.length ? Math.round((known / arr.length) * 100) : 0;
     var due = dueCount(l.id);
@@ -366,7 +499,7 @@
           '<span class="level-name">' + esc(l.name) + '</span>' +
           '<span class="level-desc">' + esc(l.desc) + '</span>' +
           '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
-          '<span class="level-meta">' + known + ' / ' + arr.length + ' kelime öğrenildi</span>' +
+          '<span class="level-meta">' + known + ' / ' + arr.length + ' kelime öğrenildi' + (learning ? ' · ' + learning + ' öğreniliyor' : '') + '</span>' +
         '</span>' +
         '<span class="level-arrow" aria-hidden="true">›</span>' +
       '</button>' +
@@ -423,6 +556,58 @@
     '</div>';
   }
 
+  function backupHintHTML() {
+    if (!shouldShowBackupHint()) return '';
+    var st = backupStatus();
+    var text = st.exists
+      ? 'Son yedek ' + st.label.toLocaleLowerCase('tr') + '. Telefon değişince ilerlemen kaybolabilir.'
+      : 'İlerlemen yalnızca bu telefonda. Yedek almak birkaç saniye sürer.';
+    return '<div class="hint-box hint-backup">' +
+      '<div class="hint-text"><strong>Yedek zamanı</strong><p>' + esc(text) + '</p></div>' +
+      '<div class="hint-actions">' +
+        '<button class="hint-btn" data-act="export">Yedek al</button>' +
+        '<button class="hint-dismiss" data-act="backup-dismiss">Sonra</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function installHintHTML() {
+    if (!shouldShowInstallHint()) return '';
+    return '<div class="hint-box hint-install">' +
+      '<div class="hint-text"><strong>Ana ekrana ekle</strong><p>Uygulama gibi tam ekran açılır, çevrimdışı çalışır.</p></div>' +
+      '<div class="hint-actions">' +
+        (deferredInstall
+          ? '<button class="hint-btn" data-act="install">Yükle</button>'
+          : '<button class="hint-btn" data-act="install-help">Nasıl?</button>') +
+        '<button class="hint-dismiss" data-act="install-dismiss">Sonra</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function homeHintsHTML() {
+    var backup = backupHintHTML();
+    return backup || installHintHTML();
+  }
+
+  function installPanelBody() {
+    if (isStandalone()) return '<p class="panel-note is-ok">✓ Uygulama ana ekran uygulaması olarak açık.</p>';
+    if (deferredInstall) return '<button class="btn btn-primary run-btn" data-act="install">Uygulamayı yükle</button>';
+    if (isIOS()) {
+      return '<ol class="install-steps">' +
+        '<li>Safari’de bu sayfayı aç.</li>' +
+        '<li>Alttaki <strong>Paylaş</strong> düğmesine dokun.</li>' +
+        '<li><strong>Ana Ekrana Ekle</strong> seçeneğini seç.</li>' +
+      '</ol>';
+    }
+    if (isPhone()) {
+      return '<ol class="install-steps">' +
+        '<li>Chrome’da sağ üstteki <strong>⋮</strong> menüsünü aç.</li>' +
+        '<li><strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçeneğine dokun.</li>' +
+      '</ol>';
+    }
+    return '<p class="panel-note">Tarayıcı menüsünden “Yükle” veya “Ana ekrana ekle” seçeneğini kullanabilirsin.</p>';
+  }
+
   function homeHTML() {
     var lang = state.lang;
     var lvls = langLevels(lang);
@@ -458,11 +643,11 @@
       '<header class="home-head">' +
         '<div class="brand">' +
           '<div class="brand-mark" aria-hidden="true">K</div>' +
-          '<div><h1>Kelime</h1><p class="brand-sub">Telefonda kelime çalış · 4 şıklı test</p></div>' +
+          '<div><h1>Kelime</h1><p class="brand-sub">İngilizce &amp; Almanca · 5 soru türü</p></div>' +
         '</div>' +
       '</header>' +
       '<div class="stats">' +
-        '<div class="stat"><div class="stat-num">' + today + '</div><div class="stat-lab">Bugün çözülen soru</div></div>' +
+        '<div class="stat"><div class="stat-num">' + today + '</div><div class="stat-lab">Bugün çözülen soru / kart</div></div>' +
         '<div class="stat"><div class="stat-num">' + known + '<span class="stat-of"> / ' + total + '</span></div><div class="stat-lab">' + LANGS[lang].label + ' · öğrenilen kelime</div></div>' +
       '</div>' +
       '<div class="goal-box' + (goalDone ? ' is-done' : '') + '">' +
@@ -473,6 +658,7 @@
         '<button class="quick-btn" data-act="stats">İstatistikler</button>' +
         '<button class="quick-btn" data-act="settings">Ayarlar ve yedek</button>' +
       '</div>' +
+      homeHintsHTML() +
       '<div class="lang-switch" role="tablist" aria-label="Dil seçimi">' + tabs + '</div>' +
       dailyWordHTML() +
       '<h2 class="section-title section-title-sm">Soru türü</h2>' +
@@ -488,7 +674,7 @@
       '</button>' +
       '<h2 class="section-title">Seviyeler</h2>' +
       '<div class="level-list">' + lvls.map(levelCardHTML).join('') + '</div>' +
-      '<p class="foot-note">Bir kelimeyi doğru bilince “öğrenildi” sayılır ve aralıklı tekrar takvimine girer. Yanlış bilinenler tekrar listesine eklenir. İlerlemen bu cihazda saklanır.</p>' +
+      '<p class="foot-note">Bir kelimeyi aralıklı tekrarda 3 kez doğru bilince (3. kutuya ulaşınca) “öğrenildi” sayılır. Yanlış bilinenler tekrar listesine eklenir. İlerlemen yalnızca bu cihazda saklanır.</p>' +
     '</section>';
   }
 
@@ -508,7 +694,7 @@
     var qz = state.quiz;
     var q = qz.qs[qz.idx];
     var lv = levelById(q.levelId);
-    var pct = Math.round((qz.idx / qz.qs.length) * 100);
+    var pct = Math.round(((qz.idx + 1) / qz.qs.length) * 100);
     var qt = q.qtype;
     var prompt = '';
     var body = '';
@@ -533,7 +719,7 @@
     } else if (qt === 'listen') {
       prompt = '<div class="listen-box">' +
           '<button class="listen-btn" data-act="speak-q" aria-label="Kelimeyi tekrar dinle">' + ICON_SPEAK + '</button>' +
-          '<span class="listen-lab">Kelimeyi dinle</span>' +
+          '<span class="listen-lab">' + (speechUnlocked ? 'Kelimeyi tekrar dinle' : 'Dinlemek için dokun') + '</span>' +
         '</div>' +
         '<p class="q-hint">Duyduğun kelimenin Türkçe anlamını seç</p>';
       body = '<div class="options" role="group" aria-label="Seçenekler">' +
@@ -541,7 +727,7 @@
     } else if (qt === 'dictate') {
       prompt = '<div class="listen-box">' +
           '<button class="listen-btn" data-act="speak-q" aria-label="Kelimeyi tekrar dinle">' + ICON_SPEAK + '</button>' +
-          '<span class="listen-lab">Kelimeyi dinle</span>' +
+          '<span class="listen-lab">' + (speechUnlocked ? 'Kelimeyi tekrar dinle' : 'Dinlemek için dokun') + '</span>' +
         '</div>' +
         '<p class="q-hint">' + esc(LANGS[lv.lang].label) + ' kelimeyi yaz</p>';
       body = '<div class="write-row">' +
@@ -631,17 +817,18 @@
   /* ---------- HTML: Kelime listesi ---------- */
   function listFiltered(lv) {
     var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {}, fav: {} };
-    var q = normTr(state.query.trim());
+    var q = foldTr(state.query.trim());
     var f = state.listFilter;
     return data(lv.id).filter(function (e) {
-      if (q && normTr(e.w).indexOf(q) === -1 && normTr(e.tr).indexOf(q) === -1) return false;
+      if (q && foldTr(e.w).indexOf(q) === -1 && foldTr(e.tr).indexOf(q) === -1) return false;
       var isKnown = !!(st.known && st.known[e.w]);
       var isWrong = !!(st.wrong && st.wrong[e.w]);
       var isFav = !!(st.fav && st.fav[e.w]);
       if (f === 'known') return isKnown;
       if (f === 'wrong') return isWrong;
       if (f === 'fav') return isFav;
-      if (f === 'new') return !isKnown && !isWrong;
+      if (f === 'learning') return isLearning(e, st);
+      if (f === 'new') return !isKnown && !isWrong && !(st.srs && st.srs[e.w]);
       return true;
     });
   }
@@ -652,7 +839,7 @@
     if (!arr.length) return '<li class="empty">Sonuç bulunamadı.</li>';
     var shown = arr.slice(0, state.listLimit);
     return shown.map(function (e) {
-      var cls = (st.known && st.known[e.w]) ? ' is-known' : (st.wrong && st.wrong[e.w]) ? ' is-wrong' : '';
+      var cls = (st.known && st.known[e.w]) ? ' is-known' : (st.wrong && st.wrong[e.w]) ? ' is-wrong' : isLearning(e, st) ? ' is-learning' : '';
       var isFav = !!(st.fav && st.fav[e.w]);
       return '<li class="w-item">' +
         '<button class="w-row' + cls + '" data-act="speak" data-w="' + esc(e.w) + '" data-lang="' + lv.lang + '" aria-label="' + esc(e.w + ' — ' + e.tr + '. Telaffuzu dinle.') + '">' +
@@ -797,7 +984,7 @@
         '<div class="stat"><div class="stat-num">' + pctKnown + '%</div><div class="stat-lab">Öğrenilen (' + known + ' / ' + total + ')</div></div>' +
         '<div class="stat"><div class="stat-num">' + due + '</div><div class="stat-lab">Bugün tekrar edilecek</div></div>' +
         '<div class="stat"><div class="stat-num">' + (accuracy === null ? '—' : accuracy + '%') + '</div><div class="stat-lab">Doğru cevap oranı</div></div>' +
-        '<div class="stat"><div class="stat-num">' + weekTotal + '</div><div class="stat-lab">Son 7 günde soru</div></div>' +
+        '<div class="stat"><div class="stat-num">' + weekTotal + '</div><div class="stat-lab">Son 7 günde soru / kart</div></div>' +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Son 7 gün</h3>' +
@@ -821,6 +1008,7 @@
   /* ---------- HTML: Ayarlar ---------- */
   function settingsHTML() {
     var goal = getGoal();
+    var backup = backupStatus();
     var presets = GOAL_PRESETS.map(function (g) {
       return '<button class="qtype-chip' + (g === goal ? ' is-on' : '') + '" aria-pressed="' + (g === goal) + '" data-act="goal" data-goal="' + g + '">' + g + ' soru</button>';
     }).join('');
@@ -843,7 +1031,7 @@
       '</header>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Günlük hedef</h3>' +
-        '<p class="panel-desc">Günde kaç soru çözmek istiyorsun?</p>' +
+        '<p class="panel-desc">Günde kaç soru/kart çözmek istiyorsun?</p>' +
         '<div class="qtype-row">' + presets + '</div>' +
       '</div>' +
       '<div class="panel">' +
@@ -857,16 +1045,37 @@
         '<h3 class="panel-title">Ses</h3>' +
         '<p class="panel-desc">Kelime okunurken sesin hızı. Yalnız tarayıcı sesi olan cihazlarda çalışır.</p>' +
         '<div class="qtype-row">' + rates + '</div>' +
+        (CAN_SPEAK ? '<p class="panel-note">Telefonda dinleme sorularının sesi için bir kez “Sesi test et” düğmesine veya sorudaki hoparlör simgesine dokunman gerekebilir.</p>' +
+          '<button class="btn btn-ghost run-btn" data-act="speech-test">Sesi test et</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Yedekleme</h3>' +
-        '<p class="panel-desc">İlerlemeni dosyaya kaydet veya başka bir cihazdan geri yükle.</p>' +
+        '<p class="panel-desc">İlerlemeni dosyaya veya panoya kaydet; başka cihazda geri yükle.</p>' +
+        '<p class="backup-status' + (backup.overdue ? ' is-due' : '') + '">' + esc(backup.label) + '</p>' +
         '<div class="btn-row btn-row-tight">' +
           '<button class="btn btn-primary" data-act="export">Yedeği indir</button>' +
-          '<button class="btn btn-ghost" data-act="import">Yedeği içe aktar</button>' +
+          '<button class="btn btn-ghost" data-act="copy-backup">Panoya kopyala</button>' +
+          '<button class="btn btn-ghost" data-act="import">Dosyadan içe aktar</button>' +
         '</div>' +
         '<input id="import-file" type="file" accept="application/json,.json" hidden>' +
-        '<p class="panel-note">Cihazlar arası otomatik eşitleme için sunucu hesabı gerekir. Şimdilik yedek dosyası kullanılıyor.</p>' +
+        '<details class="paste-box">' +
+          '<summary>Yedek metnini yapıştır</summary>' +
+          '<textarea id="backup-paste" class="write-input paste-area" spellcheck="false" placeholder="Yedek JSON metnini buraya yapıştır"></textarea>' +
+          '<button class="btn btn-ghost run-btn" data-act="import-text">Metinden yükle</button>' +
+        '</details>' +
+        '<p class="panel-note">Her cihazın ilerlemesi ayrıdır. Telefon değişince yedeği yeni cihazda içe aktar.</p>' +
+      '</div>' +
+      '<div class="panel" id="install-panel">' +
+        '<h3 class="panel-title">Telefona ekle</h3>' +
+        '<p class="panel-desc">Ana ekrandan uygulama gibi tam ekran açılır ve çevrimdışı çalışır.</p>' +
+        installPanelBody() +
+        '<p class="panel-note">Kurulumdan önce yedek almanı öneririz; bazı telefonlarda tarayıcı ve ana ekran uygulaması ayrı depolama kullanabilir.</p>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Depolama</h3>' +
+        '<p class="panel-desc">Tarayıcı yer açmak için verileri silebilir. Kalıcı depolama bunu engellemeye yardımcı olur.</p>' +
+        '<p id="storage-status" class="panel-note">Kontrol ediliyor...</p>' +
+        '<button class="btn btn-ghost run-btn" data-act="persist-storage">Kalıcı depolamayı aç</button>' +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Sıfırlama</h3>' +
@@ -877,36 +1086,105 @@
   }
 
   /* ---------- Yedekleme ---------- */
+  function backupPayload() {
+    return { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: db };
+  }
+
+  function backupDone() {
+    markBackupDone();
+    if (state.view === 'settings' || state.view === 'home') render();
+  }
+
   function exportBackup() {
-    var payload = { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: db };
+    var payload = backupPayload();
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = 'kelime-yedek-' + todayStr() + '.json';
+    a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    backupDone();
+  }
+
+  function legacyCopy(text, success) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    try {
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      if (document.execCommand && document.execCommand('copy')) success();
+      else window.alert('Kopyalanamadı. “Yedeği indir” seçeneğini kullan.');
+    } catch (e) {
+      window.alert('Kopyalanamadı. “Yedeği indir” seçeneğini kullan.');
+    }
+    ta.remove();
+  }
+
+  function copyBackup() {
+    var text = JSON.stringify(backupPayload(), null, 2);
+    function success() {
+      backupDone();
+      window.alert('Yedek panoya kopyalandı. Notlar uygulamasına veya kendine mesaj olarak kaydedebilirsin.');
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(success).catch(function () { legacyCopy(text, success); });
+    } else {
+      legacyCopy(text, success);
+    }
+  }
+
+  function parseBackup(text) {
+    var parsed = null;
+    try { parsed = JSON.parse(String(text)); } catch (e) { return null; }
+    var incoming = parsed && parsed.data ? parsed.data : parsed;
+    if (!incoming || typeof incoming !== 'object' || !incoming.levels || typeof incoming.levels !== 'object') return null;
+    return {
+      data: incoming,
+      exportedAt: parsed && typeof parsed.exportedAt === 'string' ? parsed.exportedAt : ''
+    };
+  }
+
+  function backupDateLabel(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) {
+      return d.toLocaleDateString('tr-TR');
+    }
+  }
+
+  function applyBackupText(text) {
+    var parsed = parseBackup(text);
+    if (!parsed) {
+      window.alert('Bu metin geçerli bir Kelime yedeği değil.');
+      return false;
+    }
+    var sum = core.backupSummary(parsed.data);
+    var when = backupDateLabel(parsed.exportedAt);
+    var msg = 'Yedekte ' + sum.words + ' kelime kaydı var' + (when ? ' (' + when + ')' : '') +
+      '.\n\nMevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?';
+    if (!window.confirm(msg)) return false;
+    db = normalizeDB(parsed.data);
+    saveDB();
+    window.alert('Yedek geri yüklendi.');
+    location.reload();
+    return true;
   }
 
   function importBackup(file) {
     if (!file) return;
     var reader = new FileReader();
-    reader.onload = function () {
-      var parsed = null;
-      try { parsed = JSON.parse(String(reader.result)); } catch (e) { parsed = null; }
-      var incoming = parsed && parsed.data ? parsed.data : parsed;
-      if (!incoming || typeof incoming !== 'object' || !incoming.levels || typeof incoming.levels !== 'object') {
-        window.alert('Bu dosya geçerli bir Kelime yedeği değil.');
-        return;
-      }
-      if (!window.confirm('Mevcut ilerlemen yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
-      db = normalizeDB(incoming);
-      saveDB();
-      window.alert('Yedek geri yüklendi.');
-      location.reload();
-    };
+    reader.onload = function () { applyBackupText(reader.result); };
     reader.onerror = function () { window.alert('Dosya okunamadı.'); };
     reader.readAsText(file);
   }
@@ -939,7 +1217,7 @@
           '</div>' +
           '<h2 class="result-title">' + title + '</h2>' +
           '<p class="result-sub">' + esc(LANGS[c.lang].label) + ' · Kelime kartları · ' + total + ' kart</p>' +
-          (c.known + c.unknown >= getGoal() || (db.daily.count || 0) >= getGoal() ? '<p class="result-goal">Günlük hedef tamamlandı ✓ · ' + (db.daily.count || 0) + ' / ' + getGoal() + '</p>' : '') +
+          ((db.daily.count || 0) >= getGoal() ? '<p class="result-goal">Günlük hedef tamamlandı ✓ · ' + (db.daily.count || 0) + ' / ' + getGoal() + '</p>' : '') +
           wrongHTML +
           '<div class="btn-row">' +
             '<button class="btn btn-primary" data-act="cards">Yeni Kart Turu</button>' +
@@ -951,7 +1229,7 @@
     var it = c.items[c.idx];
     var lv = levelById(it.levelId);
     var e = it.e;
-    var pct = Math.round((c.idx / c.items.length) * 100);
+    var pct = Math.round(((c.idx + 1) / c.items.length) * 100);
     return '<section class="view" data-view="cards">' +
       '<header class="quiz-top">' +
         '<button class="back-btn" data-act="home" aria-label="Kart turunu bırak ve ana sayfaya dön">' + ICON_BACK + '</button>' +
@@ -986,7 +1264,7 @@
     var c = state.cards;
     if (!c || c.done || !c.revealed) return;
     var it = c.items[c.idx];
-    applySRS(it.levelId, it.e.w, it.e.tr, ok, c.wrong);
+    applySRS(it.levelId, it.e, ok, c.wrong);
     if (ok) c.known++; else c.unknown++;
     c.idx++;
     c.revealed = false;
@@ -1022,6 +1300,7 @@
   function render() {
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
     if (state.tick) { clearInterval(state.tick); state.tick = null; }
+    if (ensureDaily()) saveDB();
     var html = '';
     if (state.view === 'quiz' && state.quiz) html = quizHTML();
     else if (state.view === 'result' && state.quiz) html = resultHTML();
@@ -1031,6 +1310,7 @@
     else if (state.view === 'settings') html = settingsHTML();
     else html = homeHTML();
     app.innerHTML = html;
+    if (state.view === 'settings') refreshStorageStatus();
 
     if (state.view === 'quiz' && state.quiz && state.quiz.exam) {
       updateTimerLabel();
@@ -1044,7 +1324,9 @@
           var wi = document.getElementById('write-input');
           if (wi) wi.focus();
         }
-        if (q.qtype === 'listen' || q.qtype === 'dictate') speak(cleanWord(q.w), levelById(q.levelId).lang);
+        if ((q.qtype === 'listen' || q.qtype === 'dictate') && speechUnlocked) {
+          speak(cleanWord(q.w), levelById(q.levelId).lang);
+        }
       }
     }
   }
@@ -1089,52 +1371,17 @@
 
   /* ---------- Test mantığı ---------- */
   function makeQuestion(entry, pool, levelId, qtype) {
-    if (qtype === 'listen' && !CAN_SPEAK) qtype = 'choice';
-    if (qtype === 'dictate' && !CAN_SPEAK) qtype = 'write';
-    var q = { levelId: levelId, w: entry.w, tr: entry.tr, p: entry.p, qtype: qtype };
-
-    if (qtype === 'write' || qtype === 'dictate') {
-      return q;
-    }
-
-    if (qtype === 'reverse') {
-      var used = {};
-      used[entry.w] = 1;
-      var others = [];
-      var cand = shuffle(pool.filter(function (x) { return x !== entry; }));
-      for (var i = 0; i < cand.length && others.length < 3; i++) {
-        if (!used[cand[i].w]) { used[cand[i].w] = 1; others.push(cand[i]); }
-      }
-      var optsR = shuffle([entry.w].concat(others.map(function (o) { return o.w; })));
-      q.opts = optsR;
-      q.answer = optsR.indexOf(entry.w);
-      return q;
-    }
-
-    var target = normTr(entry.tr);
-    var usedTr = {};
-    usedTr[target] = 1;
-    var othersTr = [];
-    var candTr = shuffle(pool.filter(function (x) { return x !== entry; }));
-    for (var j = 0; j < candTr.length && othersTr.length < 3; j++) {
-      var key = normTr(candTr[j].tr);
-      if (!usedTr[key]) { usedTr[key] = 1; othersTr.push(candTr[j]); }
-    }
-    var opts = shuffle([entry.tr].concat(othersTr.map(function (o) { return o.tr; })));
-    q.opts = opts;
-    q.answer = opts.indexOf(entry.tr);
-    return q;
+    return core.makeQuestion(entry, pool, levelId, qtype, CAN_SPEAK, shuffle);
   }
 
   function launchQuiz(cfg) {
     var qtype = cfg.qtype || db.settings.qtype || 'choice';
     if (!QTYPES[qtype]) qtype = 'choice';
-    var mixedPool = MIX_QTYPES.filter(function (k) { return (k !== 'listen' && k !== 'dictate') || CAN_SPEAK; });
     var qs = [];
     for (var i = 0; i < cfg.items.length; i++) {
       var it = cfg.items[i];
       var lid = it.levelId || cfg.levelId;
-      var qt = qtype === 'mixed' ? mixedPool[Math.floor(Math.random() * mixedPool.length)] : qtype;
+      var qt = qtype === 'mixed' ? core.pickMixedQtype(it.e, CAN_SPEAK) : qtype;
       qs.push(makeQuestion(it.e, data(lid), lid, qt));
     }
     if (!qs.length) return;
@@ -1231,19 +1478,20 @@
 
   function startCards() {
     var lang = state.lang;
-    var due = [], unseen = [], known = [], unknown = [];
+    var due = [], unseen = [], learning = [], known = [];
     langLevels(lang).forEach(function (l) {
       var st = lstate(l.id);
       var all = data(l.id);
       all.forEach(function (e) {
         var item = { e: e, levelId: l.id };
+        var hasSrs = !!(st.srs && st.srs[e.w]);
         if (isDue(e, st)) due.push(item);
-        else if (!st.known[e.w] && !st.wrong[e.w] && !(st.srs && st.srs[e.w])) unseen.push(item);
-        else if (st.wrong[e.w]) unknown.push(item);
-        else if (st.known[e.w]) known.push(item);
+        else if (st.known && st.known[e.w]) known.push(item);
+        else if (hasSrs) learning.push(item);
+        else unseen.push(item);
       });
     });
-    var pool = shuffle(due).concat(shuffle(unknown), shuffle(unseen), shuffle(known));
+    var pool = shuffle(due).concat(shuffle(unseen), shuffle(learning), shuffle(known));
     var items = pool.slice(0, CARD_ROUND);
     if (!items.length) return;
     state.cards = {
@@ -1303,34 +1551,29 @@
   }
 
   /* Bir kelimeye doğru / yanlış cevabı işle: aralıklı tekrar, günlük sayaç, günlük geçmiş */
-  function applySRS(levelId, w, tr, ok, wrongList) {
+  function applySRS(levelId, entry, ok, wrongList) {
+    ensureDaily();
     var st = lstate(levelId);
+    var w = entry.w;
     var today = todayStr();
-    var srs = st.srs[w] || { box: 0, due: today, ok: 0, bad: 0 };
+    var next = core.srsAdvance(st.srs[w], ok, today, BOX_DAYS);
 
     if (ok) {
-      st.known[w] = 1;
       delete st.wrong[w];
-      var nb = Math.min(BOX_DAYS.length - 1, (srs.box || 0) + 1);
-      srs.box = nb;
-      srs.due = addDays(today, BOX_DAYS[nb]);
-      srs.ok = (srs.ok || 0) + 1;
+      if (next.box >= KNOWN_BOX) st.known[w] = 1;
     } else {
       delete st.known[w];
       st.wrong[w] = 1;
-      srs.box = 0;
-      srs.due = today;
-      srs.bad = (srs.bad || 0) + 1;
       if (wrongList) {
         var dup = false;
         for (var k = 0; k < wrongList.length; k++) {
           if (wrongList[k].w === w && wrongList[k].levelId === levelId) dup = true;
         }
-        if (!dup) wrongList.push({ w: w, tr: tr, levelId: levelId });
+        if (!dup) wrongList.push({ w: w, tr: entry.tr, p: entry.p, levelId: levelId });
       }
     }
 
-    st.srs[w] = srs;
+    st.srs[w] = next;
     db.daily.count = (db.daily.count || 0) + 1;
     db.days[today] = db.daily.count;
     saveDB();
@@ -1340,7 +1583,7 @@
     var qz = state.quiz;
     qz.answered = true;
     if (ok) qz.correct++;
-    applySRS(q.levelId, q.w, q.tr, ok, qz.wrongWords);
+    applySRS(q.levelId, q, ok, qz.wrongWords);
   }
 
   function correctAnswerHTML(q) {
@@ -1437,15 +1680,27 @@
     var given = isDictate ? normForeign(val) : normAnswer(val);
     var target = isDictate ? normForeign(cleanWord(q.w)) : normAnswer(q.tr);
     var typo = false;
-    var ok = given === target;
-    if (!ok && isDictate) {
+    var ok = false;
+    if (isDictate) {
+      var targetList = [target];
       // Almanca isimde artikel yazmadan da doğru say
       var mArt = /^(der|die|das)\s+(.+)$/.exec(target);
-      if (mArt && given === mArt[2]) ok = true;
-    }
-    if (!ok && target.replace(/ /g, '').length >= 4) {
-      var dist = editDistance(given.replace(/ /g, ''), target.replace(/ /g, ''));
-      if (dist <= 1) { ok = true; typo = true; }
+      if (mArt) targetList.push(mArt[2]);
+      for (var t = 0; t < targetList.length && !ok; t++) {
+        if (given === targetList[t]) ok = true;
+      }
+      for (var tt = 0; tt < targetList.length && !ok; tt++) {
+        if (core.isOneTypo(given, targetList[tt])) { ok = true; typo = true; }
+      }
+    } else {
+      var candidates = core.writeCandidates(q.tr);
+      for (var c = 0; c < candidates.length && !ok; c++) {
+        if (given === candidates[c]) ok = true;
+      }
+      // Parantezli açıklamayı ve virgülle ayrılmış eş anlamlıları da kabul et
+      for (var ct = 0; ct < candidates.length && !ok; ct++) {
+        if (core.isOneTypo(given, candidates[ct])) { ok = true; typo = true; }
+      }
     }
     recordAnswer(q, ok);
 
@@ -1514,6 +1769,10 @@
     }
     var act = el.dataset.act;
 
+    if (act === 'speech-test') {
+      speak(state.lang === 'de' ? 'Guten Tag' : 'Hello', state.lang, true);
+      return;
+    }
     if (act === 'lang') { setLang(el.dataset.lang); return; }
     if (act === 'start') { startLevelQuiz(el.dataset.level, 'normal'); return; }
     if (act === 'mix') { startLevelQuiz(el.dataset.level || langLevels(state.lang)[0].id, 'mixed'); return; }
@@ -1526,7 +1785,7 @@
     if (act === 'card-no') { answerCard(false); return; }
     if (act === 'speak-card') {
       var cc = state.cards;
-      if (cc && !cc.done) { var ci = cc.items[cc.idx]; speak(cleanWord(ci.e.w), levelById(ci.levelId).lang); }
+      if (cc && !cc.done) { var ci = cc.items[cc.idx]; speak(cleanWord(ci.e.w), levelById(ci.levelId).lang, true); }
       return;
     }
     if (act === 'print') { printList(); return; }
@@ -1594,11 +1853,59 @@
     }
 
     if (act === 'export') { exportBackup(); return; }
+    if (act === 'copy-backup') { copyBackup(); return; }
     if (act === 'import') {
       var f = document.getElementById('import-file');
       if (f) f.click();
       return;
     }
+    if (act === 'import-text') {
+      var pasteEl = document.getElementById('backup-paste');
+      if (!pasteEl || !pasteEl.value.trim()) {
+        window.alert('Önce yedek metnini yapıştır.');
+        return;
+      }
+      applyBackupText(pasteEl.value);
+      return;
+    }
+    if (act === 'backup-dismiss') {
+      try { localStorage.setItem(BACKUP_HINT_KEY, new Date().toISOString()); } catch (e) { /* yok say */ }
+      render();
+      return;
+    }
+    if (act === 'install-dismiss') {
+      try { localStorage.setItem(INSTALL_HINT_KEY, new Date().toISOString()); } catch (e) { /* yok say */ }
+      render();
+      return;
+    }
+    if (act === 'install') {
+      if (!deferredInstall) return;
+      var promptEvent = deferredInstall;
+      deferredInstall = null;
+      promptEvent.prompt();
+      if (promptEvent.userChoice && promptEvent.userChoice.then) {
+        promptEvent.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            try { localStorage.setItem(INSTALL_HINT_KEY, new Date().toISOString()); } catch (e) { /* yok say */ }
+          }
+          if (state.view === 'home' || state.view === 'settings') render();
+        }).catch(function () {
+          if (state.view === 'home' || state.view === 'settings') render();
+        });
+      } else {
+        if (state.view === 'home' || state.view === 'settings') render();
+      }
+      return;
+    }
+    if (act === 'install-help') {
+      openSub('settings');
+      setTimeout(function () {
+        var panel = document.getElementById('install-panel');
+        if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return;
+    }
+    if (act === 'persist-storage') { requestPersistence(false); return; }
     if (act === 'reset') { resetAll(); return; }
 
     if (act === 'opt') {
@@ -1625,17 +1932,24 @@
 
     if (act === 'speak-q') {
       var q = currentQ();
-      if (q && state.quiz) speak(cleanWord(q.w), levelById(q.levelId).lang);
+      if (q && state.quiz) {
+        speak(cleanWord(q.w), levelById(q.levelId).lang, true);
+        var lab = el.closest ? el.closest('.listen-box') : null;
+        if (lab) {
+          var labText = lab.querySelector('.listen-lab');
+          if (labText) labText.textContent = 'Kelimeyi tekrar dinle';
+        }
+      }
       return;
     }
 
     if (act === 'speak-daily') {
-      speak(cleanWord(el.dataset.w), el.dataset.lang);
+      speak(cleanWord(el.dataset.w), el.dataset.lang, true);
       return;
     }
 
     if (act === 'speak') {
-      speak(cleanWord(el.dataset.w), el.dataset.lang);
+      speak(cleanWord(el.dataset.w), el.dataset.lang, true);
       return;
     }
 
@@ -1653,8 +1967,11 @@
         levelId: qz.levelId,
         lang: qz.lang,
         mode: 'review',
+        qtype: qz.qtype,
         title: LANGS[qz.lang].label + ' · Yanlışlar',
-        items: qz.wrongWords.map(function (x) { return { e: { w: x.w, tr: x.tr }, levelId: x.levelId }; })
+        items: qz.wrongWords.map(function (x) {
+          return { e: { w: x.w, tr: x.tr, p: x.p }, levelId: x.levelId };
+        })
       });
       return;
     }
@@ -1710,7 +2027,54 @@
   });
 
   /* ---------- Başlat ---------- */
+  function dueLevelForLang(lang) {
+    var lvls = langLevels(lang);
+    for (var i = 0; i < lvls.length; i++) {
+      if (dueCount(lvls[i].id) > 0) return lvls[i].id;
+    }
+    return '';
+  }
+
+  function handleLaunchAction() {
+    var action = '';
+    try { action = new URLSearchParams(window.location.search).get('action') || ''; } catch (e) { action = ''; }
+    if (!action) return;
+    try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.hash); } catch (e) { /* yok say */ }
+    if (action === 'cards') { startCards(); return; }
+    if (action === 'mix') { startLevelQuiz(langLevels(state.lang)[0].id, 'mixed'); return; }
+    if (action === 'review') {
+      var lv = dueLevelForLang(state.lang);
+      if (lv) startLevelQuiz(lv, 'review');
+      return;
+    }
+    if (action === 'settings') openSub('settings');
+  }
+
+  migrateAccountStorage();
+  db = loadDB();
+  try {
+    if (!localStorage.getItem(FIRST_SEEN_KEY)) {
+      var firstSeen = hasProgress()
+        ? new Date(Date.now() - BACKUP_HINT_DELAY_DAYS * 86400000).toISOString()
+        : new Date().toISOString();
+      localStorage.setItem(FIRST_SEEN_KEY, firstSeen);
+    }
+  } catch (e) { /* yok say */ }
+  saveDB(); // normalize edilmiş veriyi (günlük sayaç, eski "öğrenildi" kayıtları) kalıcılaştır
+  state.lang = db.lastLang || 'en';
+  applyTheme();
+  applySize();
+  if (canPersistStorage()) requestPersistence(true);
   render();
+  handleLaunchAction();
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (ensureDaily()) {
+      saveDB();
+      if (state.view === 'home' || state.view === 'stats') render();
+    }
+  });
 
   /* ---------- Service worker: çevrimdışı önbellek + güncelleme bildirimi ---------- */
   function showUpdateBanner(worker) {

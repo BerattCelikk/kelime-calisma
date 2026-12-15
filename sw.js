@@ -1,12 +1,13 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v12';
+var VERSION = 'v15';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/css/style.css',
+  './assets/js/core.js',
   './assets/js/app.js',
   './assets/icon.svg',
   './assets/icon-180.png',
@@ -31,10 +32,13 @@ var SHELL = [
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE)
-      .then(function (cache) {
-        return cache.addAll(SHELL.map(function (p) { return new URL(p, self.location).href; }));
-      })
+    caches.open(CACHE).then(function (cache) {
+      // Tek dosya eksik olsa bile kurulumu düşürme; her dosyayı ayrı ekle.
+      return Promise.all(SHELL.map(function (p) {
+        var url = new URL(p, self.location).href;
+        return cache.add(new Request(url, { cache: 'reload' })).catch(function () { return null; });
+      }));
+    })
   );
 });
 

@@ -221,7 +221,7 @@ button:focus-visible {
   letter-spacing: -.01em;
 }
 
-.brand-sub { font-size: .8rem; color: var(--ink-2); margin-top: 3px; }
+.brand-sub { font-size: .8rem; color: var(--ink-2); margin-top: 3px; overflow-wrap: anywhere; }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -708,6 +708,55 @@ button:focus-visible {
   transition: border-color .18s ease, background .18s ease;
 }
 
+.hint-box {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.hint-text { min-width: 0; }
+.hint-text strong { display: block; font-size: .86rem; }
+.hint-text p { margin-top: 2px; font-size: .76rem; color: var(--ink-2); line-height: 1.4; }
+
+.hint-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.hint-btn {
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hint-dismiss {
+  padding: 3px 4px;
+  color: var(--ink-2);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.hint-install { background: var(--surface); border-color: var(--line); }
+.hint-install .hint-btn { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+
+@media (max-width: 380px) {
+  .hint-box { flex-direction: column; gap: 8px; }
+  .hint-actions { flex-direction: row; align-items: center; }
+}
+
 .section-title-sm { margin-top: 16px; font-size: 1rem; }
 
 /* ---------- Soru türü seçimi ---------- */
@@ -796,6 +845,23 @@ button:focus-visible {
 .panel-title { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
 .panel-desc { font-size: .82rem; color: var(--ink-2); margin-top: 3px; }
 .panel-note { font-size: .76rem; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+.panel-note.is-ok { color: var(--ok); font-weight: 700; }
+
+.backup-status { margin-top: 8px; font-size: .82rem; font-weight: 700; color: var(--ok); }
+.backup-status.is-due { color: var(--bad); }
+
+.paste-box { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.paste-box summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--ink-2); }
+.paste-area {
+  min-height: 110px;
+  margin-top: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .72rem;
+  resize: vertical;
+}
+
+.install-steps { margin: 10px 0 0 18px; padding: 0; font-size: .82rem; color: var(--ink-2); line-height: 1.5; }
+.install-steps li + li { margin-top: 4px; }
 
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -1066,3 +1132,6 @@ button:focus-visible {
   .w-item { break-inside: avoid; }
   .w-row { border-color: #bbb; box-shadow: none; padding: 7px 10px; }
 }
+
+/* ---------- Kelime durumu ---------- */
+.w-row.is-learning .w-dot { background: var(--accent-2); }

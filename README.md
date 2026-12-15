@@ -4,34 +4,38 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 
 ## Özellikler
 
-- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72), deyimler (136)
-- **Almanca:** A1 (382 kelime), A2 (521 kelime), B1 (475 kelime), B2 (267 kelime), önekli fiiller (50), günlük kalıplar (88) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 3614 kelime
+- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (226 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72), deyimler (135)
+- **Almanca:** A1 (382 kelime), A2 (519 kelime), B1 (475 kelime), B2 (267 kelime), önekli fiiller (50), günlük kalıplar (88) — isimler `der / die / das` artikeliyle ve renk kodlu
+- **Toplam:** 3609 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
-  - **Yazarak:** Kelime görünür, Türkçe anlamı yazılır. Küçük/büyük harf, boşluk ve noktalama fark etmez. Tek harflik küçük yazım hatası da doğru sayılır ve doğrusu gösterilir.
+  - **Yazarak:** Kelime görünür, Türkçe anlamı yazılır. Küçük/büyük harf, boşluk ve noktalama fark etmez. Tek harflik küçük yazım hatası da doğru sayılır ve doğrusu gösterilir. Parantezli açıklamalar ve virgülle ayrılmış eş anlamlılar da kabul edilir; çok uzun ifadeler yazarak sorulmaz.
   - **Dinleyerek:** Kelime sesli okunur, Türkçe anlamı seçilir (tarayıcı konuşma sentezi varsa).
   - **Dinleyip yaz:** Kelime sesli okunur, duyulan kelime yazılır. Küçük/büyük harf ve tek harflik yazım hatası hoş görülür. Almanca isimlerde artikel yazılmasa da doğru sayılır. (Tarayıcı konuşma sentezi varsa.)
-  - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir.
+  - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir. Uzun ifadelerde yazarak/dinleyip yazarak yerine uygun tür seçilir.
 - **Günün kelimesi:** Ana sayfada seçili dilin tüm seviyelerinden o güne özel bir kelime, Türkçe anlamı ve telaffuzu görünür. Aynı gün içinde hep aynı kelime gelir.
 - **Karma Çalış:** Seçili dilin tüm seviyelerinden 15 soru
 - **Deneme sınavı:** Seçili dilin tüm seviyelerinden 20 soru, karışık türler, geçen süre sayaçlı. Sonuç ekranında puan, süre ve yanlışlar görünür.
 - **Kelime kartları:** 20 kartlık hızlı tekrar. Önce kelime görünür; “Cevabı Göster” deyince Türkçe anlamı açılır. “Biliyorum / Bilmiyorum” seçimi aralıklı tekrara işlenir.
-- **Aralıklı tekrar:** Doğru bilinen kelime 1, 3, 7, 14, 30, 60 gün aralıklarla tekrar takvimine girer. Zamanı gelen kelimeler seviye kartında “Tekrar zamanı” olarak görünür ve tura öncelikli girer.
-- **Günlük hedef:** Ayarlardan 10 / 20 / 30 / 50 soru seçilir. Ana sayfada ilerleme çubuğu gösterilir. Hedefe ulaşılan ardışık günler "günlük seri" olarak sayılır; istatistiklerde en uzun seri de görünür.
-- **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama ve durum filtresiyle (Tümü / Yeni / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar. Uzun listeler 60 kelimelik bölümlerle yüklenir; “Daha fazla göster” düğmesi sonraki bölümü açar.
+- **Aralıklı tekrar:** Doğru bilinen kelime 1, 3, 7, 14, 30, 60 gün aralıklarla tekrar takvimine girer. 3. kutuya ulaşan (3 kez doğru bilinen) kelime “öğrenildi” sayılır; aradaki kelimeler “öğreniliyor” olarak gösterilir. Zamanı gelen kelimeler seviye kartında “Tekrar zamanı” olarak görünür ve tura öncelikli girer.
+- **Günlük hedef:** Ayarlardan 10 / 20 / 30 / 50 soru/kart seçilir. Test soruları ve kelime kartları günlük sayaca eklenir. Ana sayfada ilerleme çubuğu gösterilir. Hedefe ulaşılan ardışık günler "günlük seri" olarak sayılır; istatistiklerde en uzun seri de görünür. Gece yarısı geçince sayaç otomatik olarak yeni güne sıfırlanır.
+- **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama (Türkçe karakterler sadeleştirilerek: `öğretmen` ↔ `ogretmen`) ve durum filtresiyle (Tümü / Yeni / Öğreniliyor / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar. Uzun listeler 60 kelimelik bölümlerle yüklenir; “Daha fazla göster” düğmesi sonraki bölümü açar.
 - **Bilmiyorum:** Testte "Bilmiyorum, cevabı göster" düğmesi doğru cevabı gösterir ve kelimeyi tekrar listesine ekler.
-- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır. Yanlış bilinen kelime varsa aynı düğme ana sayfada da çıkar.
-- **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`)
-- **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir ve geri yüklenir. Tüm ilerleme sıfırlanabilir.
+- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru/kart grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır. Yanlış bilinen kelime varsa aynı düğme ana sayfada da çıkar.
+- **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`). iOS'ta dinleme sorularının sesi için ilk dokunuş gerekebilir; Ayarlar → Ses bölümündeki “Sesi test et” düğmesi sesi açar.
+- **Cihaz başına ilerleme:** Giriş ve hesap yoktur. İlerleme, aralıklı tekrar kayıtları, istatistikler, favoriler ve ayarlar her cihazın/tarayıcının kendi `localStorage` alanında tutulur; cihazlar birbirinin verisini görmez. Başka bir cihaza taşımak için yedek kullanılır.
+- **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir, panoya kopyalanır veya yapıştırılan metinden geri yüklenir. İçe aktarmadan önce yedekteki kelime sayısı ve tarih gösterilir.
+- **Yedek hatırlatıcısı:** İlerleme varken yedek alınmadıysa veya son yedek 14 günü geçtiyse ana sayfada “Yedek zamanı” uyarısı çıkar; “Sonra” ile 7 gün ertelenebilir. Ayarlarda son yedek tarihi görünür.
+- **Telefona ekleme:** iPhone ve Android için ana ekrana ekleme adımları; Android’de tarayıcı izin verirse doğrudan “Uygulamayı yükle” düğmesi. Ana ekran uygulaması tam ekran ve çevrimdışı açılır. Manifest kısayolları: Karma Çalış, Kelime Kartları, Tekrar Zamanı.
+- **Kalıcı depolama:** Ayarlardan tarayıcıdan kalıcı depolama istenir; durum “açık/kapalı” olarak gösterilir. Desteklenmeyen tarayıcılarda yedek almak önerilir.
 - **Güncelleme bildirimi:** Yeni sürüm yayına girince uygulama “Yeni sürüm hazır · Yenile” çubuğu gösterir.
 - **Görünüm:** Ayarlardan Sistem / Açık / Koyu tema ve Normal / Büyük yazı boyutu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
 - **Ses hızı:** Ayarlardan Yavaş / Normal / Hızlı okuma hızı seçilir.
 - **Yazdırma:** Kelime listesindeki “Yazdır” düğmesi tüm listeyi yazıcıya uygun sade görünümle açar.
 - **Mobil:** 320 px'e kadar dar ekranlarda taşma olmadan çalışır. “Ana ekrana ekle” ile uygulama gibi açılabilir (manifest + service worker).
 
-Cihazlar arası otomatik eşitleme için sunucu hesabı gerekir. Şimdilik yedek dosyası ile taşınır.
+Cihazlar arası otomatik eşitleme yoktur; her cihaz kendi ilerlemesini tutar. Taşımak için yedek dosyası kullanılır.
 
 ## Yerel çalıştırma
 
@@ -48,11 +52,13 @@ Telefonda aynı ağdan `http://<bilgisayarın-ip-adresi>:8080` adresini açın. 
 Node 18+ ile bağımlılık gerekmeden:
 
 ```bash
-node tools/check-vocab.mjs    # kelime dosyalarını denetler (tekrar, boş anlam, artikel, 4 şık)
-node tools/bump-version.mjs   # sw.js önbellek sürümünü artırır (v2 -> v3)
+node tools/check-vocab.mjs    # kelime dosyalarını denetler (tekrar, boş anlam, artikel, p, 4 şık, çapraz tekrar)
+node tools/verify-meta.mjs    # README/index/manifest sayıları, ikonlar ve kısayolları denetler
+node --test tests/*.test.mjs  # saf mantık testleri (cevap eşleştirme, SRS, soru üretimi, DB normalizasyonu)
+node tools/bump-version.mjs   # sw.js önbellek sürümünü artırır ve sitemap lastmod tarihini günceller
 ```
 
-Kelime dosyalarını değiştirdikten sonra `check-vocab.mjs` çalıştırın ve `bump-version.mjs` ile sürümü artırın. Böylece telefonda yeni içerik görünür ve kullanıcı güncelleme bildirimi alır.
+Kelime dosyalarını değiştirdikten sonra `check-vocab.mjs` ve `verify-meta.mjs` çalıştırın, testleri geçirin ve `bump-version.mjs` ile sürümü artırın. Böylece telefonda yeni içerik görünür ve kullanıcı güncelleme bildirimi alır.
 
 ## GitHub Pages'e yükleme
 
@@ -104,7 +110,7 @@ Her satır bir kelimedir:
 
 - `w`: kelime (Almanca isimlerde artikel dahil: `"die Zeit"`)
 - `tr`: Türkçe karşılık. Aynı seviyede her anlam farklı olmalı; yoksa 4 şıklı soruda iki doğru cevap görünebilir. `check-vocab.mjs` bunu denetler.
-- `p` (isteğe bağlı): `f` fiil, `i` isim, `s` sıfat, `z` zarf
+- `p`: kelime türü — `f` fiil, `i` isim, `s` sıfat, `z` zarf. Deyim ve kalıp dosyaları (`en-idioms`, `de-phrases`) dışında zorunludur; Almanca isimler `der / die / das` artikelini içerir.
 
 Yeni bir seviye eklemek için `assets/data/` altına dosyayı koyun, `index.html` içe aktarmalarına ekleyin ve `assets/js/app.js` içindeki `LEVELS` listesine satır ekleyin. `sw.js` içindeki listede de dosyayı ekleyin ve sürümü artırın.
 
@@ -120,12 +126,24 @@ manifest.webmanifest
 sw.js
 robots.txt
 sitemap.xml
+package.json
 tools/
   check-vocab.mjs      veri denetçisi
-  bump-version.mjs     service worker sürüm artırıcı
+  verify-meta.mjs      README/index/manifest sayı denetçisi
+  bump-version.mjs     service worker sürüm artırıcı + sitemap lastmod
+tests/
+  core.test.mjs        saf mantık, cevap eşleştirme, soru üretimi
+  srs.test.mjs         aralıklı tekrar, seri, günlük sayaç
+  data.test.mjs        kelime verileri + tüm seviyelerde soru üretimi
+.github/workflows/check.yml   otomatik denetim ve testler
 assets/
   css/style.css
+  js/core.js           DOM'dan bağımsız saf yardımcılar
   js/app.js
   data/*.js
   icon.svg, icon-192.png, icon-512.png, icon-180.png, icon-maskable-512.png
 ```
+
+## Cihaz başına veri
+
+Giriş ekranı ve hesap sistemi yoktur. Uygulama açılır açılmaz ana sayfa gelir. Tüm ilerleme `kelime.v2` anahtarıyla tarayıcının `localStorage` alanında tutulur. `localStorage` cihaza ve tarayıcıya özel olduğu için telefon, tablet ve bilgisayar birbirinin ilerlemesini görmez; her cihaz sıfırdan başlar. Başka cihaza taşımak için Ayarlar → Yedekleme bölümünden yedek indirilip, panoya kopyalanıp veya metin olarak yapıştırılıp diğer cihazda içe aktarılır. Yedek alınmadıysa veya son yedek 14 günü geçtiyse ana sayfada hatırlatıcı çıkar. Tarayıcı verileri temizlenirse ilerleme de silinir; kalıcı depolama izni bu riski azaltır ama garanti etmez. Eski hesap sürümünden gelen ilerleme, ilk açılışta otomatik olarak bu cihazın yerel kaydına taşınır.

@@ -1,12 +1,33 @@
 {
+  "id": "./",
   "name": "Kelime — İngilizce & Almanca",
   "short_name": "Kelime",
-  "description": "İngilizce (B1, B2, C1, IELTS, IELTS+, deyimsel fiiller, bağlantı kalıpları, deyimler) ve Almanca (A1, A2, B1, B2, önekli fiiller, günlük kalıplar) kelime çalışması: 3600'den fazla kelime, dört şıklı test, telaffuz ve kelime listeleri.",
+  "description": "İngilizce (B1, B2, C1, IELTS, IELTS+, deyimsel fiiller, bağlantı kalıpları, deyimler) ve Almanca (A1, A2, B1, B2, önekli fiiller, günlük kalıplar) kelime çalışması: 3609 kelime, çoktan seçmeli test, yazarak ve dinleyerek çalışma, telaffuz, kelime listeleri ve cihazda ilerleme takibi.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "shortcuts": [
+    {
+      "name": "Karma Çalış",
+      "short_name": "Karma",
+      "url": "./?action=mix",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Kelime Kartları",
+      "short_name": "Kartlar",
+      "url": "./?action=cards",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Tekrar Zamanı",
+      "short_name": "Tekrar",
+      "url": "./?action=review",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "orientation": "portrait",
   "background_color": "#f4f0e6",
   "theme_color": "#1f5d4c",

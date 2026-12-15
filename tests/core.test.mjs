@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const core = require('../assets/js/core.js');
+
+const identity = (arr) => arr.slice();
+
+test('tarih yardımcıları ay/yıl geçişini doğru hesaplar', () => {
+  assert.equal(core.dateStr(new Date(2026, 11, 15)), '2026-12-15');
+  assert.equal(core.addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(core.addDays('2024-02-28', 1), '2024-02-29');
+  assert.equal(core.addDays('2025-03-01', -1), '2025-02-28');
+  assert.equal(core.addDays('2026-01-01', -1), '2025-12-31');
+});
+
+test('Türkçe normalizasyon ve cevap temizliği', () => {
+  assert.equal(core.normTr('İSTANBUL'), 'istanbul');
+  assert.equal(core.normTr('IŞIK'), 'ışık');
+  assert.equal(core.normAnswer('  Önkoşul!  '), 'önkoşul');
+  assert.equal(core.normAnswer('Bir şey, başka (açıklama).'), 'bir şey başka açıklama');
+  assert.equal(core.normForeign('Straße'), 'strasse');
+  assert.equal(core.normForeign('Give up!'), 'give up');
+});
+
+test('düzenleme mesafesi ve tek harf toleransı', () => {
+  assert.equal(core.editDistance('kitap', 'kitap'), 0);
+  assert.equal(core.editDistance('kitap', 'kitapl'), 1);
+  assert.equal(core.editDistance('kitap', 'kalem'), 4);
+  assert.equal(core.isOneTypo('gulmek', 'gülmek'), true);
+  assert.equal(core.isOneTypo('tamamen', 'farkli'), false);
+  assert.equal(core.isOneTypo('ab', 'abc'), false);
+  assert.equal(core.isOneTypo('calismk', 'calismak'), true);
+});
+
+test('cleanWord parantezli açıklamayı kaldırır', () => {
+  assert.equal(core.cleanWord('run (something)'), 'run');
+  assert.equal(core.cleanWord('  der Baum (Bäume) '), 'der Baum');
+});
+
+test('Türkçe arama katlama', () => {
+  assert.equal(core.foldTr('ÖĞRETMEN'), 'ogretmen');
+  assert.equal(core.foldTr('Çalışıyor musun?'), 'calisiyor musun?');
+  assert.equal(core.foldTr('Güneş ışığı'), 'gunes isigi');
+  assert.equal(core.foldTr('İstanbul'), 'istanbul');
+});
+
+test('writeCandidates parantez ve virgüllü eş anlamlıları kabul eder', () => {
+  const c1 = core.writeCandidates('önkoşul (şart)');
+  assert.ok(c1.includes('önkoşul'));
+  assert.ok(c1.includes(core.normAnswer('önkoşul şart')));
+
+  const c2 = core.writeCandidates('ev, konut');
+  assert.ok(c2.includes('ev'));
+  assert.ok(c2.includes('konut'));
+  assert.ok(c2.includes('ev konut'));
+
+  const c3 = core.writeCandidates('bakmak; görmek');
+  assert.ok(c3.includes('bakmak'));
+  assert.ok(c3.includes('görmek'));
+
+  const c4 = core.writeCandidates('plan (taslak)');
+  assert.ok(c4.includes('plan'));
+  assert.ok(!c4.includes(''));
+  assert.equal(new Set(c4).size, c4.length);
+});
+
+test('uzun ifadeler yazarak/dinleyip yazarak sorulmaz', () => {
+  assert.equal(core.isTypedSafe({ w: 'ev', tr: 'konut' }), true);
+  assert.equal(core.isTypedSafe({ w: 'in the long run', tr: 'uzun vadede' }), false);
+  assert.equal(core.isTypedSafe({ w: 'run', tr: 'bir şeyi uzun uzun anlatmak' }), false);
+  assert.equal(core.isTypedSafe({ w: 'take off', tr: 'havalanmak' }), true);
+  assert.equal(core.isTypedSafe(null), false);
+
+  const long = { w: 'in the long run', tr: 'uzun vadede' };
+  const short = { w: 'laugh', tr: 'gülmek' };
+  assert.equal(core.resolveQtype(long, 'write', true), 'choice');
+  assert.equal(core.resolveQtype(long, 'dictate', true), 'choice');
+  assert.equal(core.resolveQtype(short, 'write', true), 'write');
+  assert.equal(core.resolveQtype(short, 'dictate', true), 'dictate');
+  assert.equal(core.resolveQtype(short, 'dictate', false), 'write');
+  assert.equal(core.resolveQtype(short, 'listen', false), 'choice');
+});
+
+test('karışık tür seçimi uzun ve sessiz durumları dışlar', () => {
+  const long = { w: 'in the long run', tr: 'uzun vadede' };
+  const short = { w: 'laugh', tr: 'gülmek' };
+  assert.deepEqual(core.mixedQtypes(long, true).sort(), ['choice', 'listen', 'reverse']);
+  assert.deepEqual(core.mixedQtypes(long, false).sort(), ['choice', 'reverse']);
+  assert.deepEqual(core.mixedQtypes(short, false).sort(), ['choice', 'reverse', 'write']);
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) seen.add(core.pickMixedQtype(long, true));
+  assert.deepEqual([...seen].sort(), ['choice', 'listen', 'reverse']);
+  const picked = core.pickMixedQtype(short, true, () => 0);
+  assert.equal(picked, 'choice');
+});
+
+test('makeQuestion dört farklı ve geçerli seçenek üretir', () => {
+  const pool = [
+    { w: 'abandon', tr: 'terk etmek' },
+    { w: 'ability', tr: 'yetenek' },
+    { w: 'abroad', tr: 'yurt dışında' },
+    { w: 'absent', tr: 'yok' },
+    { w: 'absolute', tr: 'mutlak' }
+  ];
+  const entry = pool[0];
+
+  const qc = core.makeQuestion(entry, pool, 'en-b2', 'choice', true, identity);
+  assert.equal(qc.qtype, 'choice');
+  assert.equal(qc.opts.length, 4);
+  assert.equal(new Set(qc.opts).size, 4);
+  assert.equal(qc.answer, 0);
+  assert.equal(qc.opts[qc.answer], entry.tr);
+  assert.equal(qc.w, entry.w);
+  assert.equal(qc.tr, entry.tr);
+
+  const qr = core.makeQuestion(entry, pool, 'en-b2', 'reverse', true, identity);
+  assert.equal(qr.qtype, 'reverse');
+  assert.equal(qr.opts.length, 4);
+  assert.equal(new Set(qr.opts).size, 4);
+  assert.equal(qr.opts[qr.answer], entry.w);
+
+  const qw = core.makeQuestion(entry, pool, 'en-b2', 'write', true, identity);
+  assert.equal(qw.qtype, 'write');
+  assert.equal(qw.opts, undefined);
+  assert.equal(qw.p, entry.p);
+
+  const long = { w: 'in the long run', tr: 'uzun vadede' };
+  const ql = core.makeQuestion(long, pool.concat(long), 'en-b2', 'write', true, identity);
+  assert.equal(ql.qtype, 'choice');
+  assert.equal(ql.opts.length, 4);
+});
+
+test('writeCandidates her anlamın kendisini içerir', () => {
+  for (const tr of ['gülmek', 'önkoşul (şart)', 'ev, konut', 'bir yere gitmek']) {
+    const cands = core.writeCandidates(tr);
+    assert.ok(cands.length > 0);
+    assert.ok(cands.includes(core.normAnswer(tr)), tr);
+  }
+});
+
+test('backupSummary benzersiz kelimeleri ve seviyeleri sayar', () => {
+  assert.deepEqual(core.backupSummary(null), { words: 0, levelCount: 0 });
+  assert.deepEqual(core.backupSummary({}), { words: 0, levelCount: 0 });
+  const db = {
+    levels: {
+      'en-b1': {
+        known: { abandon: 1, able: 1 },
+        wrong: { abandon: 2 },
+        srs: { abandon: {}, able: {} },
+        fav: { able: 1, brave: 1 }
+      },
+      'de-a1': {
+        known: { 'die Zeit': 1 },
+        wrong: {},
+        srs: {},
+        fav: {}
+      },
+      'en-b2': { known: {} }
+    }
+  };
+  assert.deepEqual(core.backupSummary(db), { words: 4, levelCount: 2 });
+});
+
+

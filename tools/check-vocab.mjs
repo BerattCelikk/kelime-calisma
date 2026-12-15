@@ -20,12 +20,16 @@ for (const f of files) {
 const vocab = sandbox.window.VOCAB || {};
 const normTr = (s) => String(s).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
 const POS = new Set(['f', 'i', 's', 'z']);
+const NO_P_FILES = new Set(['en-idioms', 'de-phrases']);
+const NO_ARTICLE = new Set(['Deutschland', 'Österreich']);
 let errors = 0;
 let warnings = 0;
 const err = (msg) => { errors++; console.log('  HATA  ' + msg); };
 const warn = (msg) => { warnings++; console.log('  UYARI ' + msg); };
 
 const expected = files.map((f) => f.replace(/\.js$/, ''));
+const allWords = new Map();
+
 for (const id of expected) {
   const arr = vocab[id];
   console.log('\n' + id + ': ' + (Array.isArray(arr) ? arr.length + ' kelime' : 'VERİ YOK'));
@@ -39,25 +43,37 @@ for (const id of expected) {
     if (!e || typeof e.w !== 'string' || !e.w.trim()) { err(at + ' kelime boş'); return; }
     if (typeof e.tr !== 'string' || !e.tr.trim()) { err(at + ' "' + e.w + '" Türkçe anlamı boş'); return; }
     if (e.p !== undefined && !POS.has(e.p)) err(at + ' "' + e.w + '" geçersiz tür: ' + e.p);
+    if (e.p === undefined && !NO_P_FILES.has(id)) warn(at + ' "' + e.w + '" kelime türü (p) yok');
 
     const kw = e.w.trim().toLocaleLowerCase('tr');
     if (seenW.has(kw)) err(at + ' tekrar eden kelime: "' + e.w + '" (önce ' + seenW.get(kw) + ')');
     else seenW.set(kw, at);
+    if (!allWords.has(kw)) allWords.set(kw, []);
+    allWords.get(kw).push(id + ':' + at);
 
     const kt = normTr(e.tr);
     if (seenTr.has(kt)) err(at + ' tekrar eden anlam: "' + e.tr + '" (' + e.w + ' / önce ' + seenTr.get(kt) + ')');
     else seenTr.set(kt, e.w);
 
-    // Almanca ülke adları artikel almaz (das Deutschland değil, Deutschland).
-    const noArticle = new Set(['Deutschland', 'Österreich']);
-    if (id.startsWith('de-') && /^[A-ZÄÖÜ]/.test(e.w.trim()) && !/^(der|die|das)\s/.test(e.w.trim()) && !noArticle.has(e.w.trim())) {
-      warn(at + ' Almanca isimde artikel yok: "' + e.w + '"');
+    if (id.startsWith('de-') && id !== 'de-phrases') {
+      const trimmed = e.w.trim();
+      const art = /^(der|die|das)\s+(.+)$/.exec(trimmed);
+      if (art) {
+        if (!/^[A-ZÄÖÜ]/.test(art[2])) warn(at + ' Almanca isimde artikelden sonra büyük harf yok: "' + e.w + '"');
+      } else if (/^[A-ZÄÖÜ]/.test(trimmed) && !NO_ARTICLE.has(trimmed)) {
+        warn(at + ' Almanca isimde artikel yok: "' + e.w + '"');
+      }
     }
     if (/\s{2,}/.test(e.w) || e.w !== e.w.trim()) warn(at + ' fazla boşluk: "' + e.w + '"');
     if (e.w === e.tr) warn(at + ' kelime ve anlam aynı: "' + e.w + '"');
   });
 
   if (seenTr.size < 4) err('4 şıklı soru için en az 4 farklı anlam gerekli, var: ' + seenTr.size);
+}
+
+for (const [word, places] of allWords) {
+  const levels = [...new Set(places.map((p) => p.split(':')[0]))];
+  if (levels.length > 1) warn('çapraz seviye tekrar: "' + word + '" (' + places.join(', ') + ')');
 }
 
 const extra = Object.keys(vocab).filter((k) => !expected.includes(k));

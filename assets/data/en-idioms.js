@@ -31,7 +31,6 @@ VOCAB["en-idioms"] = [
   { w: "give someone the benefit of the doubt", tr: "şüpheye rağmen birini haklı saymak" },
   { w: "go the extra mile", tr: "fazladan çaba göstermek" },
   { w: "hit the sack", tr: "yatağa girmek" },
-  { w: "in the long run", tr: "uzun vadede" },
   { w: "it's not my cup of tea", tr: "bu bana göre değil" },
   { w: "jump on the bandwagon", tr: "modaya uyup herkesin yanında yer almak" },
   { w: "keep an eye on", tr: "göz kulak olmak" },

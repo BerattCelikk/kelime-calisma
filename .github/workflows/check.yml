@@ -1,0 +1,26 @@
+name: Denetim ve testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Kelime verisi denetimi
+        run: node tools/check-vocab.mjs
+      - name: Meta veri ve doküman sayı denetimi
+        run: node tools/verify-meta.mjs
+      - name: Sözdizimi denetimi
+        run: |
+          node --check assets/js/core.js
+          node --check assets/js/app.js
+          node --check sw.js
+      - name: Testler
+        run: node --test tests/*.test.mjs
