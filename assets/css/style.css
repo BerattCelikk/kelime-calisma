@@ -640,3 +640,230 @@ button:focus-visible {
   .level-code { min-width: 52px; height: 50px; font-size: 1.15rem; }
   .stat-num { font-size: 1.3rem; }
 }
+
+/* ---------- Günlük hedef & hızlı bağlantılar ---------- */
+.goal-box {
+  margin-top: 10px;
+  padding: 11px 14px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.goal-box.is-done { border-color: var(--ok); }
+.goal-box.is-done .bar > i { background: var(--ok); }
+
+.goal-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.goal-lab { font-size: .78rem; font-weight: 700; color: var(--ink-2); }
+.goal-num { font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.goal-box.is-done .goal-num { color: var(--ok); }
+
+.quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+.quick-btn {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.section-title-sm { margin-top: 16px; font-size: 1rem; }
+
+/* ---------- Soru türü seçimi ---------- */
+.qtype-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.qtype-chip {
+  padding: 8px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .78rem;
+  font-weight: 700;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.qtype-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Yazma ve dinleme soruları ---------- */
+.write-row { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+.write-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.write-input::placeholder { color: var(--ink-2); opacity: .8; }
+.write-input:focus { outline: none; border-color: var(--accent-2); }
+.write-input.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+.write-input.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+.write-btn { margin-top: 0; }
+.write-btn[aria-disabled="true"] { opacity: .8; cursor: default; }
+
+.listen-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.listen-btn {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+  transition: transform .15s ease, background .2s ease;
+}
+
+.listen-btn svg { width: 30px; height: 30px; }
+.listen-btn:active { transform: scale(.95); }
+.listen-lab { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; }
+
+.q-word-tr { font-size: clamp(1.5rem, 6.6vw, 2.2rem); }
+
+.result-goal { margin-top: 10px; font-size: .86rem; font-weight: 700; color: var(--ok); }
+
+/* ---------- Paneller & istatistikler ---------- */
+.panel {
+  margin-top: 12px;
+  padding: 15px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.panel-title { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
+.panel-desc { font-size: .82rem; color: var(--ink-2); margin-top: 3px; }
+.panel-note { font-size: .76rem; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn-row-tight { margin-top: 12px; }
+
+.btn-danger { background: var(--bad-soft); color: var(--bad); }
+
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+  align-items: end;
+}
+
+.week-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+.week-c { font-size: .7rem; font-weight: 700; color: var(--ink-2); min-height: 1em; font-variant-numeric: tabular-nums; }
+
+.week-bar {
+  width: 100%;
+  height: 72px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.week-bar > i {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 8px 8px 0 0;
+  background: var(--accent);
+  transition: height .3s ease;
+}
+
+.week-col.is-today .week-bar > i { background: var(--accent-2); }
+.week-d { font-size: .68rem; color: var(--ink-2); font-weight: 600; }
+.week-col.is-today .week-d { color: var(--ink); font-weight: 800; }
+
+.stat-word-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.stat-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.stat-word-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.stat-word .w-word { font-size: .98rem; }
+.stat-word .w-tr { font-size: .82rem; }
+
+/* ---------- Güncelleme bildirimi ---------- */
+.update-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 512px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px 11px 16px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: .86rem;
+  font-weight: 700;
+  z-index: 50;
+  animation: viewIn .25s ease both;
+}
+
+.update-btn {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+@media (hover: hover) {
+  .quick-btn:hover { border-color: var(--accent-2); }
+  .qtype-chip:not([aria-pressed="true"]):hover { border-color: var(--ink-2); color: var(--ink); }
+  .listen-btn:hover { background: var(--accent-2); }
+  .btn-danger:hover { filter: brightness(.97); }
+}
+
+/* ---------- Kelime listesi filtresi ---------- */
+.list-filter { margin: 0 0 12px; }

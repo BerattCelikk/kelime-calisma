@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://berattcelikk.github.io/kelime-calisma/sitemap.xml

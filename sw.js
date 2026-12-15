@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v1';
+var VERSION = 'v3';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -9,13 +9,18 @@ var SHELL = [
   './assets/css/style.css',
   './assets/js/app.js',
   './assets/icon.svg',
+  './assets/icon-180.png',
   './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/icon-maskable-512.png',
+  './assets/data/en-b1.js',
   './assets/data/en-b2.js',
   './assets/data/en-c1.js',
   './assets/data/en-ielts.js',
   './assets/data/de-a1.js',
   './assets/data/de-a2.js',
-  './assets/data/de-b1.js'
+  './assets/data/de-b1.js',
+  './assets/data/de-b2.js'
 ];
 
 self.addEventListener('install', function (event) {
@@ -24,8 +29,13 @@ self.addEventListener('install', function (event) {
       .then(function (cache) {
         return cache.addAll(SHELL.map(function (p) { return new URL(p, self.location).href; }));
       })
-      .then(function () { return self.skipWaiting(); })
   );
+});
+
+/* Yeni sürüm, kullanıcı "Yenile"ye bastığında devreye girer. */
+self.addEventListener('message', function (event) {
+  var d = event.data;
+  if (d === 'SKIP_WAITING' || (d && d.type === 'SKIP_WAITING')) self.skipWaiting();
 });
 
 self.addEventListener('activate', function (event) {

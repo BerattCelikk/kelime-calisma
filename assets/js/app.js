@@ -5,12 +5,14 @@
 
   /* ---------- Sabitler ---------- */
   var LEVELS = [
+    { id: 'en-b1', lang: 'en', code: 'B1', name: 'Orta', desc: 'Günlük konuşma ve temel iş İngilizcesi' },
     { id: 'en-b2', lang: 'en', code: 'B2', name: 'Orta Üstü', desc: 'Günlük yaşam ve iş İngilizcesi' },
     { id: 'en-c1', lang: 'en', code: 'C1', name: 'İleri', desc: 'Akademik ve edebî İngilizce' },
     { id: 'en-ielts', lang: 'en', code: 'IELTS', name: 'Akademik Sınav', desc: 'IELTS okuma ve yazma kelimeleri' },
     { id: 'de-a1', lang: 'de', code: 'A1', name: 'Başlangıç', desc: 'Temel günlük Almanca' },
     { id: 'de-a2', lang: 'de', code: 'A2', name: 'Temel', desc: 'Günlük yaşam, iş, sağlık, seyahat' },
-    { id: 'de-b1', lang: 'de', code: 'B1', name: 'Orta', desc: 'İş, toplum, çevre, fikirler' }
+    { id: 'de-b1', lang: 'de', code: 'B1', name: 'Orta', desc: 'İş, toplum, çevre, fikirler' },
+    { id: 'de-b2', lang: 'de', code: 'B2', name: 'Orta Üstü', desc: 'İş, toplum ve akademik Almanca' }
   ];
 
   var LANGS = {
@@ -20,9 +22,28 @@
 
   var POS = { f: 'fiil', i: 'isim', s: 'sıfat', z: 'zarf' };
 
+  /* Soru türleri. choice: kelime → Türkçe anlam, reverse: Türkçe → kelime,
+     write: anlamı yaz, listen: kelimeyi dinle → anlamı seç */
+  var QTYPES = {
+    choice: { label: 'Anlamı seç' },
+    reverse: { label: 'Ters çevir' },
+    write: { label: 'Yazarak' },
+    listen: { label: 'Dinleyerek' }
+  };
+
   var ROUND = 10;      // Normal ve tekrar turlarındaki soru sayısı
   var ROUND_MIX = 15;  // Karma turdaki soru sayısı
-  var STORE_KEY = 'kelime.v1';
+  var STORE_KEY = 'kelime.v2';
+  var OLD_KEY = 'kelime.v1';
+  var GOAL_PRESETS = [10, 20, 30, 50];
+  var BOX_DAYS = [0, 1, 3, 7, 14, 30, 60]; // aralıklı tekrar: kutu → sonraki tekrar günü
+  var DAY_LABELS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  var LIST_FILTERS = [
+    { id: 'all', label: 'Tümü' },
+    { id: 'new', label: 'Yeni' },
+    { id: 'known', label: 'Öğrenilen' },
+    { id: 'wrong', label: 'Yanlışlar' }
+  ];
 
   var CAN_SPEAK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 
@@ -43,6 +64,13 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
+  function addDays(dateStr, n) {
+    var p = dateStr.split('-');
+    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
   function shuffle(arr) {
     for (var i = arr.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
@@ -58,6 +86,10 @@
     return LEVELS[0];
   }
 
+  function langLevels(lang) {
+    return LEVELS.filter(function (l) { return l.lang === lang; });
+  }
+
   function data(id) {
     var v = window.VOCAB && window.VOCAB[id];
     return Array.isArray(v) ? v : [];
@@ -67,23 +99,49 @@
     return String(w).replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
   }
 
-  /* ---------- Kalıcı kayıt ---------- */
+  /* ---------- Kalıcı kayıt (v2: aralıklı tekrar + ayarlar + günlük geçmiş) ---------- */
   function freshDB() {
-    return { levels: {}, daily: { date: todayStr(), count: 0 }, lastLang: 'en' };
+    return {
+      v: 2,
+      levels: {},
+      daily: { date: todayStr(), count: 0 },
+      days: {},
+      lastLang: 'en',
+      settings: { goal: 20, qtype: 'choice' }
+    };
+  }
+
+  function normalizeDB(d) {
+    if (!d || typeof d !== 'object') d = freshDB();
+    if (!d.levels || typeof d.levels !== 'object') d.levels = {};
+    Object.keys(d.levels).forEach(function (id) {
+      var st = d.levels[id];
+      if (!st || typeof st !== 'object') { d.levels[id] = { known: {}, wrong: {}, srs: {} }; return; }
+      if (!st.known || typeof st.known !== 'object') st.known = {};
+      if (!st.wrong || typeof st.wrong !== 'object') st.wrong = {};
+      if (!st.srs || typeof st.srs !== 'object') st.srs = {};
+    });
+    if (!d.daily || typeof d.daily !== 'object') d.daily = { date: todayStr(), count: 0 };
+    if (typeof d.daily.count !== 'number' || d.daily.count !== d.daily.count) d.daily.count = 0;
+    if (!d.days || typeof d.days !== 'object') d.days = {};
+    if (d.daily.date === todayStr() && d.daily.count > 0 && !d.days[todayStr()]) d.days[todayStr()] = d.daily.count;
+    if (d.daily.date !== todayStr()) d.daily = { date: todayStr(), count: 0 };
+    if (d.lastLang !== 'de') d.lastLang = 'en';
+    if (!d.settings || typeof d.settings !== 'object') d.settings = {};
+    if (typeof d.settings.goal !== 'number' || !(d.settings.goal >= 1)) d.settings.goal = 20;
+    if (d.settings.goal > 500) d.settings.goal = 500;
+    if (!QTYPES[d.settings.qtype]) d.settings.qtype = 'choice';
+    d.v = 2;
+    return d;
   }
 
   function loadDB() {
     var d = null;
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var raw = localStorage.getItem(STORE_KEY) || localStorage.getItem(OLD_KEY);
       if (raw) d = JSON.parse(raw);
     } catch (e) { d = null; }
-    if (!d || typeof d !== 'object') d = freshDB();
-    if (!d.levels || typeof d.levels !== 'object') d.levels = {};
-    if (!d.daily || typeof d.daily !== 'object') d.daily = { date: todayStr(), count: 0 };
-    if (d.daily.date !== todayStr()) d.daily = { date: todayStr(), count: 0 };
-    if (d.lastLang !== 'de') d.lastLang = 'en';
-    return d;
+    return normalizeDB(d);
   }
 
   function saveDB() {
@@ -92,12 +150,31 @@
 
   var db = loadDB();
 
+  function getGoal() { return db.settings.goal || 20; }
+
   function lstate(id) {
-    if (!db.levels[id]) db.levels[id] = { known: {}, wrong: {}, sessions: 0 };
+    if (!db.levels[id]) db.levels[id] = { known: {}, wrong: {}, srs: {} };
     var st = db.levels[id];
     if (!st.known) st.known = {};
     if (!st.wrong) st.wrong = {};
+    if (!st.srs) st.srs = {};
     return st;
+  }
+
+  function isDue(e, st) {
+    if (!st) return false;
+    if (st.wrong && st.wrong[e.w]) return true;
+    var s = st.srs && st.srs[e.w];
+    return !!(s && s.due && s.due <= todayStr());
+  }
+
+  function dueCount(levelId) {
+    var st = db.levels[levelId];
+    if (!st) return 0;
+    var n = 0;
+    var arr = data(levelId);
+    for (var i = 0; i < arr.length; i++) if (isDue(arr[i], st)) n++;
+    return n;
   }
 
   var state = {
@@ -105,6 +182,7 @@
     lang: db.lastLang,
     levelId: null,
     query: '',
+    listFilter: 'all',
     quiz: null,
     timer: null,
     homeScroll: 0
@@ -167,13 +245,13 @@
   /* ---------- HTML: Ana sayfa ---------- */
   function levelCardHTML(l) {
     var arr = data(l.id);
-    var st = db.levels[l.id] || { known: {}, wrong: {} };
-    var known = 0, wrong = 0;
+    var st = db.levels[l.id] || { known: {}, wrong: {}, srs: {} };
+    var known = 0;
     for (var i = 0; i < arr.length; i++) {
       if (st.known && st.known[arr[i].w]) known++;
-      else if (st.wrong && st.wrong[arr[i].w]) wrong++;
     }
     var pct = arr.length ? Math.round((known / arr.length) * 100) : 0;
+    var due = dueCount(l.id);
     return '<article class="level-card">' +
       '<button class="level-main" data-act="start" data-level="' + l.id + '" aria-label="' + esc(l.code + ' ' + l.name + ' testine başla') + '">' +
         '<span class="level-code' + (l.code.length > 3 ? ' is-word' : '') + '">' + esc(l.code) + '</span>' +
@@ -186,7 +264,7 @@
         '<span class="level-arrow" aria-hidden="true">›</span>' +
       '</button>' +
       '<div class="level-foot">' +
-        (wrong ? '<button class="chip-btn is-review" data-act="review" data-level="' + l.id + '">Yanlışları tekrar et · ' + wrong + '</button>' : '') +
+        (due ? '<button class="chip-btn is-review" data-act="review" data-level="' + l.id + '">Tekrar zamanı · ' + due + '</button>' : '') +
         '<button class="chip-btn" data-act="list" data-level="' + l.id + '">Kelime listesi (' + arr.length + ')</button>' +
       '</div>' +
     '</article>';
@@ -194,7 +272,7 @@
 
   function homeHTML() {
     var lang = state.lang;
-    var lvls = LEVELS.filter(function (l) { return l.lang === lang; });
+    var lvls = langLevels(lang);
     var known = 0, total = 0;
     lvls.forEach(function (l) {
       var arr = data(l.id);
@@ -209,6 +287,18 @@
         '<span class="lang-code">' + LANGS[code].short + '</span>' + LANGS[code].label + '</button>';
     }).join('');
 
+    var goal = getGoal();
+    var today = db.daily.count || 0;
+    var goalPct = Math.min(100, Math.round((today / goal) * 100));
+    var goalDone = today >= goal;
+
+    var qtype = db.settings.qtype;
+    var qtypeRow = Object.keys(QTYPES).filter(function (k) {
+      return k !== 'listen' || CAN_SPEAK;
+    }).map(function (k) {
+      return '<button class="qtype-chip' + (qtype === k ? ' is-on' : '') + '" aria-pressed="' + (qtype === k) + '" data-act="qtype" data-qtype="' + k + '">' + QTYPES[k].label + '</button>';
+    }).join('');
+
     return '<section class="view" data-view="home">' +
       '<header class="home-head">' +
         '<div class="brand">' +
@@ -217,32 +307,85 @@
         '</div>' +
       '</header>' +
       '<div class="stats">' +
-        '<div class="stat"><div class="stat-num">' + (db.daily.count || 0) + '</div><div class="stat-lab">Bugün çözülen soru</div></div>' +
+        '<div class="stat"><div class="stat-num">' + today + '</div><div class="stat-lab">Bugün çözülen soru</div></div>' +
         '<div class="stat"><div class="stat-num">' + known + '<span class="stat-of"> / ' + total + '</span></div><div class="stat-lab">' + LANGS[lang].label + ' · öğrenilen kelime</div></div>' +
       '</div>' +
+      '<div class="goal-box' + (goalDone ? ' is-done' : '') + '">' +
+        '<div class="goal-top"><span class="goal-lab">Günlük hedef</span><span class="goal-num">' + today + ' / ' + goal + (goalDone ? ' · Tamam ✓' : '') + '</span></div>' +
+        '<div class="bar"><i style="width:' + goalPct + '%"></i></div>' +
+      '</div>' +
+      '<div class="quick-row">' +
+        '<button class="quick-btn" data-act="stats">İstatistikler</button>' +
+        '<button class="quick-btn" data-act="settings">Ayarlar ve yedek</button>' +
+      '</div>' +
       '<div class="lang-switch" role="tablist" aria-label="Dil seçimi">' + tabs + '</div>' +
+      '<h2 class="section-title section-title-sm">Soru türü</h2>' +
+      '<div class="qtype-row" role="group" aria-label="Soru türü">' + qtypeRow + '</div>' +
       '<button class="mix-btn" data-act="mix" data-level="' + lvls[0].id + '">' +
-        '<span><span class="mix-title">Karma Çalış</span><span class="mix-sub">' + LANGS[lang].label + ' · tüm seviyelerden ' + ROUND_MIX + ' soru</span></span>' +
+        '<span><span class="mix-title">Karma Çalış</span><span class="mix-sub">' + LANGS[lang].label + ' · tüm seviyelerden ' + ROUND_MIX + ' soru · ' + QTYPES[qtype].label + '</span></span>' +
         '<span class="mix-arrow" aria-hidden="true">→</span>' +
       '</button>' +
       '<h2 class="section-title">Seviyeler</h2>' +
       '<div class="level-list">' + lvls.map(levelCardHTML).join('') + '</div>' +
-      '<p class="foot-note">Bir kelimeyi doğru bilince “öğrenildi” sayılır, yanlış bilince tekrar listesine eklenir. İlerlemen bu cihazda saklanır.</p>' +
+      '<p class="foot-note">Bir kelimeyi doğru bilince “öğrenildi” sayılır ve aralıklı tekrar takvimine girer. Yanlış bilinenler tekrar listesine eklenir. İlerlemen bu cihazda saklanır.</p>' +
     '</section>';
   }
 
   /* ---------- HTML: Test ---------- */
+  function optionHTML(o, i, lang) {
+    return '<button class="option" data-act="opt" data-i="' + i + '">' +
+      '<span class="opt-key">' + (i + 1) + '</span>' +
+      '<span class="opt-text"' + (lang ? ' lang="' + lang + '"' : '') + '>' + esc(o) + '</span>' +
+    '</button>';
+  }
+
+  function speakBtnHTML() {
+    return CAN_SPEAK ? '<button class="speak-btn" data-act="speak-q" aria-label="Telaffuzu dinle">' + ICON_SPEAK + '</button>' : '';
+  }
+
   function quizHTML() {
     var qz = state.quiz;
     var q = qz.qs[qz.idx];
     var lv = levelById(q.levelId);
     var pct = Math.round((qz.idx / qz.qs.length) * 100);
-    var opts = q.opts.map(function (o, i) {
-      return '<button class="option" data-act="opt" data-i="' + i + '">' +
-        '<span class="opt-key">' + (i + 1) + '</span>' +
-        '<span class="opt-text">' + esc(o) + '</span>' +
-      '</button>';
-    }).join('');
+    var qt = q.qtype;
+    var prompt = '';
+    var body = '';
+
+    if (qt === 'reverse') {
+      prompt = '<div class="q-word-row">' +
+          '<h2 class="q-word q-word-tr">' + esc(q.tr) + '</h2>' +
+        '</div>' +
+        '<p class="q-hint">' + esc(LANGS[lv.lang].label) + ' karşılığını seç</p>';
+      body = '<div class="options" role="group" aria-label="Seçenekler">' +
+        q.opts.map(function (o, i) { return optionHTML(o, i, lv.lang); }).join('') + '</div>';
+    } else if (qt === 'write') {
+      prompt = '<div class="q-word-row">' +
+          '<h2 class="q-word" lang="' + lv.lang + '">' + formatWord(q) + '</h2>' +
+          speakBtnHTML() +
+        '</div>' +
+        '<p class="q-hint">Türkçe anlamını yaz</p>';
+      body = '<div class="write-row">' +
+        '<input id="write-input" class="write-input" type="text" lang="tr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Türkçe anlam..." aria-label="Türkçe anlamını yaz">' +
+        '<button class="btn btn-primary write-btn" data-act="check">Kontrol Et</button>' +
+      '</div>';
+    } else if (qt === 'listen') {
+      prompt = '<div class="listen-box">' +
+          '<button class="listen-btn" data-act="speak-q" aria-label="Kelimeyi tekrar dinle">' + ICON_SPEAK + '</button>' +
+          '<span class="listen-lab">Kelimeyi dinle</span>' +
+        '</div>' +
+        '<p class="q-hint">Duyduğun kelimenin Türkçe anlamını seç</p>';
+      body = '<div class="options" role="group" aria-label="Seçenekler">' +
+        q.opts.map(function (o, i) { return optionHTML(o, i); }).join('') + '</div>';
+    } else {
+      prompt = '<div class="q-word-row">' +
+          '<h2 class="q-word" lang="' + lv.lang + '">' + formatWord(q) + '</h2>' +
+          speakBtnHTML() +
+        '</div>' +
+        '<p class="q-hint">Türkçe anlamını seç</p>';
+      body = '<div class="options" role="group" aria-label="Seçenekler">' +
+        q.opts.map(function (o, i) { return optionHTML(o, i); }).join('') + '</div>';
+    }
 
     return '<section class="view" data-view="quiz">' +
       '<header class="quiz-top">' +
@@ -257,13 +400,9 @@
         '<div class="q-meta">' +
           '<span class="lang-chip">' + esc(LANGS[lv.lang].label) + ' · ' + esc(lv.code) + '</span>' +
           posHTML(q) +
+          '<span class="pos-chip">' + esc(QTYPES[qt].label) + '</span>' +
         '</div>' +
-        '<div class="q-word-row">' +
-          '<h2 class="q-word" lang="' + lv.lang + '">' + formatWord(q) + '</h2>' +
-          (CAN_SPEAK ? '<button class="speak-btn" data-act="speak-q" aria-label="Telaffuzu dinle">' + ICON_SPEAK + '</button>' : '') +
-        '</div>' +
-        '<p class="q-hint">Türkçe anlamını seç</p>' +
-        '<div class="options" role="group" aria-label="Seçenekler">' + opts + '</div>' +
+        prompt + body +
         '<p class="feedback" aria-live="polite"></p>' +
       '</article>' +
     '</section>';
@@ -292,6 +431,8 @@
       wrongHTML = '<p class="result-perfect">Bu turda yanlışın yok.</p>';
     }
 
+    var goalHTML = qz.goalHit ? '<p class="result-goal">Günlük hedef tamamlandı ✓ · ' + (db.daily.count || 0) + ' / ' + getGoal() + '</p>' : '';
+
     var buttons = '';
     if (wrong.length) {
       buttons += '<button class="btn btn-primary" data-act="retry-wrong">Yanlışları Tekrar Et (' + wrong.length + ')</button>';
@@ -307,7 +448,8 @@
           '<div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + correct + '/' + total + ' doğru</div></div></div>' +
         '</div>' +
         '<h2 class="result-title">' + title + '</h2>' +
-        '<p class="result-sub">' + esc(qz.title) + ' · ' + total + ' soru</p>' +
+        '<p class="result-sub">' + esc(qz.title) + ' · ' + total + ' soru · ' + QTYPES[qz.qtype].label + '</p>' +
+        goalHTML +
         wrongHTML +
         '<div class="btn-row">' + buttons + '</div>' +
       '</article>' +
@@ -316,11 +458,17 @@
 
   /* ---------- HTML: Kelime listesi ---------- */
   function listItemsHTML(lv) {
-    var st = db.levels[lv.id] || { known: {}, wrong: {} };
+    var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {} };
     var q = normTr(state.query.trim());
+    var f = state.listFilter;
     var arr = data(lv.id).filter(function (e) {
-      if (!q) return true;
-      return normTr(e.w).indexOf(q) !== -1 || normTr(e.tr).indexOf(q) !== -1;
+      if (q && normTr(e.w).indexOf(q) === -1 && normTr(e.tr).indexOf(q) === -1) return false;
+      var isKnown = !!(st.known && st.known[e.w]);
+      var isWrong = !!(st.wrong && st.wrong[e.w]);
+      if (f === 'known') return isKnown;
+      if (f === 'wrong') return isWrong;
+      if (f === 'new') return !isKnown && !isWrong;
+      return true;
     });
     if (!arr.length) return '<li class="empty">Sonuç bulunamadı.</li>';
     return arr.map(function (e) {
@@ -339,7 +487,7 @@
   function listHTML() {
     var lv = levelById(state.levelId);
     var arr = data(lv.id);
-    var st = db.levels[lv.id] || { known: {}, wrong: {} };
+    var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {} };
     var known = 0;
     for (var i = 0; i < arr.length; i++) if (st.known && st.known[arr[i].w]) known++;
     return '<section class="view" data-view="list">' +
@@ -348,8 +496,194 @@
         '<div class="sub-title"><h2>' + esc(LANGS[lv.lang].label) + ' · ' + esc(lv.code) + '</h2><p>' + arr.length + ' kelime · ' + known + ' öğrenildi</p></div>' +
       '</header>' +
       '<input id="list-search" class="list-search" type="search" placeholder="Kelime veya anlam ara..." autocomplete="off" spellcheck="false" aria-label="Kelime ara" value="' + esc(state.query) + '">' +
+      '<div class="qtype-row list-filter" role="group" aria-label="Kelime durumuna göre filtrele">' +
+        LIST_FILTERS.map(function (fl) {
+          return '<button class="qtype-chip' + (state.listFilter === fl.id ? ' is-on' : '') + '" aria-pressed="' + (state.listFilter === fl.id) + '" data-act="filter" data-filter="' + fl.id + '">' + fl.label + '</button>';
+        }).join('') +
+      '</div>' +
       '<ul class="word-list" id="word-list">' + listItemsHTML(lv) + '</ul>' +
     '</section>';
+  }
+
+  /* ---------- HTML: İstatistikler ---------- */
+  function statWordRow(x) {
+    return '<li class="stat-word">' +
+      '<span class="stat-word-main">' +
+        '<span class="w-word" lang="' + x.l.lang + '">' + formatWord(x.e) + '</span>' +
+        '<span class="w-tr">' + esc(x.e.tr) + '</span>' +
+      '</span>' +
+      '<span class="pos-chip">' + esc(x.l.code) + '</span>' +
+    '</li>';
+  }
+
+  function statsHTML() {
+    var lang = state.lang;
+    var lvls = langLevels(lang);
+    var today = todayStr();
+    var total = 0, known = 0, due = 0, okAll = 0, badAll = 0;
+    var weak = [], strong = [];
+
+    lvls.forEach(function (l) {
+      var arr = data(l.id);
+      var st = db.levels[l.id];
+      total += arr.length;
+      if (!st) return;
+      arr.forEach(function (e) {
+        var s = st.srs && st.srs[e.w];
+        var isKnown = !!(st.known && st.known[e.w]);
+        if (isKnown) known++;
+        if (isDue(e, st)) due++;
+        if (s) {
+          okAll += s.ok || 0;
+          badAll += s.bad || 0;
+        }
+        if (!isKnown && s && (s.bad || 0) >= 1) {
+          weak.push({ e: e, l: l, s: s });
+        }
+        if (isKnown && s && (s.ok || 0) >= 3) {
+          strong.push({ e: e, l: l, s: s });
+        }
+      });
+    });
+
+    weak.sort(function (a, b) { return (b.s.bad || 0) - (a.s.bad || 0) || (a.s.ok || 0) - (b.s.ok || 0); });
+    strong.sort(function (a, b) { return (b.s.ok || 0) - (a.s.ok || 0); });
+
+    var pctKnown = total ? Math.round((known / total) * 100) : 0;
+    var accuracy = (okAll + badAll) ? Math.round((okAll / (okAll + badAll)) * 100) : null;
+
+    var days = [];
+    var max = 1;
+    for (var i = 6; i >= 0; i--) {
+      var ds = addDays(today, -i);
+      var c = db.days[ds] || 0;
+      if (c > max) max = c;
+      var dt = new Date(parseInt(ds.slice(0, 4), 10), parseInt(ds.slice(5, 7), 10) - 1, parseInt(ds.slice(8, 10), 10));
+      days.push({ ds: ds, c: c, label: DAY_LABELS[dt.getDay()] });
+    }
+    var weekTotal = days.reduce(function (s, d) { return s + d.c; }, 0);
+    var goalDays = days.filter(function (d) { return d.c >= getGoal(); }).length;
+
+    var weekHTML = '<div class="week-chart" role="img" aria-label="Son 7 günün soru sayıları: ' + days.map(function (d) { return d.label + ' ' + d.c; }).join(', ') + '">' +
+      days.map(function (d) {
+        return '<div class="week-col' + (d.ds === today ? ' is-today' : '') + '">' +
+          '<span class="week-c">' + (d.c || '') + '</span>' +
+          '<div class="week-bar"><i style="height:' + Math.round((d.c / max) * 100) + '%"></i></div>' +
+          '<span class="week-d">' + d.label + '</span>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+    var weakHTML = weak.length
+      ? '<ul class="stat-word-list">' + weak.slice(0, 10).map(statWordRow).join('') + '</ul>'
+      : '<p class="panel-note">Henüz yanlış bilinen kelime yok.</p>';
+    var strongHTML = strong.length
+      ? '<ul class="stat-word-list">' + strong.slice(0, 6).map(statWordRow).join('') + '</ul>'
+      : '<p class="panel-note">Bir kelime 3 kez doğru bilinince burada görünür.</p>';
+
+    return '<section class="view" data-view="stats">' +
+      '<header class="sub-top">' +
+        '<button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">' + ICON_BACK + '</button>' +
+        '<div class="sub-title"><h2>İstatistikler</h2><p>' + esc(LANGS[lang].label) + ' · günlük hedef ' + getGoal() + ' soru</p></div>' +
+      '</header>' +
+      '<div class="stat-grid">' +
+        '<div class="stat"><div class="stat-num">' + pctKnown + '%</div><div class="stat-lab">Öğrenilen (' + known + ' / ' + total + ')</div></div>' +
+        '<div class="stat"><div class="stat-num">' + due + '</div><div class="stat-lab">Bugün tekrar edilecek</div></div>' +
+        '<div class="stat"><div class="stat-num">' + (accuracy === null ? '—' : accuracy + '%') + '</div><div class="stat-lab">Doğru cevap oranı</div></div>' +
+        '<div class="stat"><div class="stat-num">' + weekTotal + '</div><div class="stat-lab">Son 7 günde soru</div></div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Son 7 gün</h3>' +
+        '<p class="panel-desc">Bu hafta ' + goalDays + ' gün hedefe ulaştın.</p>' +
+        weekHTML +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Zayıf kelimeler</h3>' +
+        '<p class="panel-desc">En çok yanlış yapılanlar önce gelir.</p>' +
+        weakHTML +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Güçlü kelimeler</h3>' +
+        '<p class="panel-desc">En çok doğru bilinen kelimeler.</p>' +
+        strongHTML +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ---------- HTML: Ayarlar ---------- */
+  function settingsHTML() {
+    var goal = getGoal();
+    var presets = GOAL_PRESETS.map(function (g) {
+      return '<button class="qtype-chip' + (g === goal ? ' is-on' : '') + '" aria-pressed="' + (g === goal) + '" data-act="goal" data-goal="' + g + '">' + g + ' soru</button>';
+    }).join('');
+    return '<section class="view" data-view="settings">' +
+      '<header class="sub-top">' +
+        '<button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">' + ICON_BACK + '</button>' +
+        '<div class="sub-title"><h2>Ayarlar</h2><p>Veriler bu cihazda saklanır</p></div>' +
+      '</header>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Günlük hedef</h3>' +
+        '<p class="panel-desc">Günde kaç soru çözmek istiyorsun?</p>' +
+        '<div class="qtype-row">' + presets + '</div>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Yedekleme</h3>' +
+        '<p class="panel-desc">İlerlemeni dosyaya kaydet veya başka bir cihazdan geri yükle.</p>' +
+        '<div class="btn-row btn-row-tight">' +
+          '<button class="btn btn-primary" data-act="export">Yedeği indir</button>' +
+          '<button class="btn btn-ghost" data-act="import">Yedeği içe aktar</button>' +
+        '</div>' +
+        '<input id="import-file" type="file" accept="application/json,.json" hidden>' +
+        '<p class="panel-note">Cihazlar arası otomatik eşitleme için sunucu hesabı gerekir. Şimdilik yedek dosyası kullanılıyor.</p>' +
+      '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">Sıfırlama</h3>' +
+        '<p class="panel-desc">Tüm ilerleme ve ayarlar silinir. Bu işlem geri alınamaz.</p>' +
+        '<button class="btn btn-danger" data-act="reset">İlerlemeyi sıfırla</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ---------- Yedekleme ---------- */
+  function exportBackup() {
+    var payload = { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: db };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'kelime-yedek-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function importBackup(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = null;
+      try { parsed = JSON.parse(String(reader.result)); } catch (e) { parsed = null; }
+      var incoming = parsed && parsed.data ? parsed.data : parsed;
+      if (!incoming || typeof incoming !== 'object' || !incoming.levels || typeof incoming.levels !== 'object') {
+        window.alert('Bu dosya geçerli bir Kelime yedeği değil.');
+        return;
+      }
+      if (!window.confirm('Mevcut ilerlemen yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
+      db = normalizeDB(incoming);
+      saveDB();
+      window.alert('Yedek geri yüklendi.');
+      location.reload();
+    };
+    reader.onerror = function () { window.alert('Dosya okunamadı.'); };
+    reader.readAsText(file);
+  }
+
+  function resetAll() {
+    if (!window.confirm('Tüm ilerlemen ve ayarların silinecek. Emin misin?')) return;
+    db = freshDB();
+    saveDB();
+    location.reload();
   }
 
   /* ---------- Render ---------- */
@@ -361,8 +695,21 @@
     if (state.view === 'quiz' && state.quiz) html = quizHTML();
     else if (state.view === 'result' && state.quiz) html = resultHTML();
     else if (state.view === 'list' && state.levelId) html = listHTML();
+    else if (state.view === 'stats') html = statsHTML();
+    else if (state.view === 'settings') html = settingsHTML();
     else html = homeHTML();
     app.innerHTML = html;
+
+    if (state.view === 'quiz' && state.quiz && !state.quiz.answered) {
+      var q = currentQ();
+      if (q) {
+        if (q.qtype === 'write' && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+          var wi = document.getElementById('write-input');
+          if (wi) wi.focus();
+        }
+        if (q.qtype === 'listen') speak(cleanWord(q.w), levelById(q.levelId).lang);
+      }
+    }
   }
 
   function scrollTop() {
@@ -394,34 +741,74 @@
     }
   }
 
+  function openSub(view) {
+    state.homeScroll = window.scrollY || 0;
+    state.view = view;
+    pushHistory();
+    scrollTop();
+    render();
+  }
+
   /* ---------- Test mantığı ---------- */
-  function makeQuestion(entry, pool, levelId) {
+  function makeQuestion(entry, pool, levelId, qtype) {
+    if (qtype === 'listen' && !CAN_SPEAK) qtype = 'choice';
+    var q = { levelId: levelId, w: entry.w, tr: entry.tr, p: entry.p, qtype: qtype };
+
+    if (qtype === 'write') {
+      return q;
+    }
+
+    if (qtype === 'reverse') {
+      var used = {};
+      used[entry.w] = 1;
+      var others = [];
+      var cand = shuffle(pool.filter(function (x) { return x !== entry; }));
+      for (var i = 0; i < cand.length && others.length < 3; i++) {
+        if (!used[cand[i].w]) { used[cand[i].w] = 1; others.push(cand[i]); }
+      }
+      var optsR = shuffle([entry.w].concat(others.map(function (o) { return o.w; })));
+      q.opts = optsR;
+      q.answer = optsR.indexOf(entry.w);
+      return q;
+    }
+
     var target = normTr(entry.tr);
-    var others = shuffle(pool.filter(function (x) {
-      return x !== entry && normTr(x.tr) !== target;
-    })).slice(0, 3);
-    var opts = shuffle([entry.tr].concat(others.map(function (o) { return o.tr; })));
-    return { levelId: levelId, w: entry.w, tr: entry.tr, p: entry.p, opts: opts, answer: opts.indexOf(entry.tr) };
+    var usedTr = {};
+    usedTr[target] = 1;
+    var othersTr = [];
+    var candTr = shuffle(pool.filter(function (x) { return x !== entry; }));
+    for (var j = 0; j < candTr.length && othersTr.length < 3; j++) {
+      var key = normTr(candTr[j].tr);
+      if (!usedTr[key]) { usedTr[key] = 1; othersTr.push(candTr[j]); }
+    }
+    var opts = shuffle([entry.tr].concat(othersTr.map(function (o) { return o.tr; })));
+    q.opts = opts;
+    q.answer = opts.indexOf(entry.tr);
+    return q;
   }
 
   function launchQuiz(cfg) {
+    var qtype = cfg.qtype || db.settings.qtype || 'choice';
+    if (!QTYPES[qtype]) qtype = 'choice';
     var qs = [];
     for (var i = 0; i < cfg.items.length; i++) {
       var it = cfg.items[i];
       var lid = it.levelId || cfg.levelId;
-      qs.push(makeQuestion(it.e, data(lid), lid));
+      qs.push(makeQuestion(it.e, data(lid), lid, qtype));
     }
     if (!qs.length) return;
     state.quiz = {
       levelId: cfg.levelId,
       lang: cfg.lang,
       mode: cfg.mode,
+      qtype: qtype,
       title: cfg.title,
       qs: qs,
       idx: 0,
       correct: 0,
       wrongWords: [],
-      answered: false
+      answered: false,
+      goalHit: false
     };
     if (state.view === 'home') state.homeScroll = window.scrollY || 0;
     state.view = 'quiz';
@@ -438,24 +825,29 @@
 
     if (mode === 'mixed') {
       var pool = [];
-      LEVELS.forEach(function (l) {
-        if (l.lang !== lang) return;
+      langLevels(lang).forEach(function (l) {
         data(l.id).forEach(function (e) { pool.push({ e: e, levelId: l.id }); });
       });
       items = shuffle(pool).slice(0, ROUND_MIX);
       title = LANGS[lang].label + ' · Karma';
     } else if (mode === 'review') {
       var stR = lstate(levelId);
-      items = shuffle(data(levelId).filter(function (e) { return stR.wrong[e.w]; }))
+      items = shuffle(data(levelId).filter(function (e) { return isDue(e, stR); }))
+        .slice(0, ROUND)
         .map(function (e) { return { e: e, levelId: levelId }; });
       title = LANGS[lang].label + ' · ' + lv.code + ' tekrar';
     } else {
       var st = lstate(levelId);
       var all = data(levelId);
-      var wrong = shuffle(all.filter(function (e) { return st.wrong[e.w]; }));
-      var unseen = shuffle(all.filter(function (e) { return !st.known[e.w] && !st.wrong[e.w]; }));
-      var known = shuffle(all.filter(function (e) { return st.known[e.w]; }));
-      items = wrong.slice(0, 4).concat(unseen, known).slice(0, ROUND)
+      var due = shuffle(all.filter(function (e) { return isDue(e, st); }));
+      var picked = due.slice(0, 4);
+      var pickedSet = {};
+      picked.forEach(function (e) { pickedSet[e.w] = 1; });
+      var unseen = shuffle(all.filter(function (e) {
+        return !st.known[e.w] && !st.wrong[e.w] && !(st.srs && st.srs[e.w]) && !pickedSet[e.w];
+      }));
+      var known = shuffle(all.filter(function (e) { return st.known[e.w] && !pickedSet[e.w]; }));
+      items = picked.concat(unseen, known).slice(0, ROUND)
         .map(function (e) { return { e: e, levelId: levelId }; });
       items = shuffle(items);
       title = LANGS[lang].label + ' · ' + lv.code;
@@ -468,6 +860,7 @@
   function openList(levelId) {
     state.levelId = levelId;
     state.query = '';
+    state.listFilter = 'all';
     state.homeScroll = window.scrollY || 0;
     state.view = 'list';
     pushHistory();
@@ -488,6 +881,62 @@
     return qz && qz.qs[qz.idx] ? qz.qs[qz.idx] : null;
   }
 
+  function updateQuizChrome(qz) {
+    var chip = app.querySelector('.score-chip');
+    if (chip) chip.textContent = '✓ ' + qz.correct;
+    var bar = app.querySelector('.quiz-progress .bar > i');
+    if (bar) bar.style.width = Math.round(((qz.idx + 1) / qz.qs.length) * 100) + '%';
+  }
+
+  function vibrate(ok) {
+    var canVibrate = navigator.vibrate && (!navigator.userActivation || navigator.userActivation.isActive);
+    if (canVibrate) {
+      try { navigator.vibrate(ok ? 12 : [18, 40, 18]); } catch (e) { /* yok say */ }
+    }
+  }
+
+  function recordAnswer(q, ok) {
+    var qz = state.quiz;
+    qz.answered = true;
+    if (ok) qz.correct++;
+
+    var st = lstate(q.levelId);
+    var today = todayStr();
+    var srs = st.srs[q.w] || { box: 0, due: today, ok: 0, bad: 0 };
+
+    if (ok) {
+      st.known[q.w] = 1;
+      delete st.wrong[q.w];
+      var nb = Math.min(BOX_DAYS.length - 1, (srs.box || 0) + 1);
+      srs.box = nb;
+      srs.due = addDays(today, BOX_DAYS[nb]);
+      srs.ok = (srs.ok || 0) + 1;
+    } else {
+      delete st.known[q.w];
+      st.wrong[q.w] = 1;
+      srs.box = 0;
+      srs.due = today;
+      srs.bad = (srs.bad || 0) + 1;
+      var dup = false;
+      for (var k = 0; k < qz.wrongWords.length; k++) {
+        if (qz.wrongWords[k].w === q.w && qz.wrongWords[k].levelId === q.levelId) dup = true;
+      }
+      if (!dup) qz.wrongWords.push({ w: q.w, tr: q.tr, levelId: q.levelId });
+    }
+
+    st.srs[q.w] = srs;
+    db.daily.count = (db.daily.count || 0) + 1;
+    db.days[today] = db.daily.count;
+    saveDB();
+  }
+
+  function correctAnswerHTML(q) {
+    if (q.qtype === 'reverse') {
+      return '<span lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</span>';
+    }
+    return esc(q.tr);
+  }
+
   function answer(i) {
     var qz = state.quiz;
     if (!qz || qz.answered) return;
@@ -495,23 +944,7 @@
     if (!q || i < 0 || i >= q.opts.length) return;
 
     var ok = (i === q.answer);
-    qz.answered = true;
-
-    var st = lstate(q.levelId);
-    if (ok) {
-      qz.correct++;
-      st.known[q.w] = 1;
-      delete st.wrong[q.w];
-    } else {
-      delete st.known[q.w];
-      st.wrong[q.w] = 1;
-      var dup = false;
-      for (var k = 0; k < qz.wrongWords.length; k++) if (qz.wrongWords[k].w === q.w && qz.wrongWords[k].levelId === q.levelId) dup = true;
-      if (!dup) qz.wrongWords.push({ w: q.w, tr: q.tr, levelId: q.levelId });
-    }
-
-    db.daily.count = (db.daily.count || 0) + 1;
-    saveDB();
+    recordAnswer(q, ok);
 
     var buttons = app.querySelectorAll('.option');
     for (var b = 0; b < buttons.length; b++) {
@@ -525,21 +958,50 @@
     var fb = app.querySelector('.feedback');
     if (fb) {
       fb.className = 'feedback ' + (ok ? 'is-ok' : 'is-bad');
+      if (ok) {
+        fb.innerHTML = q.qtype === 'listen'
+          ? 'Doğru! <span lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</span> = ' + esc(q.tr)
+          : 'Doğru!';
+      } else {
+        fb.innerHTML = 'Yanlış. Doğru cevap: <strong>' + correctAnswerHTML(q) + '</strong>';
+      }
+    }
+
+    updateQuizChrome(qz);
+    vibrate(ok);
+    state.timer = setTimeout(next, ok ? 850 : 1700);
+  }
+
+  function checkWrite() {
+    var qz = state.quiz;
+    if (!qz || qz.answered) return;
+    var q = currentQ();
+    if (!q || q.qtype !== 'write') return;
+    var input = document.getElementById('write-input');
+    var val = input ? input.value : '';
+    if (!normTr(val).trim()) { if (input) input.focus(); return; }
+
+    var ok = normTr(val).trim() === normTr(q.tr).trim();
+    recordAnswer(q, ok);
+
+    if (input) {
+      input.disabled = true;
+      input.classList.add(ok ? 'is-correct' : 'is-wrong');
+    }
+    var btn = app.querySelector('.write-btn');
+    if (btn) {
+      btn.setAttribute('aria-disabled', 'true');
+      btn.textContent = ok ? 'Doğru' : 'Yanlış';
+    }
+    var fb = app.querySelector('.feedback');
+    if (fb) {
+      fb.className = 'feedback ' + (ok ? 'is-ok' : 'is-bad');
       fb.innerHTML = ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(q.tr) + '</strong>';
     }
 
-    var chip = app.querySelector('.score-chip');
-    if (chip) chip.textContent = '✓ ' + qz.correct;
-
-    var bar = app.querySelector('.quiz-progress .bar > i');
-    if (bar) bar.style.width = Math.round(((qz.idx + 1) / qz.qs.length) * 100) + '%';
-
-    var canVibrate = navigator.vibrate && (!navigator.userActivation || navigator.userActivation.isActive);
-    if (canVibrate) {
-      try { navigator.vibrate(ok ? 12 : [18, 40, 18]); } catch (e) { /* yok say */ }
-    }
-
-    state.timer = setTimeout(next, ok ? 850 : 1700);
+    updateQuizChrome(qz);
+    vibrate(ok);
+    state.timer = setTimeout(next, ok ? 850 : 1900);
   }
 
   function next() {
@@ -561,6 +1023,7 @@
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
     var st = lstate(qz.levelId);
     st.sessions = (st.sessions || 0) + 1;
+    qz.goalHit = (db.daily.count || 0) >= getGoal();
     saveDB();
     state.view = 'result';
     try {
@@ -581,10 +1044,45 @@
 
     if (act === 'lang') { setLang(el.dataset.lang); return; }
     if (act === 'start') { startLevelQuiz(el.dataset.level, 'normal'); return; }
-    if (act === 'mix') { startLevelQuiz(el.dataset.level || levelById(LEVELS.filter(function (l) { return l.lang === state.lang; })[0].id).id, 'mixed'); return; }
+    if (act === 'mix') { startLevelQuiz(el.dataset.level || langLevels(state.lang)[0].id, 'mixed'); return; }
     if (act === 'review') { startLevelQuiz(el.dataset.level, 'review'); return; }
     if (act === 'list') { openList(el.dataset.level); return; }
+    if (act === 'filter') {
+      var fl = el.dataset.filter;
+      if (!fl) return;
+      state.listFilter = fl;
+      render();
+      return;
+    }
     if (act === 'home') { goHome(); return; }
+    if (act === 'stats') { openSub('stats'); return; }
+    if (act === 'settings') { openSub('settings'); return; }
+
+    if (act === 'qtype') {
+      var qt = el.dataset.qtype;
+      if (!QTYPES[qt] || (qt === 'listen' && !CAN_SPEAK)) return;
+      db.settings.qtype = qt;
+      saveDB();
+      render();
+      return;
+    }
+
+    if (act === 'goal') {
+      var g = parseInt(el.dataset.goal, 10);
+      if (!(g >= 1)) return;
+      db.settings.goal = g;
+      saveDB();
+      render();
+      return;
+    }
+
+    if (act === 'export') { exportBackup(); return; }
+    if (act === 'import') {
+      var f = document.getElementById('import-file');
+      if (f) f.click();
+      return;
+    }
+    if (act === 'reset') { resetAll(); return; }
 
     if (act === 'opt') {
       if (!state.quiz) return;
@@ -593,9 +1091,11 @@
       return;
     }
 
+    if (act === 'check') { checkWrite(); return; }
+
     if (act === 'speak-q') {
       var q = currentQ();
-      if (q && state.quiz) speak(cleanWord(q.w), state.quiz.lang);
+      if (q && state.quiz) speak(cleanWord(q.w), levelById(q.levelId).lang);
       return;
     }
 
@@ -631,14 +1131,26 @@
     }
   });
 
+  app.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'import-file') {
+      var file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      importBackup(file);
+    }
+  });
+
   document.addEventListener('keydown', function (ev) {
     if (state.view !== 'quiz' || !state.quiz) return;
     var q = currentQ();
     if (!q) return;
     if (!state.quiz.answered) {
+      if (q.qtype === 'write') {
+        if (ev.key === 'Enter') { ev.preventDefault(); checkWrite(); }
+        return;
+      }
       if (ev.key >= '1' && ev.key <= '4') {
         var i = parseInt(ev.key, 10) - 1;
-        if (i < q.opts.length) answer(i);
+        if (q.opts && i < q.opts.length) answer(i);
       }
     } else if (ev.key === 'Enter' || ev.key === ' ') {
       ev.preventDefault();
@@ -655,9 +1167,44 @@
   /* ---------- Başlat ---------- */
   render();
 
+  /* ---------- Service worker: çevrimdışı önbellek + güncelleme bildirimi ---------- */
+  function showUpdateBanner(worker) {
+    if (document.getElementById('sw-update')) return;
+    var bar = document.createElement('div');
+    bar.id = 'sw-update';
+    bar.className = 'update-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>Yeni sürüm hazır.</span><button class="update-btn" type="button">Yenile</button>';
+    bar.querySelector('button').addEventListener('click', function () {
+      try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+    });
+    document.body.appendChild(bar);
+  }
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () { /* çevrimdışı önbellek isteğe bağlı */ });
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloading = false;
+
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloading || !hadController) return;
+        reloading = true;
+        location.reload();
+      });
+
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        if (reg.waiting && hadController) showUpdateBanner(reg.waiting);
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(nw);
+          });
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) reg.update().catch(function () { /* yok say */ });
+        });
+      }).catch(function () { /* çevrimdışı önbellek isteğe bağlı */ });
     });
   }
 })();
