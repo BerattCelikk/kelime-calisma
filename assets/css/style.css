@@ -937,3 +937,113 @@ button:focus-visible {
 .word-list + .run-btn, .run-btn + .word-list { margin-top: 12px; }
 .list-filter + .run-btn { margin: 0 0 12px; }
 .list-count { margin: 14px 0 0; text-align: center; font-size: .78rem; color: var(--ink-2); }
+
+/* ---------- Deneme sınavı & kelime kartları ---------- */
+.mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 13px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  transition: border-color .18s ease, background .18s ease, transform .15s ease;
+}
+
+.mode-btn:active { transform: scale(.985); }
+.mode-title { font-family: var(--serif); font-size: 1rem; font-weight: 700; }
+.mode-sub { font-size: .72rem; color: var(--ink-2); line-height: 1.3; }
+
+.exam-time {
+  flex: 0 0 auto;
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.flash-card {
+  padding: 22px 16px 20px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+
+.flash-word-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 10px; }
+
+.flash-word {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 8.4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.flash-hint { margin-top: 18px; }
+
+.flash-answer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.flash-lab { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+
+.flash-tr {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Yazdırma düğmesi & yazdırma görünümü ---------- */
+.print-btn {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.print-title { display: none; }
+.panel-desc-2 { margin-top: 12px; }
+
+@media (hover: hover) {
+  .mode-btn:hover { border-color: var(--accent-2); }
+  .print-btn:hover { border-color: var(--ink-2); }
+}
+
+/* ---------- Büyük yazı ---------- */
+:root[data-size="large"] { font-size: 118%; }
+:root[data-size="large"] .q-word,
+:root[data-size="large"] .flash-word { font-size: clamp(2rem, 9vw, 2.9rem); }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  body::before, body::after { display: none !important; }
+  #app { padding: 0 !important; max-width: none !important; }
+  .sub-top .back-btn, .list-search, .list-filter, .print-btn, #list-foot,
+  .w-star, .w-speak, .run-btn, .update-bar { display: none !important; }
+  .print-title { display: block; font-family: var(--serif); font-size: 1.3rem; margin: 0 0 10px; }
+  .word-list { gap: 4px; }
+  .w-item { break-inside: avoid; }
+  .w-row { border-color: #bbb; box-shadow: none; padding: 7px 10px; }
+}

@@ -5,8 +5,8 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 ## Özellikler
 
 - **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72)
-- **Almanca:** A1 (382 kelime), A2 (396 kelime), B1 (387 kelime), B2 (181 kelime) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 3041 kelime
+- **Almanca:** A1 (382 kelime), A2 (521 kelime), B1 (475 kelime), B2 (267 kelime), önekli fiiller (50) — isimler `der / die / das` artikeliyle ve renk kodlu
+- **Toplam:** 3390 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
@@ -14,6 +14,8 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
   - **Dinleyerek:** Kelime sesli okunur, Türkçe anlamı seçilir (tarayıcı konuşma sentezi varsa).
   - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir.
 - **Karma Çalış:** Seçili dilin tüm seviyelerinden 15 soru
+- **Deneme sınavı:** Seçili dilin tüm seviyelerinden 20 soru, karışık türler, geçen süre sayaçlı. Sonuç ekranında puan, süre ve yanlışlar görünür.
+- **Kelime kartları:** 20 kartlık hızlı tekrar. Önce kelime görünür; “Cevabı Göster” deyince Türkçe anlamı açılır. “Biliyorum / Bilmiyorum” seçimi aralıklı tekrara işlenir.
 - **Aralıklı tekrar:** Doğru bilinen kelime 1, 3, 7, 14, 30, 60 gün aralıklarla tekrar takvimine girer. Zamanı gelen kelimeler seviye kartında “Tekrar zamanı” olarak görünür ve tura öncelikli girer.
 - **Günlük hedef:** Ayarlardan 10 / 20 / 30 / 50 soru seçilir. Ana sayfada ilerleme çubuğu gösterilir. Hedefe ulaşılan ardışık günler "günlük seri" olarak sayılır; istatistiklerde en uzun seri de görünür.
 - **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama ve durum filtresiyle (Tümü / Yeni / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar. Uzun listeler 60 kelimelik bölümlerle yüklenir; “Daha fazla göster” düğmesi sonraki bölümü açar.
@@ -22,7 +24,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`)
 - **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir ve geri yüklenir. Tüm ilerleme sıfırlanabilir.
 - **Güncelleme bildirimi:** Yeni sürüm yayına girince uygulama “Yeni sürüm hazır · Yenile” çubuğu gösterir.
-- **Görünüm:** Ayarlardan Sistem / Açık / Koyu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
+- **Görünüm:** Ayarlardan Sistem / Açık / Koyu tema ve Normal / Büyük yazı boyutu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
+- **Ses hızı:** Ayarlardan Yavaş / Normal / Hızlı okuma hızı seçilir.
+- **Yazdırma:** Kelime listesindeki “Yazdır” düğmesi tüm listeyi yazıcıya uygun sade görünümle açar.
 - **Mobil:** 320 px'e kadar dar ekranlarda taşma olmadan çalışır. “Ana ekrana ekle” ile uygulama gibi açılabilir (manifest + service worker).
 
 Cihazlar arası otomatik eşitleme için sunucu hesabı gerekir. Şimdilik yedek dosyası ile taşınır.
@@ -86,6 +90,7 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `de-a2.js` | Almanca A2 |
 | `de-b1.js` | Almanca B1 |
 | `de-b2.js` | Almanca B2 |
+| `de-verbs.js` | Almanca önekli fiiller |
 
 Her satır bir kelimedir:
 
