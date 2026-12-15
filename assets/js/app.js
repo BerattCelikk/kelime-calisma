@@ -42,13 +42,15 @@
     { id: 'all', label: 'Tümü' },
     { id: 'new', label: 'Yeni' },
     { id: 'known', label: 'Öğrenilen' },
-    { id: 'wrong', label: 'Yanlışlar' }
+    { id: 'wrong', label: 'Yanlışlar' },
+    { id: 'fav', label: 'Favoriler' }
   ];
 
   var CAN_SPEAK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
 
   var ICON_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
   var ICON_SPEAK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  var ICON_STAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg>';
 
   /* ---------- Yardımcılar ---------- */
   function esc(s) {
@@ -116,10 +118,11 @@
     if (!d.levels || typeof d.levels !== 'object') d.levels = {};
     Object.keys(d.levels).forEach(function (id) {
       var st = d.levels[id];
-      if (!st || typeof st !== 'object') { d.levels[id] = { known: {}, wrong: {}, srs: {} }; return; }
+      if (!st || typeof st !== 'object') { d.levels[id] = { known: {}, wrong: {}, srs: {}, fav: {} }; return; }
       if (!st.known || typeof st.known !== 'object') st.known = {};
       if (!st.wrong || typeof st.wrong !== 'object') st.wrong = {};
       if (!st.srs || typeof st.srs !== 'object') st.srs = {};
+      if (!st.fav || typeof st.fav !== 'object') st.fav = {};
     });
     if (!d.daily || typeof d.daily !== 'object') d.daily = { date: todayStr(), count: 0 };
     if (typeof d.daily.count !== 'number' || d.daily.count !== d.daily.count) d.daily.count = 0;
@@ -153,12 +156,33 @@
   function getGoal() { return db.settings.goal || 20; }
 
   function lstate(id) {
-    if (!db.levels[id]) db.levels[id] = { known: {}, wrong: {}, srs: {} };
+    if (!db.levels[id]) db.levels[id] = { known: {}, wrong: {}, srs: {}, fav: {} };
     var st = db.levels[id];
     if (!st.known) st.known = {};
     if (!st.wrong) st.wrong = {};
     if (!st.srs) st.srs = {};
+    if (!st.fav) st.fav = {};
     return st;
+  }
+
+  /* Günlük hedefe ulaşılan gün sayısı: şu anki seri ve en uzun seri */
+  function streakInfo() {
+    var goal = getGoal();
+    var cur = 0;
+    var d = todayStr();
+    if ((db.days[d] || 0) < goal) d = addDays(d, -1);
+    while ((db.days[d] || 0) >= goal) { cur++; d = addDays(d, -1); }
+    var best = 0, run = 0, prev = null;
+    Object.keys(db.days).sort().forEach(function (k) {
+      if ((db.days[k] || 0) >= goal) {
+        run = (prev !== null && k === addDays(prev, 1)) ? run + 1 : 1;
+        prev = k;
+        if (run > best) best = run;
+      } else {
+        run = 0; prev = null;
+      }
+    });
+    return { cur: cur, best: Math.max(best, cur) };
   }
 
   function isDue(e, st) {
@@ -291,6 +315,7 @@
     var today = db.daily.count || 0;
     var goalPct = Math.min(100, Math.round((today / goal) * 100));
     var goalDone = today >= goal;
+    var streak = streakInfo();
 
     var qtype = db.settings.qtype;
     var qtypeRow = Object.keys(QTYPES).filter(function (k) {
@@ -311,7 +336,7 @@
         '<div class="stat"><div class="stat-num">' + known + '<span class="stat-of"> / ' + total + '</span></div><div class="stat-lab">' + LANGS[lang].label + ' · öğrenilen kelime</div></div>' +
       '</div>' +
       '<div class="goal-box' + (goalDone ? ' is-done' : '') + '">' +
-        '<div class="goal-top"><span class="goal-lab">Günlük hedef</span><span class="goal-num">' + today + ' / ' + goal + (goalDone ? ' · Tamam ✓' : '') + '</span></div>' +
+        '<div class="goal-top"><span class="goal-lab">Günlük hedef' + (streak.cur > 0 ? ' · ' + streak.cur + ' günlük seri' : '') + '</span><span class="goal-num">' + today + ' / ' + goal + (goalDone ? ' · Tamam ✓' : '') + '</span></div>' +
         '<div class="bar"><i style="width:' + goalPct + '%"></i></div>' +
       '</div>' +
       '<div class="quick-row">' +
@@ -403,6 +428,7 @@
           '<span class="pos-chip">' + esc(QTYPES[qt].label) + '</span>' +
         '</div>' +
         prompt + body +
+        '<button class="skip-btn" data-act="skip">Bilmiyorum, cevabı göster</button>' +
         '<p class="feedback" aria-live="polite"></p>' +
       '</article>' +
     '</section>';
@@ -465,22 +491,28 @@
       if (q && normTr(e.w).indexOf(q) === -1 && normTr(e.tr).indexOf(q) === -1) return false;
       var isKnown = !!(st.known && st.known[e.w]);
       var isWrong = !!(st.wrong && st.wrong[e.w]);
+      var isFav = !!(st.fav && st.fav[e.w]);
       if (f === 'known') return isKnown;
       if (f === 'wrong') return isWrong;
+      if (f === 'fav') return isFav;
       if (f === 'new') return !isKnown && !isWrong;
       return true;
     });
     if (!arr.length) return '<li class="empty">Sonuç bulunamadı.</li>';
     return arr.map(function (e) {
       var cls = (st.known && st.known[e.w]) ? ' is-known' : (st.wrong && st.wrong[e.w]) ? ' is-wrong' : '';
-      return '<li><button class="w-row' + cls + '" data-act="speak" data-w="' + esc(e.w) + '" data-lang="' + lv.lang + '" aria-label="' + esc(e.w + ' — ' + e.tr + '. Telaffuzu dinle.') + '">' +
-        '<span class="w-dot" aria-hidden="true"></span>' +
-        '<span class="w-main">' +
-          '<span class="w-top"><span class="w-word" lang="' + lv.lang + '">' + formatWord(e) + '</span>' + posHTML(e) + '</span>' +
-          '<span class="w-tr">' + esc(e.tr) + '</span>' +
-        '</span>' +
-        (CAN_SPEAK ? '<span class="w-speak" aria-hidden="true">' + ICON_SPEAK + '</span>' : '') +
-      '</button></li>';
+      var isFav = !!(st.fav && st.fav[e.w]);
+      return '<li class="w-item">' +
+        '<button class="w-row' + cls + '" data-act="speak" data-w="' + esc(e.w) + '" data-lang="' + lv.lang + '" aria-label="' + esc(e.w + ' — ' + e.tr + '. Telaffuzu dinle.') + '">' +
+          '<span class="w-dot" aria-hidden="true"></span>' +
+          '<span class="w-main">' +
+            '<span class="w-top"><span class="w-word" lang="' + lv.lang + '">' + formatWord(e) + '</span>' + posHTML(e) + '</span>' +
+            '<span class="w-tr">' + esc(e.tr) + '</span>' +
+          '</span>' +
+          (CAN_SPEAK ? '<span class="w-speak" aria-hidden="true">' + ICON_SPEAK + '</span>' : '') +
+        '</button>' +
+        '<button class="w-star' + (isFav ? ' is-on' : '') + '" data-act="fav" data-level="' + lv.id + '" data-w="' + esc(e.w) + '" aria-pressed="' + isFav + '" aria-label="' + esc(e.w + (isFav ? ' kelimesini favorilerden çıkar' : ' kelimesini favorilere ekle')) + '">' + ICON_STAR + '</button>' +
+      '</li>';
     }).join('');
   }
 
@@ -563,6 +595,7 @@
     }
     var weekTotal = days.reduce(function (s, d) { return s + d.c; }, 0);
     var goalDays = days.filter(function (d) { return d.c >= getGoal(); }).length;
+    var streak = streakInfo();
 
     var weekHTML = '<div class="week-chart" role="img" aria-label="Son 7 günün soru sayıları: ' + days.map(function (d) { return d.label + ' ' + d.c; }).join(', ') + '">' +
       days.map(function (d) {
@@ -594,7 +627,7 @@
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Son 7 gün</h3>' +
-        '<p class="panel-desc">Bu hafta ' + goalDays + ' gün hedefe ulaştın.</p>' +
+        '<p class="panel-desc">Bu hafta ' + goalDays + ' gün hedefe ulaştın.' + (streak.cur > 0 ? ' Şu anki seri: ' + streak.cur + ' gün.' : '') + ' En uzun seri: ' + streak.best + ' gün.</p>' +
         weekHTML +
       '</div>' +
       '<div class="panel">' +
@@ -972,6 +1005,42 @@
     state.timer = setTimeout(next, ok ? 850 : 1700);
   }
 
+  function skipQuestion() {
+    var qz = state.quiz;
+    if (!qz || qz.answered) return;
+    var q = currentQ();
+    if (!q) return;
+    recordAnswer(q, false);
+
+    if (q.qtype === 'write') {
+      var input = document.getElementById('write-input');
+      if (input) { input.disabled = true; input.classList.add('is-wrong'); }
+      var btn = app.querySelector('.write-btn');
+      if (btn) { btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Yanlış'; }
+    } else {
+      var buttons = app.querySelectorAll('.option');
+      for (var b = 0; b < buttons.length; b++) {
+        var el = buttons[b];
+        el.setAttribute('aria-disabled', 'true');
+        if (b === q.answer) el.classList.add('is-correct');
+        else el.classList.add('is-dim');
+      }
+    }
+
+    var skip = app.querySelector('.skip-btn');
+    if (skip) skip.setAttribute('aria-disabled', 'true');
+
+    var fb = app.querySelector('.feedback');
+    if (fb) {
+      fb.className = 'feedback is-bad';
+      fb.innerHTML = 'Doğru cevap: <strong>' + correctAnswerHTML(q) + '</strong>';
+    }
+
+    updateQuizChrome(qz);
+    vibrate(false);
+    state.timer = setTimeout(next, 1900);
+  }
+
   function checkWrite() {
     var qz = state.quiz;
     if (!qz || qz.answered) return;
@@ -1092,6 +1161,23 @@
     }
 
     if (act === 'check') { checkWrite(); return; }
+    if (act === 'skip') { skipQuestion(); return; }
+
+    if (act === 'fav') {
+      var fLv = el.dataset.level;
+      var fW = el.dataset.w;
+      if (!fLv || !fW) return;
+      var fSt = lstate(fLv);
+      if (fSt.fav[fW]) delete fSt.fav[fW];
+      else fSt.fav[fW] = 1;
+      saveDB();
+      var fLvl = levelById(fLv);
+      if (state.view === 'list' && state.levelId === fLv) {
+        var listEl = document.getElementById('word-list');
+        if (listEl) listEl.innerHTML = listItemsHTML(fLvl);
+      }
+      return;
+    }
 
     if (act === 'speak-q') {
       var q = currentQ();

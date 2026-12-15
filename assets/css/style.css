@@ -867,3 +867,39 @@ button:focus-visible {
 
 /* ---------- Kelime listesi filtresi ---------- */
 .list-filter { margin: 0 0 12px; }
+
+/* ---------- Favori düğmesi ---------- */
+.w-item { display: flex; align-items: stretch; gap: 8px; }
+.w-item .w-row { flex: 1; min-width: 0; }
+
+.w-star {
+  flex: 0 0 auto;
+  width: 46px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink-2);
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.w-star.is-on { color: #c98a12; border-color: currentColor; background: rgba(201, 138, 18, .1); }
+.w-star.is-on svg { fill: currentColor; }
+.w-star:active { transform: scale(.95); }
+
+/* ---------- Bilmiyorum düğmesi ---------- */
+.skip-btn {
+  display: block;
+  margin: 14px auto 0;
+  padding: 6px 12px;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+
+.skip-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
