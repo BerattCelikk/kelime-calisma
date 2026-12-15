@@ -4,9 +4,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 
 ## Özellikler
 
-- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72)
-- **Almanca:** A1 (382 kelime), A2 (521 kelime), B1 (475 kelime), B2 (267 kelime), önekli fiiller (50) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 3390 kelime
+- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72), deyimler (136)
+- **Almanca:** A1 (382 kelime), A2 (521 kelime), B1 (475 kelime), B2 (267 kelime), önekli fiiller (50), günlük kalıplar (88) — isimler `der / die / das` artikeliyle ve renk kodlu
+- **Toplam:** 3614 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
@@ -88,11 +88,13 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `en-ielts2.js` | IELTS+ ileri akademik |
 | `en-phrasal.js` | Deyimsel fiiller (phrasal verbs) |
 | `en-phrases.js` | Bağlantı kalıpları |
+| `en-idioms.js` | İngilizce deyimler |
 | `de-a1.js` | Almanca A1 |
 | `de-a2.js` | Almanca A2 |
 | `de-b1.js` | Almanca B1 |
 | `de-b2.js` | Almanca B2 |
 | `de-verbs.js` | Almanca önekli fiiller |
+| `de-phrases.js` | Almanca günlük kalıplar |
 
 Her satır bir kelimedir:
 

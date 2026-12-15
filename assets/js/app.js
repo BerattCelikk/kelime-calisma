@@ -12,11 +12,13 @@
     { id: 'en-ielts2', lang: 'en', code: 'IELTS+', name: 'İleri Sınav', desc: 'IELTS ve TOEFL için ileri akademik kelimeler' },
     { id: 'en-phrasal', lang: 'en', code: 'PV', name: 'Deyimsel Fiiller', desc: 'Sık kullanılan fiil + edat kalıpları' },
     { id: 'en-phrases', lang: 'en', code: 'KLP', name: 'Bağlantı Kalıpları', desc: 'Yazma ve konuşmada geçiş ifadeleri' },
+    { id: 'en-idioms', lang: 'en', code: 'IDM', name: 'Deyimler', desc: 'Günlük konuşmada sık geçen İngilizce deyimler' },
     { id: 'de-a1', lang: 'de', code: 'A1', name: 'Başlangıç', desc: 'Temel günlük Almanca' },
     { id: 'de-a2', lang: 'de', code: 'A2', name: 'Temel', desc: 'Günlük yaşam, iş, sağlık, seyahat' },
     { id: 'de-b1', lang: 'de', code: 'B1', name: 'Orta', desc: 'İş, toplum, çevre, fikirler' },
     { id: 'de-b2', lang: 'de', code: 'B2', name: 'Orta Üstü', desc: 'İş, toplum ve akademik Almanca' },
-    { id: 'de-verbs', lang: 'de', code: 'FV', name: 'Deyimsel Fiiller', desc: 'Sık kullanılan Almanca önekli fiiller' }
+    { id: 'de-verbs', lang: 'de', code: 'FV', name: 'Deyimsel Fiiller', desc: 'Sık kullanılan Almanca önekli fiiller' },
+    { id: 'de-phrases', lang: 'de', code: 'KLP', name: 'Günlük Kalıplar', desc: 'Konuşmada hazır kullanılan Almanca ifadeler' }
   ];
 
   var LANGS = {
