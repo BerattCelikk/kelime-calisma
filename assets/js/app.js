@@ -368,6 +368,52 @@
     '</article>';
   }
 
+  /* Günün kelimesi: aynı gün ve dil için hep aynı kelimeyi seçer */
+  function dailyWord(lang) {
+    var pool = [];
+    langLevels(lang).forEach(function (l) {
+      data(l.id).forEach(function (e) { pool.push({ e: e, l: l }); });
+    });
+    if (!pool.length) return null;
+    var s = todayStr() + '|' + lang;
+    var seed = 0;
+    for (var i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) >>> 0;
+    return pool[seed % pool.length];
+  }
+
+  /* Seçili dilde yanlış bilinen ve henüz öğrenilmemiş kelimeler */
+  function weakItems(lang) {
+    var res = [];
+    langLevels(lang).forEach(function (l) {
+      var st = db.levels[l.id];
+      if (!st || !st.srs) return;
+      data(l.id).forEach(function (e) {
+        var s = st.srs[e.w];
+        if (!(st.known && st.known[e.w]) && s && (s.bad || 0) >= 1) {
+          res.push({ e: e, levelId: l.id, weight: (s.bad || 0) - (s.ok || 0) * 0.1 });
+        }
+      });
+    });
+    res.sort(function (a, b) { return b.weight - a.weight; });
+    return res;
+  }
+
+  function dailyWordHTML() {
+    var dw = dailyWord(state.lang);
+    if (!dw) return '';
+    var e = dw.e, lv = dw.l;
+    return '<div class="daily-card">' +
+      '<div class="daily-head"><span class="daily-lab">Günün kelimesi</span><span class="lang-chip">' + esc(LANGS[lv.lang].label) + ' · ' + esc(lv.code) + '</span></div>' +
+      '<div class="daily-body">' +
+        '<div class="daily-main">' +
+          '<div class="daily-word-row"><h2 class="daily-word" lang="' + lv.lang + '">' + formatWord(e) + '</h2>' + posHTML(e) + '</div>' +
+          '<p class="daily-tr">' + esc(e.tr) + '</p>' +
+        '</div>' +
+        (CAN_SPEAK ? '<button class="speak-btn" data-act="speak-daily" data-w="' + esc(e.w) + '" data-lang="' + lv.lang + '" aria-label="Günün kelimesini dinle">' + ICON_SPEAK + '</button>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
   function homeHTML() {
     var lang = state.lang;
     var lvls = langLevels(lang);
@@ -390,6 +436,7 @@
     var goalPct = Math.min(100, Math.round((today / goal) * 100));
     var goalDone = today >= goal;
     var streak = streakInfo();
+    var weakCount = weakItems(lang).length;
 
     var qtype = db.settings.qtype;
     var qtypeRow = Object.keys(QTYPES).filter(function (k) {
@@ -418,11 +465,13 @@
         '<button class="quick-btn" data-act="settings">Ayarlar ve yedek</button>' +
       '</div>' +
       '<div class="lang-switch" role="tablist" aria-label="Dil seçimi">' + tabs + '</div>' +
+      dailyWordHTML() +
       '<h2 class="section-title section-title-sm">Soru türü</h2>' +
       '<div class="qtype-row" role="group" aria-label="Soru türü">' + qtypeRow + '</div>' +
       '<div class="mode-row">' +
         '<button class="mode-btn" data-act="exam"><span class="mode-title">Deneme Sınavı</span><span class="mode-sub">' + EXAM_COUNT + ' soru · karışık türler · süreli</span></button>' +
         '<button class="mode-btn" data-act="cards"><span class="mode-title">Kelime Kartları</span><span class="mode-sub">' + CARD_ROUND + ' kart · bil / bilmiyorum</span></button>' +
+        (weakCount ? '<button class="mode-btn mode-wide" data-act="weak-run"><span class="mode-title">Zayıf Kelimeleri Çalış</span><span class="mode-sub">' + weakCount + ' kelime · yanlış yaptıkların</span></button>' : '') +
       '</div>' +
       '<button class="mix-btn" data-act="mix" data-level="' + lvls[0].id + '">' +
         '<span><span class="mix-title">Karma Çalış</span><span class="mix-sub">' + LANGS[lang].label + ' · tüm seviyelerden ' + ROUND_MIX + ' soru · ' + QTYPES[qtype].label + '</span></span>' +
@@ -1118,19 +1167,7 @@
         .map(function (e) { return { e: e, levelId: levelId }; });
       title = LANGS[lang].label + ' · ' + lv.code + ' favoriler';
     } else if (mode === 'weak') {
-      var poolW = [];
-      langLevels(lang).forEach(function (l) {
-        var stW = db.levels[l.id];
-        if (!stW || !stW.srs) return;
-        data(l.id).forEach(function (e) {
-          var s = stW.srs[e.w];
-          if (!(stW.known && stW.known[e.w]) && s && (s.bad || 0) >= 1) {
-            poolW.push({ e: e, levelId: l.id, weight: (s.bad || 0) - (s.ok || 0) * 0.1 });
-          }
-        });
-      });
-      poolW.sort(function (a, b) { return b.weight - a.weight; });
-      items = poolW.slice(0, ROUND);
+      items = weakItems(lang).slice(0, ROUND);
       title = LANGS[lang].label + ' · Zayıf kelimeler';
     } else {
       var st = lstate(levelId);
@@ -1556,6 +1593,11 @@
     if (act === 'speak-q') {
       var q = currentQ();
       if (q && state.quiz) speak(cleanWord(q.w), levelById(q.levelId).lang);
+      return;
+    }
+
+    if (act === 'speak-daily') {
+      speak(cleanWord(el.dataset.w), el.dataset.lang);
       return;
     }
 

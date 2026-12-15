@@ -13,6 +13,7 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
   - **Yazarak:** Kelime görünür, Türkçe anlamı yazılır. Küçük/büyük harf, boşluk ve noktalama fark etmez. Tek harflik küçük yazım hatası da doğru sayılır ve doğrusu gösterilir.
   - **Dinleyerek:** Kelime sesli okunur, Türkçe anlamı seçilir (tarayıcı konuşma sentezi varsa).
   - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir.
+- **Günün kelimesi:** Ana sayfada seçili dilin tüm seviyelerinden o güne özel bir kelime, Türkçe anlamı ve telaffuzu görünür. Aynı gün içinde hep aynı kelime gelir.
 - **Karma Çalış:** Seçili dilin tüm seviyelerinden 15 soru
 - **Deneme sınavı:** Seçili dilin tüm seviyelerinden 20 soru, karışık türler, geçen süre sayaçlı. Sonuç ekranında puan, süre ve yanlışlar görünür.
 - **Kelime kartları:** 20 kartlık hızlı tekrar. Önce kelime görünür; “Cevabı Göster” deyince Türkçe anlamı açılır. “Biliyorum / Bilmiyorum” seçimi aralıklı tekrara işlenir.
@@ -20,7 +21,7 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Günlük hedef:** Ayarlardan 10 / 20 / 30 / 50 soru seçilir. Ana sayfada ilerleme çubuğu gösterilir. Hedefe ulaşılan ardışık günler "günlük seri" olarak sayılır; istatistiklerde en uzun seri de görünür.
 - **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama ve durum filtresiyle (Tümü / Yeni / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar. Uzun listeler 60 kelimelik bölümlerle yüklenir; “Daha fazla göster” düğmesi sonraki bölümü açar.
 - **Bilmiyorum:** Testte "Bilmiyorum, cevabı göster" düğmesi doğru cevabı gösterir ve kelimeyi tekrar listesine ekler.
-- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır.
+- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır. Yanlış bilinen kelime varsa aynı düğme ana sayfada da çıkar.
 - **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`)
 - **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir ve geri yüklenir. Tüm ilerleme sıfırlanabilir.
 - **Güncelleme bildirimi:** Yeni sürüm yayına girince uygulama “Yeni sürüm hazır · Yenile” çubuğu gösterir.
