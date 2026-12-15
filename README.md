@@ -4,9 +4,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 
 ## Özellikler
 
-- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (457 kelime)
+- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (228 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72)
 - **Almanca:** A1 (382 kelime), A2 (396 kelime), B1 (387 kelime), B2 (181 kelime) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 2672 kelime
+- **Toplam:** 3041 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
@@ -80,6 +80,8 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `en-c1.js` | İngilizce C1 |
 | `en-ielts.js` | IELTS akademik |
 | `en-ielts2.js` | IELTS+ ileri akademik |
+| `en-phrasal.js` | Deyimsel fiiller (phrasal verbs) |
+| `en-phrases.js` | Bağlantı kalıpları |
 | `de-a1.js` | Almanca A1 |
 | `de-a2.js` | Almanca A2 |
 | `de-b1.js` | Almanca B1 |
