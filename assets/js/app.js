@@ -29,10 +29,13 @@
     choice: { label: 'Anlamı seç' },
     reverse: { label: 'Ters çevir' },
     write: { label: 'Yazarak' },
-    listen: { label: 'Dinleyerek' }
+    listen: { label: 'Dinleyerek' },
+    mixed: { label: 'Karışık türler' }
   };
+  var MIX_QTYPES = ['choice', 'reverse', 'write', 'listen'];
 
   var ROUND = 10;      // Normal ve tekrar turlarındaki soru sayısı
+  var LIST_PAGE = 60;  // Kelime listesinde bir seferde gösterilen satır sayısı
   var ROUND_MIX = 15;  // Karma turdaki soru sayısı
   var STORE_KEY = 'kelime.v2';
   var OLD_KEY = 'kelime.v1';
@@ -88,6 +91,28 @@
   }
 
   function normTr(s) { return String(s).toLocaleLowerCase('tr'); }
+
+  /* Yazma cevabını karşılaştırma: noktalama ve fazla boşluk fark etmez */
+  function normAnswer(s) {
+    return normTr(s).replace(/[.,!?;:()[\]"'’]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function editDistance(a, b) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > 2) return 3;
+    var prev = [], cur = [];
+    for (var j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      cur[0] = i;
+      for (var k = 1; k <= b.length; k++) {
+        var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+        var v = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+        cur[k] = v;
+      }
+      for (var m = 0; m <= b.length; m++) prev[m] = cur[m];
+    }
+    return prev[b.length];
+  }
 
   function levelById(id) {
     for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i];
@@ -222,6 +247,7 @@
     levelId: null,
     query: '',
     listFilter: 'all',
+    listLimit: LIST_PAGE,
     quiz: null,
     timer: null,
     homeScroll: 0
@@ -498,11 +524,11 @@
   }
 
   /* ---------- HTML: Kelime listesi ---------- */
-  function listItemsHTML(lv) {
-    var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {} };
+  function listFiltered(lv) {
+    var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {}, fav: {} };
     var q = normTr(state.query.trim());
     var f = state.listFilter;
-    var arr = data(lv.id).filter(function (e) {
+    return data(lv.id).filter(function (e) {
       if (q && normTr(e.w).indexOf(q) === -1 && normTr(e.tr).indexOf(q) === -1) return false;
       var isKnown = !!(st.known && st.known[e.w]);
       var isWrong = !!(st.wrong && st.wrong[e.w]);
@@ -513,8 +539,14 @@
       if (f === 'new') return !isKnown && !isWrong;
       return true;
     });
+  }
+
+  function listItemsHTML(lv) {
+    var st = db.levels[lv.id] || { known: {}, wrong: {}, srs: {}, fav: {} };
+    var arr = listFiltered(lv);
     if (!arr.length) return '<li class="empty">Sonuç bulunamadı.</li>';
-    return arr.map(function (e) {
+    var shown = arr.slice(0, state.listLimit);
+    return shown.map(function (e) {
       var cls = (st.known && st.known[e.w]) ? ' is-known' : (st.wrong && st.wrong[e.w]) ? ' is-wrong' : '';
       var isFav = !!(st.fav && st.fav[e.w]);
       return '<li class="w-item">' +
@@ -529,6 +561,23 @@
         '<button class="w-star' + (isFav ? ' is-on' : '') + '" data-act="fav" data-level="' + lv.id + '" data-w="' + esc(e.w) + '" aria-pressed="' + isFav + '" aria-label="' + esc(e.w + (isFav ? ' kelimesini favorilerden çıkar' : ' kelimesini favorilere ekle')) + '">' + ICON_STAR + '</button>' +
       '</li>';
     }).join('');
+  }
+
+  function listPagerHTML(lv) {
+    var total = listFiltered(lv).length;
+    var shown = Math.min(state.listLimit, total);
+    if (total <= shown) return '';
+    return '<p class="list-count">' + shown + ' / ' + total + ' kelime gösteriliyor</p>' +
+      '<button class="btn btn-ghost run-btn" data-act="more">Daha fazla göster (' + Math.min(LIST_PAGE, total - shown) + ')</button>';
+  }
+
+  function refreshList() {
+    if (!state.levelId) return;
+    var lv = levelById(state.levelId);
+    var ul = document.getElementById('word-list');
+    if (ul) ul.innerHTML = listItemsHTML(lv);
+    var foot = document.getElementById('list-foot');
+    if (foot) foot.innerHTML = listPagerHTML(lv);
   }
 
   function listHTML() {
@@ -551,6 +600,7 @@
       '</div>' +
       (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run" data-level="' + lv.id + '">Favorileri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
       '<ul class="word-list" id="word-list">' + listItemsHTML(lv) + '</ul>' +
+      '<div id="list-foot">' + listPagerHTML(lv) + '</div>' +
     '</section>';
   }
 
@@ -850,11 +900,13 @@
   function launchQuiz(cfg) {
     var qtype = cfg.qtype || db.settings.qtype || 'choice';
     if (!QTYPES[qtype]) qtype = 'choice';
+    var mixedPool = MIX_QTYPES.filter(function (k) { return k !== 'listen' || CAN_SPEAK; });
     var qs = [];
     for (var i = 0; i < cfg.items.length; i++) {
       var it = cfg.items[i];
       var lid = it.levelId || cfg.levelId;
-      qs.push(makeQuestion(it.e, data(lid), lid, qtype));
+      var qt = qtype === 'mixed' ? mixedPool[Math.floor(Math.random() * mixedPool.length)] : qtype;
+      qs.push(makeQuestion(it.e, data(lid), lid, qt));
     }
     if (!qs.length) return;
     state.quiz = {
@@ -942,6 +994,7 @@
     state.levelId = levelId;
     state.query = '';
     state.listFilter = 'all';
+    state.listLimit = LIST_PAGE;
     state.homeScroll = window.scrollY || 0;
     state.view = 'list';
     pushHistory();
@@ -1098,7 +1151,14 @@
     var val = input ? input.value : '';
     if (!normTr(val).trim()) { if (input) input.focus(); return; }
 
-    var ok = normTr(val).trim() === normTr(q.tr).trim();
+    var given = normAnswer(val);
+    var target = normAnswer(q.tr);
+    var typo = false;
+    var ok = given === target;
+    if (!ok && target.replace(/ /g, '').length >= 4) {
+      var dist = editDistance(given.replace(/ /g, ''), target.replace(/ /g, ''));
+      if (dist <= 1) { ok = true; typo = true; }
+    }
     recordAnswer(q, ok);
 
     if (input) {
@@ -1113,7 +1173,8 @@
     var fb = app.querySelector('.feedback');
     if (fb) {
       fb.className = 'feedback ' + (ok ? 'is-ok' : 'is-bad');
-      fb.innerHTML = ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(q.tr) + '</strong>';
+      if (ok) fb.innerHTML = typo ? 'Doğru! Küçük yazım hatası var, doğrusu: <strong>' + esc(q.tr) + '</strong>' : 'Doğru!';
+      else fb.innerHTML = 'Yanlış. Doğru cevap: <strong>' + esc(q.tr) + '</strong>';
     }
 
     updateQuizChrome(qz);
@@ -1179,7 +1240,13 @@
       var fl = el.dataset.filter;
       if (!fl) return;
       state.listFilter = fl;
+      state.listLimit = LIST_PAGE;
       render();
+      return;
+    }
+    if (act === 'more') {
+      state.listLimit += LIST_PAGE;
+      refreshList();
       return;
     }
     if (act === 'home') { goHome(); return; }
@@ -1267,8 +1334,8 @@
   app.addEventListener('input', function (ev) {
     if (ev.target && ev.target.id === 'list-search') {
       state.query = ev.target.value;
-      var ul = document.getElementById('word-list');
-      if (ul && state.levelId) ul.innerHTML = listItemsHTML(levelById(state.levelId));
+      state.listLimit = LIST_PAGE;
+      refreshList();
     }
   });
 

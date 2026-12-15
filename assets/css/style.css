@@ -933,7 +933,7 @@ button:focus-visible {
 .skip-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
 /* ---------- Hazır liste çalışma düğmesi ---------- */
-.run-btn { margin: 12px 0 0; padding: 11px 14px; font-size: .86rem; }
+.run-btn { display: block; width: 100%; margin: 12px 0 0; padding: 11px 14px; font-size: .86rem; }
 .word-list + .run-btn, .run-btn + .word-list { margin-top: 12px; }
 .list-filter + .run-btn { margin: 0 0 12px; }
-.run-btn + .word-list { margin-top: 12px; }
+.list-count { margin: 14px 0 0; text-align: center; font-size: .78rem; color: var(--ink-2); }
