@@ -1119,7 +1119,7 @@
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">AI (Konuşma)</h3>' +
-        '<p class="panel-desc">OpenAI API anahtarı. Konuşma puanlaması için gerekir. Anahtar yalnızca bu cihazda saklanır.</p>' +
+        '<p class="panel-desc">OpenAI API anahtarı. Konuşma puanlaması için gerekir. Anahtar yalnızca bu cihazda saklanır; yedeklere dahil edilmez.</p>' +
         '<input id="openai-key" class="write-input" type="password" placeholder="sk-..." value="' + esc(db.settings.openaiKey || '') + '">' +
         '<button class="btn btn-ghost run-btn" data-act="save-openai-key">Kaydet</button>' +
       '</div>' +
@@ -1144,8 +1144,15 @@
   }
 
   /* ---------- Yedekleme ---------- */
+  function backupData() {
+    var copy = JSON.parse(JSON.stringify(db));
+    if (copy.settings) copy.settings.openaiKey = '';
+    return copy;
+  }
+
   function backupPayload() {
-    return { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: db, hash: core.backupHash(db) };
+    var data = backupData();
+    return { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: data, hash: core.backupHash(data) };
   }
 
   function backupDone() {
@@ -1233,7 +1240,10 @@
     var msg = 'Yedekte ' + sum.words + ' kelime kaydı var' + (when ? ' (' + when + ')' : '') +
       '.\n\nMevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?';
     if (!window.confirm(msg)) return false;
+    var keepKey = (db.settings && db.settings.openaiKey) || '';
     db = normalizeDB(parsed.data);
+    // API anahtarı yedekten gelmez; yalnızca bu cihazda kalır.
+    db.settings.openaiKey = keepKey;
     saveDB();
     window.alert('Yedek geri yüklendi.');
     location.reload();
