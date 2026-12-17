@@ -923,10 +923,11 @@ button:focus-visible {
 /* ---------- Güncelleme bildirimi ---------- */
 .update-bar {
   position: fixed;
-  left: 50%;
+  left: 12px;
+  right: 12px;
   bottom: calc(14px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: min(calc(100% - 28px), 512px);
+  margin: 0 auto;
+  max-width: 512px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -941,6 +942,7 @@ button:focus-visible {
   z-index: 50;
   animation: viewIn .25s ease both;
 }
+.update-bar.above-nav { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
 .update-btn {
   flex: 0 0 auto;

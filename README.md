@@ -33,7 +33,7 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Boşluk Doldur:** Rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
 - **Bölüm geçişi:** Sol üstteki yeşil **K** düğmesine dokununca Kelime (K), Gramer (G), Speaking (S) ve Boşluk Doldur (B) arasında geçiş yapılan bölüm paneli açılır. Aynı geçişler ekranın altındaki sabit gezinme çubuğundan da yapılabilir.
 - **Kalıcı depolama:** Ayarlardan tarayıcıdan kalıcı depolama istenir; durum “açık/kapalı” olarak gösterilir. Desteklenmeyen tarayıcılarda yedek almak önerilir.
-- **Güncelleme bildirimi:** Yeni sürüm yayına girince uygulama “Yeni sürüm hazır · Yenile” çubuğu gösterir.
+- **Güncelleme bildirimi:** Yeni sürüm yayına girince ekranın altında “Yeni sürüm hazır · Güncelle” çubuğu gösterilir. Ayarlar’daki **Güncelleme** bölümünden de güncelleme denetlenebilir ve yeni sürüm varsa “Güncelle” düğmesiyle uygulama yenilenir.
 - **Görünüm:** Ayarlardan Sistem / Açık / Koyu tema ve Normal / Büyük yazı boyutu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
 - **Ses hızı:** Ayarlardan Yavaş / Normal / Hızlı okuma hızı seçilir.
 - **Yazdırma:** Kelime listesindeki “Yazdır” düğmesi tüm listeyi yazıcıya uygun sade görünümle açar.

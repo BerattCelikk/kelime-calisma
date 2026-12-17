@@ -1081,6 +1081,7 @@
         '<button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">' + ICON_BACK + '</button>' +
         '<div class="sub-title"><h2>Ayarlar</h2><p>Veriler bu cihazda saklanır</p></div>' +
       '</header>' +
+      updatePanelHTML() +
       '<div class="panel">' +
         '<h3 class="panel-title">Günlük hedef</h3>' +
         '<p class="panel-desc">Günde kaç soru/kart çözmek istiyorsun?</p>' +
@@ -1367,6 +1368,41 @@
   }
 
   var speechRec = null;
+  var swRegistration = null;
+  var pendingUpdateWorker = null;
+
+  function updatePanelHTML() {
+    var ready = !!pendingUpdateWorker;
+    return '<div class="panel" id="update-panel">' +
+      '<h3 class="panel-title">Güncelleme</h3>' +
+      (ready
+        ? '<p class="panel-desc">Yeni sürüm hazır. “Güncelle”ye dokununca uygulama yenilenir.</p>' +
+          '<button class="btn btn-primary" type="button" data-act="apply-update">Güncelle</button>'
+        : '<p class="panel-desc">Uygulama güncel. Yeni bir sürüm yayınlandıysa buradan denetleyip güncelleyebilirsin.</p>' +
+          '<button class="btn btn-ghost" type="button" data-act="check-update">Güncellemeyi denetle</button>') +
+    '</div>';
+  }
+
+  function refreshUpdatePanel() {
+    var old = document.getElementById('update-panel');
+    if (old) old.outerHTML = updatePanelHTML();
+  }
+
+  function applyUpdate() {
+    var worker = pendingUpdateWorker;
+    if (!worker) { location.reload(); return; }
+    try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+  }
+
+  function checkForUpdate() {
+    if (!swRegistration) { window.alert('Bu tarayıcı güncelleme denetimini desteklemiyor.'); return; }
+    swRegistration.update().then(function () {
+      if (swRegistration.waiting) showUpdateBanner(swRegistration.waiting);
+      else if (!swRegistration.installing) window.alert('Uygulama güncel.');
+    }).catch(function () {
+      window.alert('Güncelleme denetlenemedi. İnternet bağlantını kontrol et.');
+    });
+  }
 
   function toggleSpeakingMic() {
     var sp = state.speaking;
@@ -1638,6 +1674,8 @@
     if (state.view !== 'quiz' && state.view !== 'result' && state.view !== 'cards') {
       app.insertAdjacentHTML('beforeend', bottomNavHTML());
     }
+    var updateBar = document.getElementById('sw-update');
+    if (updateBar) updateBar.classList.toggle('above-nav', !!app.querySelector('.bottom-nav'));
     if (state.view === 'settings') refreshStorageStatus();
 
     if (state.view === 'quiz' && state.quiz && state.quiz.exam) {
@@ -2309,6 +2347,8 @@
       return;
     }
     if (act === 'persist-storage') { requestPersistence(false); return; }
+    if (act === 'apply-update') { applyUpdate(); return; }
+    if (act === 'check-update') { checkForUpdate(); return; }
     if (act === 'save-openai-key') {
       var inp = document.getElementById('openai-key');
       if (inp) { db.settings.openaiKey = inp.value.trim(); saveDB(); }
@@ -2508,15 +2548,15 @@
 
   /* ---------- Service worker: çevrimdışı önbellek + güncelleme bildirimi ---------- */
   function showUpdateBanner(worker) {
+    pendingUpdateWorker = worker;
+    refreshUpdatePanel();
     if (document.getElementById('sw-update')) return;
     var bar = document.createElement('div');
     bar.id = 'sw-update';
-    bar.className = 'update-bar';
+    bar.className = 'update-bar' + (document.querySelector('.bottom-nav') ? ' above-nav' : '');
     bar.setAttribute('role', 'status');
-    bar.innerHTML = '<span>Yeni sürüm hazır.</span><button class="update-btn" type="button">Yenile</button>';
-    bar.querySelector('button').addEventListener('click', function () {
-      try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
-    });
+    bar.innerHTML = '<span>Yeni sürüm hazır.</span><button class="update-btn" type="button">Güncelle</button>';
+    bar.querySelector('button').addEventListener('click', applyUpdate);
     document.body.appendChild(bar);
   }
 
@@ -2532,6 +2572,7 @@
       });
 
       navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        swRegistration = reg;
         if (reg.waiting && hadController) showUpdateBanner(reg.waiting);
         reg.addEventListener('updatefound', function () {
           var nw = reg.installing;
