@@ -1638,23 +1638,6 @@
     '</section>';
   }
 
-  function bottomNavHTML() {
-    var v = state.view;
-    var btn = function (act, letter, label) {
-      var active = (act === 'home' && (v === 'home' || v === 'list' || v === 'stats' || v === 'settings')) ||
-        (act === 'speaking' && v === 'speaking') ||
-        (act === 'grammar' && v === 'grammar') ||
-        (act === 'cloze' && v === 'cloze');
-      return '<button class="bottom-nav-btn' + (active ? ' is-active' : '') + '" type="button" data-act="' + act + '"' + (active ? ' aria-current="page"' : '') + ' aria-label="' + esc(label) + '"><span class="bottom-nav-letter" aria-hidden="true">' + letter + '</span><span class="bottom-nav-label">' + esc(label) + '</span></button>';
-    };
-    return '<nav class="bottom-nav" aria-label="Ana gezinme">' +
-      btn('home', 'K', 'Kelime') +
-      btn('grammar', 'G', 'Gramer') +
-      btn('speaking', 'S', 'Speaking') +
-      btn('cloze', 'B', 'Boşluk') +
-    '</nav>';
-  }
-
   function render() {
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
     if (state.tick) { clearInterval(state.tick); state.tick = null; }
@@ -1671,11 +1654,6 @@
     else if (state.view === 'grammar') html = grammarHTML();
     else html = homeHTML();
     app.innerHTML = html;
-    if (state.view !== 'quiz' && state.view !== 'result' && state.view !== 'cards') {
-      app.insertAdjacentHTML('beforeend', bottomNavHTML());
-    }
-    var updateBar = document.getElementById('sw-update');
-    if (updateBar) updateBar.classList.toggle('above-nav', !!app.querySelector('.bottom-nav'));
     if (state.view === 'settings') refreshStorageStatus();
 
     if (state.view === 'quiz' && state.quiz && state.quiz.exam) {
@@ -2553,7 +2531,7 @@
     if (document.getElementById('sw-update')) return;
     var bar = document.createElement('div');
     bar.id = 'sw-update';
-    bar.className = 'update-bar' + (document.querySelector('.bottom-nav') ? ' above-nav' : '');
+    bar.className = 'update-bar';
     bar.setAttribute('role', 'status');
     bar.innerHTML = '<span>Yeni sürüm hazır.</span><button class="update-btn" type="button">Güncelle</button>';
     bar.addEventListener('click', applyUpdate);

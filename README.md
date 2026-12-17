@@ -31,7 +31,7 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Gramer:** Seviye etiketli 12 konu (Present Simple, Past Simple, Present Perfect, Conditionals vb.). Her konuda Türkçe kural anlatımı, İngilizce örnek cümleler ve cevap sonrası anında geri bildirim veren mini test bulunur.
 - **Speaking:** Part 1, Part 2 ve Part 3 olarak gruplanmış 12 IELTS konuşma konusu. Sorular sesli okunabilir; cevap yazılabilir veya destekleyen tarayıcılarda mikrofonla İngilizce olarak dikte edilebilir. Ayarlarda OpenAI API anahtarı varsa cevap 0-9 bandında puanlanır ve Türkçe geri bildirim verilir.
 - **Boşluk Doldur:** Rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
-- **Bölüm geçişi:** Sol üstteki yeşil **K** düğmesine dokununca Kelime (K), Gramer (G), Speaking (S) ve Boşluk Doldur (B) arasında geçiş yapılan bölüm paneli açılır. Aynı geçişler ekranın altındaki sabit gezinme çubuğundan da yapılabilir.
+- **Bölüm geçişi:** Sol üstteki yeşil **K** düğmesine dokununca Kelime (K), Gramer (G), Speaking (S) ve Boşluk Doldur (B) arasında geçiş yapılan bölüm paneli açılır.
 - **Kalıcı depolama:** Ayarlardan tarayıcıdan kalıcı depolama istenir; durum “açık/kapalı” olarak gösterilir. Desteklenmeyen tarayıcılarda yedek almak önerilir.
 - **Güncelleme:** Yeni sürüm yayına girince uygulama bir sonraki açılışta kendini otomatik günceller. Ayarlar’daki **Güncelleme** bölümünden güncelleme elle denetlenebilir; yeni sürüm hazırsa “Güncelle” düğmesiyle hemen yenilenir.
 - **Görünüm:** Ayarlardan Sistem / Açık / Koyu tema ve Normal / Büyük yazı boyutu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
