@@ -58,6 +58,20 @@ test('normalizeDB eksik alanları ve geçersiz ayarları onarır', () => {
   assert.equal(bad.lastLang, 'en');
 });
 
+test('normalizeDB günlük hatırlatma ayarlarını doğrular', () => {
+  const db = core.normalizeDB(null, TODAY);
+  assert.equal(db.settings.reminder, false);
+  assert.equal(db.settings.reminderTime, '20:00');
+
+  const ok = core.normalizeDB({ settings: { reminder: true, reminderTime: '07:45' } }, TODAY);
+  assert.equal(ok.settings.reminder, true);
+  assert.equal(ok.settings.reminderTime, '07:45');
+
+  const bad = core.normalizeDB({ settings: { reminder: 'evet', reminderTime: '25:99' } }, TODAY);
+  assert.equal(bad.settings.reminder, false);
+  assert.equal(bad.settings.reminderTime, '20:00');
+});
+
 test('eski "ilk doğruda öğrenildi" kayıtları 3. kutu kuralına uyarlanır', () => {
   const db = core.freshDB(TODAY);
   db.levels['en-b1'] = {

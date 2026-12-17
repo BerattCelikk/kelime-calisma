@@ -66,6 +66,7 @@
   var FIRST_SEEN_KEY = 'kelime.firstseen.v1';
   var BACKUP_HINT_KEY = 'kelime.backuphint.v1';
   var INSTALL_HINT_KEY = 'kelime.installhint.v1';
+  var REMIND_KEY = 'kelime.remind.v1';
   var BACKUP_REMIND_DAYS = 14;
   var BACKUP_HINT_DELAY_DAYS = 3;
   var HINT_SNOOZE_DAYS = 7;
@@ -810,6 +811,7 @@
           '<span class="lang-chip">' + esc(LANGS[lv.lang].label) + ' · ' + esc(lv.code) + '</span>' +
           posHTML(q) +
           '<span class="pos-chip">' + esc(QTYPES[qt].label) + '</span>' +
+          (q.retry ? '<span class="pos-chip retry-chip">Tekrar</span>' : '') +
         '</div>' +
         prompt + body +
         '<button class="skip-btn" data-act="skip">Bilmiyorum, cevabı göster</button>' +
@@ -837,6 +839,8 @@
           return '<li class="wrong-item"><span class="wrong-w" lang="' + lg + '">' + formatWord({ w: x.w }) + '</span><span class="wrong-tr">' + esc(x.tr) + '</span></li>';
         }).join('') +
         '</ul></div>';
+    } else if (correct < total) {
+      wrongHTML = '<p class="result-perfect">Yanlışlarını tur içinde tekrar ederek düzelttin ✓</p>';
     } else {
       wrongHTML = '<p class="result-perfect">Bu turda yanlışın yok.</p>';
     }
@@ -1057,6 +1061,142 @@
     '</section>';
   }
 
+  /* ---------- Günlük hatırlatıcı ---------- */
+  function reminderTimeValid(t) {
+    return typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  }
+
+  function reminderPermission() {
+    if (typeof Notification === 'undefined') return 'unsupported';
+    return Notification.permission || 'default';
+  }
+
+  function wantReminderPermission() {
+    if (typeof Notification === 'undefined' || typeof Notification.requestPermission !== 'function') return;
+    if (Notification.permission !== 'default') return;
+    try {
+      var p = Notification.requestPermission(function () {
+        if (state.view === 'settings') render();
+        checkReminder();
+      });
+      if (p && typeof p.then === 'function') p.then(function () {
+        if (state.view === 'settings') render();
+        checkReminder();
+      });
+    } catch (e) { /* yok say */ }
+  }
+
+  function remindedToday() {
+    try { return localStorage.getItem(REMIND_KEY) === todayStr(); } catch (e) { return false; }
+  }
+
+  function markReminded() {
+    try { localStorage.setItem(REMIND_KEY, todayStr()); } catch (e) { /* yok say */ }
+  }
+
+  function reminderDue(now) {
+    if (!db.settings.reminder) return false;
+    if ((db.daily.count || 0) >= getGoal()) return false;
+    if (remindedToday()) return false;
+    var t = db.settings.reminderTime || '20:00';
+    if (!reminderTimeValid(t)) t = '20:00';
+    var hm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    return hm >= t;
+  }
+
+  function systemNotify(title, body, tag) {
+    if (reminderPermission() !== 'granted') return false;
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && typeof reg.showNotification === 'function') {
+            try {
+              reg.showNotification(title, {
+                body: body,
+                tag: tag,
+                icon: './assets/icon-192.png',
+                badge: './assets/icon-192.png'
+              });
+            } catch (e) { /* yok say */ }
+          }
+        }).catch(function () { /* yok say */ });
+        return true;
+      }
+    } catch (e) { /* yok say */ }
+    try { new Notification(title, { body: body, tag: tag }); return true; } catch (e) { return false; }
+  }
+
+  function showReminderBar(msg) {
+    if (document.getElementById('reminder-bar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'reminder-bar';
+    bar.className = 'update-bar reminder-bar' + (document.getElementById('sw-update') ? ' is-stacked' : '');
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>' + esc(msg) + '</span>' +
+      '<span class="reminder-actions">' +
+        '<button class="update-btn" type="button" data-rem="start">Başla</button>' +
+        '<button class="reminder-close" type="button" data-rem="close" aria-label="Hatırlatmayı kapat">×</button>' +
+      '</span>';
+    bar.addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-rem]') : null;
+      if (!t) return;
+      bar.remove();
+      if (t.dataset.rem === 'start') goHome();
+    });
+    document.body.appendChild(bar);
+  }
+
+  function checkReminder() {
+    if (ensureDaily()) {
+      saveDB();
+      if (state.view === 'home' || state.view === 'stats') render();
+    }
+    if (state.view === 'quiz' || state.view === 'cards') return;
+    var now = new Date();
+    if (!reminderDue(now)) return;
+    markReminded();
+    var left = Math.max(0, getGoal() - (db.daily.count || 0));
+    var msg = 'Bugün hedefine ' + left + ' soru kaldı (' + (db.daily.count || 0) + ' / ' + getGoal() + '). Serini sürdürmek için birkaç soru çöz.';
+    systemNotify('Kelime · Günlük hatırlatma', msg, 'kelime-gunluk-hatirlatma');
+    showReminderBar(msg);
+  }
+
+  function testReminder() {
+    var t = db.settings.reminderTime || '20:00';
+    var msg = 'Hatırlatıcı testi · Saat ' + t + '. Günlük hedefin tamamlanmadıysa bu saatte hatırlatılacaksın.';
+    systemNotify('Kelime · Hatırlatma testi', msg, 'kelime-hatirlatici-test');
+    showReminderBar(msg);
+  }
+
+  function reminderPanelHTML() {
+    var on = !!db.settings.reminder;
+    var time = reminderTimeValid(db.settings.reminderTime) ? db.settings.reminderTime : '20:00';
+    var streak = streakInfo();
+    var perm = reminderPermission();
+    var permNote = '';
+    if (on) {
+      if (perm === 'granted') permNote = 'Sistem bildirimi izni açık.';
+      else if (perm === 'denied') permNote = 'Bildirim izni kapalı. Hatırlatma, uygulamayı açtığında ekranda gösterilir.';
+      else if (perm === 'unsupported') permNote = 'Bu tarayıcı sistem bildirimini desteklemiyor. Hatırlatma, uygulamayı açtığında ekranda gösterilir.';
+      else permNote = 'Bildirim izni verilmedi. Hatırlatma, uygulamayı açtığında ekranda gösterilir.';
+    }
+    return '<div class="panel" id="reminder-panel">' +
+      '<h3 class="panel-title">Günlük seri ve hatırlatma</h3>' +
+      '<p class="panel-desc">Şu anki seri: <strong>' + streak.cur + ' gün</strong> · En uzun seri: <strong>' + streak.best + ' gün</strong>. Belirlediğin saatte günlük hedefi tamamlamadıysan hatırlatır.</p>' +
+      '<div class="qtype-row">' +
+        '<button class="qtype-chip' + (on ? ' is-on' : '') + '" aria-pressed="' + on + '" data-act="reminder-toggle">' + (on ? 'Hatırlatma açık' : 'Hatırlatma kapalı') + '</button>' +
+      '</div>' +
+      (on
+        ? '<label class="field-label" for="reminder-time">Hatırlatma saati</label>' +
+          '<input id="reminder-time" class="write-input" type="time" value="' + esc(time) + '">' +
+          '<div class="btn-row btn-row-tight">' +
+            '<button class="btn btn-ghost" type="button" data-act="reminder-test">Hatırlatıcıyı test et</button>' +
+          '</div>' +
+          '<p class="panel-note">' + esc(permNote) + '</p>'
+        : '<p class="panel-note">Açtığında hatırlatma saatini seçebilirsin. Hatırlatma yalnızca bu cihazda çalışır; veri sunucuya gönderilmez.</p>') +
+    '</div>';
+  }
+
   /* ---------- HTML: Ayarlar ---------- */
   function settingsHTML() {
     var goal = getGoal();
@@ -1087,6 +1227,7 @@
         '<p class="panel-desc">Günde kaç soru/kart çözmek istiyorsun?</p>' +
         '<div class="qtype-row">' + presets + '</div>' +
       '</div>' +
+      reminderPanelHTML() +
       '<div class="panel">' +
         '<h3 class="panel-title">Görünüm</h3>' +
         '<p class="panel-desc">Tema seç. “Sistem” telefonun açık/koyu ayarını izler.</p>' +
@@ -1748,6 +1889,7 @@
       idx: 0,
       correct: 0,
       wrongWords: [],
+      requeued: {},
       answered: false,
       goalHit: false,
       exam: !!cfg.exam,
@@ -1914,6 +2056,12 @@
     if (ok) {
       delete st.wrong[w];
       if (next.box >= KNOWN_BOX) st.known[w] = 1;
+      // Tur içinde tekrar sorulup doğru bilinen kelime, "tekrar edilecekler" listesinden çıkar.
+      if (wrongList) {
+        for (var r = wrongList.length - 1; r >= 0; r--) {
+          if (wrongList[r].w === w && wrongList[r].levelId === levelId) wrongList.splice(r, 1);
+        }
+      }
     } else {
       delete st.known[w];
       st.wrong[w] = 1;
@@ -1937,6 +2085,18 @@
     qz.answered = true;
     if (ok) qz.correct++;
     applySRS(q.levelId, q, ok, qz.wrongWords);
+
+    // Yanlış cevaplanan kelimeyi aynı turun sonuna bir kez daha sor (deneme sınavı hariç).
+    if (!ok && !qz.exam) {
+      if (!qz.requeued) qz.requeued = {};
+      var rk = q.levelId + '|' + q.w;
+      if (!qz.requeued[rk]) {
+        qz.requeued[rk] = 1;
+        var retryQ = makeQuestion(q, data(q.levelId), q.levelId, q.qtype);
+        retryQ.retry = true;
+        qz.qs.push(retryQ);
+      }
+    }
   }
 
   function correctAnswerHTML(q) {
@@ -2327,6 +2487,15 @@
     if (act === 'persist-storage') { requestPersistence(false); return; }
     if (act === 'apply-update') { applyUpdate(); return; }
     if (act === 'check-update') { checkForUpdate(); return; }
+    if (act === 'reminder-toggle') {
+      db.settings.reminder = !db.settings.reminder;
+      saveDB();
+      if (db.settings.reminder) wantReminderPermission();
+      render();
+      checkReminder();
+      return;
+    }
+    if (act === 'reminder-test') { testReminder(); return; }
     if (act === 'save-openai-key') {
       var inp = document.getElementById('openai-key');
       if (inp) { db.settings.openaiKey = inp.value.trim(); saveDB(); }
@@ -2423,6 +2592,15 @@
   });
 
   app.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'reminder-time') {
+      var rt = ev.target.value;
+      if (reminderTimeValid(rt)) {
+        db.settings.reminderTime = rt;
+        saveDB();
+        checkReminder();
+      }
+      return;
+    }
     if (ev.target && ev.target.id === 'grammar-topic') {
       startGrammar(ev.target.value);
       return;
@@ -2515,6 +2693,8 @@
   if (canPersistStorage()) requestPersistence(true);
   render();
   handleLaunchAction();
+  checkReminder();
+  setInterval(checkReminder, 30000);
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
@@ -2522,6 +2702,7 @@
       saveDB();
       if (state.view === 'home' || state.view === 'stats') render();
     }
+    checkReminder();
   });
 
   /* ---------- Service worker: çevrimdışı önbellek + güncelleme bildirimi ---------- */

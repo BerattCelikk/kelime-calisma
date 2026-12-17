@@ -148,7 +148,7 @@
       daily: { date: today, count: 0 },
       days: {},
       lastLang: 'en',
-      settings: { goal: 20, qtype: 'choice', theme: 'system', rate: 'normal', size: 'normal', openaiKey: '' }
+      settings: { goal: 20, qtype: 'choice', theme: 'system', rate: 'normal', size: 'normal', openaiKey: '', reminder: false, reminderTime: '20:00' }
     };
   }
 
@@ -186,6 +186,8 @@
     if (d.settings.rate !== 'slow' && d.settings.rate !== 'fast') d.settings.rate = 'normal';
     if (d.settings.size !== 'large') d.settings.size = 'normal';
     if (typeof d.settings.openaiKey !== 'string') d.settings.openaiKey = '';
+    if (typeof d.settings.reminder !== 'boolean') d.settings.reminder = false;
+    if (typeof d.settings.reminderTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.settings.reminderTime)) d.settings.reminderTime = '20:00';
     d.v = 2;
     return d;
   }

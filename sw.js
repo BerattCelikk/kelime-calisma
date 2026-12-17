@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v101';
+var VERSION = 'v102';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -67,6 +67,20 @@ self.addEventListener('activate', function (event) {
       })
       .then(function () { return self.clients.claim(); })
   );
+});
+
+/* Bildirim tıklanınca açık uygulamayı öne getir, yoksa uygulamayı aç. */
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  event.waitUntil((async function () {
+    var open = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (var i = 0; i < open.length; i++) {
+      if ('focus' in open[i]) {
+        try { await open[i].focus(); return; } catch (e) { /* yok say */ }
+      }
+    }
+    if (clients.openWindow) await clients.openWindow(new URL('./', self.location).href);
+  })());
 });
 
 self.addEventListener('fetch', function (event) {
