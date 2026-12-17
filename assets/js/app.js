@@ -2556,6 +2556,7 @@
     bar.className = 'update-bar' + (document.querySelector('.bottom-nav') ? ' above-nav' : '');
     bar.setAttribute('role', 'status');
     bar.innerHTML = '<span>Yeni sürüm hazır.</span><button class="update-btn" type="button">Güncelle</button>';
+    bar.addEventListener('click', applyUpdate);
     bar.querySelector('button').addEventListener('click', applyUpdate);
     document.body.appendChild(bar);
   }

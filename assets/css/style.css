@@ -940,6 +940,7 @@ button:focus-visible {
   font-size: .86rem;
   font-weight: 700;
   z-index: 50;
+  cursor: pointer;
   animation: viewIn .25s ease both;
 }
 .update-bar.above-nav { bottom: calc(86px + env(safe-area-inset-bottom)); }

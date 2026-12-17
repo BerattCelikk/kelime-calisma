@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v99';
+var VERSION = 'v100';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -41,11 +41,16 @@ self.addEventListener('install', function (event) {
         var url = new URL(p, self.location).href;
         return cache.add(new Request(url, { cache: 'reload' })).catch(function () { return null; });
       }));
+    }).then(function () {
+      // Eski sürümdeki güncelleme çubuğu bazı telefonlarda ekrandan taşıyordu;
+      // kullanıcı düğmeye ulaşamayınca güncelleme kilitleniyordu. Yeni sürümü
+      // beklemeden devreye al; açık sayfa controllerchange ile kendini yeniler.
+      return self.skipWaiting();
     })
   );
 });
 
-/* Yeni sürüm, kullanıcı "Yenile"ye bastığında devreye girer. */
+/* Elle "Güncelle" isteği (eski istemcilerle uyumluluk için). */
 self.addEventListener('message', function (event) {
   var d = event.data;
   if (d === 'SKIP_WAITING' || (d && d.type === 'SKIP_WAITING')) self.skipWaiting();
