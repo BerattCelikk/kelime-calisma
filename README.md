@@ -4,9 +4,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 
 ## Özellikler
 
-- **İngilizce:** B1 (189 kelime), B2 (207 kelime), C1 (245 kelime), IELTS akademik (226 kelime), IELTS+ ileri akademik (567 kelime), deyimsel fiiller (187), bağlantı kalıpları (72), deyimler (135)
-- **Almanca:** A1 (382 kelime), A2 (519 kelime), B1 (475 kelime), B2 (267 kelime), önekli fiiller (50), günlük kalıplar (88) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 3609 kelime
+- **İngilizce:** B1 (214 kelime), B2 (228 kelime), C1 (253 kelime), IELTS akademik (227 kelime), IELTS+ ileri akademik (568 kelime), deyimsel fiiller (193), bağlantı kalıpları (74), deyimler (136)
+- **Almanca:** A1 (387 kelime), A2 (543 kelime), B1 (486 kelime), B2 (291 kelime), önekli fiiller (52), günlük kalıplar (102) — isimler `der / die / das` artikeliyle ve renk kodlu
+- **Toplam:** 3754 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
@@ -28,6 +28,10 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir, panoya kopyalanır veya yapıştırılan metinden geri yüklenir. İçe aktarmadan önce yedekteki kelime sayısı ve tarih gösterilir.
 - **Yedek hatırlatıcısı:** İlerleme varken yedek alınmadıysa veya son yedek 14 günü geçtiyse ana sayfada “Yedek zamanı” uyarısı çıkar; “Sonra” ile 7 gün ertelenebilir. Ayarlarda son yedek tarihi görünür.
 - **Telefona ekleme:** iPhone ve Android için ana ekrana ekleme adımları; Android’de tarayıcı izin verirse doğrudan “Uygulamayı yükle” düğmesi. Ana ekran uygulaması tam ekran ve çevrimdışı açılır. Manifest kısayolları: Karma Çalış, Kelime Kartları, Tekrar Zamanı.
+- **Gramer:** Seviye etiketli 12 konu (Present Simple, Past Simple, Present Perfect, Conditionals vb.). Her konuda Türkçe kural anlatımı, İngilizce örnek cümleler ve cevap sonrası anında geri bildirim veren mini test bulunur.
+- **Speaking:** Part 1, Part 2 ve Part 3 olarak gruplanmış 12 IELTS konuşma konusu. Sorular sesli okunabilir; cevap yazılabilir veya destekleyen tarayıcılarda mikrofonla İngilizce olarak dikte edilebilir. Ayarlarda OpenAI API anahtarı varsa cevap 0-9 bandında puanlanır ve Türkçe geri bildirim verilir.
+- **Boşluk Doldur:** Rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
+- **Bölüm geçişi:** Sol üstteki yeşil **K** düğmesine dokununca Kelime (K), Gramer (G), Speaking (S) ve Boşluk Doldur (B) arasında geçiş yapılan bölüm paneli açılır. Aynı geçişler ekranın altındaki sabit gezinme çubuğundan da yapılabilir.
 - **Kalıcı depolama:** Ayarlardan tarayıcıdan kalıcı depolama istenir; durum “açık/kapalı” olarak gösterilir. Desteklenmeyen tarayıcılarda yedek almak önerilir.
 - **Güncelleme bildirimi:** Yeni sürüm yayına girince uygulama “Yeni sürüm hazır · Yenile” çubuğu gösterir.
 - **Görünüm:** Ayarlardan Sistem / Açık / Koyu tema ve Normal / Büyük yazı boyutu seçilir. “Sistem” telefonun açık/koyu ayarını izler.
@@ -140,6 +144,9 @@ assets/
   css/style.css
   js/core.js           DOM'dan bağımsız saf yardımcılar
   js/app.js
+  js/grammar-topics.js gramer konuları ve mini testler
+  js/speaking-topics.js IELTS Speaking konuları
+  js/cloze-questions.js boşluk doldurma soruları
   data/*.js
   icon.svg, icon-192.png, icon-512.png, icon-180.png, icon-maskable-512.png
 ```

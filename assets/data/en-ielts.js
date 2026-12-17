@@ -227,5 +227,6 @@ VOCAB["en-ielts"] = [
   { w: "waste management", tr: "atık yönetimi", p: "i" },
   { w: "water scarcity", tr: "su kıtlığı", p: "i" },
   { w: "wildlife", tr: "yaban hayatı", p: "i" },
-  { w: "work-life balance", tr: "iş yaşam dengesi", p: "i" }
+  { w: "work-life balance", tr: "iş yaşam dengesi", p: "i" },
+  { w: "apprehensive", tr: "çekingen", p: "s" },
 ];

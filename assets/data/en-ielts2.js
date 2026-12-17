@@ -568,5 +568,6 @@ VOCAB["en-ielts2"] = [
   { w: "trajectory", tr: "yörünge", p: "i" },
   { w: "transparency", tr: "şeffaflık", p: "i" },
   { w: "variation", tr: "değişkenlik", p: "i" },
-  { w: "viability", tr: "yaşayabilirlik", p: "i" }
+  { w: "viability", tr: "yaşayabilirlik", p: "i" },
+  { w: "avant-garde", tr: "öncü", p: "s" },
 ];

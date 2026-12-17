@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v15';
+var VERSION = 'v97';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -27,7 +27,10 @@ var SHELL = [
   './assets/data/de-b1.js',
   './assets/data/de-b2.js',
   './assets/data/de-verbs.js',
-  './assets/data/de-phrases.js'
+  './assets/data/de-phrases.js',
+  './assets/js/speaking-topics.js',
+  './assets/js/cloze-questions.js',
+  './assets/js/grammar-topics.js'
 ];
 
 self.addEventListener('install', function (event) {

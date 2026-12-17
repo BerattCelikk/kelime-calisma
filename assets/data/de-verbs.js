@@ -51,5 +51,7 @@ VOCAB["de-verbs"] = [
   { w: "sinken", tr: "düşmek", p: "f" },
   { w: "wachsen", tr: "büyümek", p: "f" },
   { w: "schrumpfen", tr: "küçülmek", p: "f" },
-  { w: "zurückgehen", tr: "geri gitmek", p: "f" }
+  { w: "zurückgehen", tr: "geri gitmek", p: "f" },
+  { w: "bestehen", tr: "geçmek", p: "f" },
+  { w: "unterstützen", tr: "desteklemek", p: "f" },
 ];

@@ -188,5 +188,11 @@ VOCAB["en-phrasal"] = [
   { w: "take down", tr: "not etmek", p: "f" },
   { w: "turn against", tr: "karşı çevirmek", p: "f" },
   { w: "wear off", tr: "etkisi geçmek", p: "f" },
-  { w: "work off", tr: "çalışarak gidermek", p: "f" }
+  { w: "work off", tr: "çalışarak gidermek", p: "f" },
+  { w: "account for", tr: "açıklamak", p: "f" },
+  { w: "act on", tr: "harekete geçmek", p: "f" },
+  { w: "back down", tr: "geri adım atmak", p: "f" },
+  { w: "bear out", tr: "doğrulamak", p: "f" },
+  { w: "blow up", tr: "patlamak", p: "f" },
+  { w: "drop off", tr: "bırakmak", p: "f" },
 ];

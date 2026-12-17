@@ -2,7 +2,6 @@
    İsimler artikeliyle birlikte yazılmıştır: der / die / das */
 window.VOCAB = window.VOCAB || {};
 VOCAB["de-a1"] = [
-  // İsimler — insanlar ve aile
   { w: "die Familie", tr: "aile", p: "i" },
   { w: "der Bruder", tr: "erkek kardeş", p: "i" },
   { w: "die Schwester", tr: "kız kardeş", p: "i" },
@@ -13,7 +12,6 @@ VOCAB["de-a1"] = [
   { w: "die Frau", tr: "kadın", p: "i" },
   { w: "der Freund", tr: "erkek arkadaş", p: "i" },
   { w: "die Freundin", tr: "kız arkadaş", p: "i" },
-  // Ev
   { w: "das Haus", tr: "ev", p: "i" },
   { w: "die Wohnung", tr: "daire", p: "i" },
   { w: "das Zimmer", tr: "oda", p: "i" },
@@ -26,14 +24,12 @@ VOCAB["de-a1"] = [
   { w: "das Fenster", tr: "pencere", p: "i" },
   { w: "der Schrank", tr: "dolap", p: "i" },
   { w: "der Kühlschrank", tr: "buzdolabı", p: "i" },
-  // Günlük eşyalar
   { w: "das Buch", tr: "kitap", p: "i" },
   { w: "die Zeitung", tr: "gazete", p: "i" },
   { w: "der Computer", tr: "bilgisayar", p: "i" },
   { w: "das Handy", tr: "cep telefonu", p: "i" },
   { w: "der Schlüssel", tr: "anahtar", p: "i" },
   { w: "die Tasche", tr: "çanta", p: "i" },
-  // Yemek ve içecek
   { w: "das Frühstück", tr: "kahvaltı", p: "i" },
   { w: "das Mittagessen", tr: "öğle yemeği", p: "i" },
   { w: "das Abendessen", tr: "akşam yemeği", p: "i" },
@@ -52,7 +48,6 @@ VOCAB["de-a1"] = [
   { w: "der Tee", tr: "çay", p: "i" },
   { w: "das Salz", tr: "tuz", p: "i" },
   { w: "der Zucker", tr: "şeker", p: "i" },
-  // Şehir ve ulaşım
   { w: "die Stadt", tr: "şehir", p: "i" },
   { w: "das Land", tr: "ülke", p: "i" },
   { w: "die Straße", tr: "sokak", p: "i" },
@@ -69,7 +64,6 @@ VOCAB["de-a1"] = [
   { w: "der Urlaub", tr: "tatil", p: "i" },
   { w: "das Hotel", tr: "otel", p: "i" },
   { w: "der Koffer", tr: "bavul", p: "i" },
-  // Alışveriş ve resmî yerler
   { w: "das Geld", tr: "para", p: "i" },
   { w: "die Bank", tr: "banka", p: "i" },
   { w: "der Markt", tr: "pazar yeri", p: "i" },
@@ -77,7 +71,6 @@ VOCAB["de-a1"] = [
   { w: "die Apotheke", tr: "eczane", p: "i" },
   { w: "das Krankenhaus", tr: "hastane", p: "i" },
   { w: "der Arzt", tr: "doktor", p: "i" },
-  // Okul ve iş
   { w: "die Schule", tr: "okul", p: "i" },
   { w: "der Lehrer", tr: "öğretmen", p: "i" },
   { w: "der Kurs", tr: "kurs", p: "i" },
@@ -89,7 +82,6 @@ VOCAB["de-a1"] = [
   { w: "der Beruf", tr: "meslek", p: "i" },
   { w: "das Büro", tr: "ofis", p: "i" },
   { w: "der Termin", tr: "randevu", p: "i" },
-  // Zaman
   { w: "die Uhr", tr: "saat", p: "i" },
   { w: "der Tag", tr: "gün", p: "i" },
   { w: "die Woche", tr: "hafta", p: "i" },
@@ -105,7 +97,6 @@ VOCAB["de-a1"] = [
   { w: "der Freitag", tr: "cuma", p: "i" },
   { w: "der Samstag", tr: "cumartesi", p: "i" },
   { w: "der Sonntag", tr: "pazar günü", p: "i" },
-  // Hava, doğa, hayvanlar
   { w: "das Wetter", tr: "hava durumu", p: "i" },
   { w: "die Sonne", tr: "güneş", p: "i" },
   { w: "der Regen", tr: "yağmur", p: "i" },
@@ -119,7 +110,6 @@ VOCAB["de-a1"] = [
   { w: "das Tier", tr: "hayvan", p: "i" },
   { w: "der Hund", tr: "köpek", p: "i" },
   { w: "die Katze", tr: "kedi", p: "i" },
-  // Giyim ve renk
   { w: "das Kleid", tr: "elbise", p: "i" },
   { w: "das Hemd", tr: "gömlek", p: "i" },
   { w: "die Hose", tr: "pantolon", p: "i" },
@@ -127,7 +117,6 @@ VOCAB["de-a1"] = [
   { w: "die Jacke", tr: "ceket", p: "i" },
   { w: "die Farbe", tr: "renk", p: "i" },
   { w: "die Zahl", tr: "sayı", p: "i" },
-  // Fiiller
   { w: "sein", tr: "olmak", p: "f" },
   { w: "haben", tr: "sahip olmak", p: "f" },
   { w: "heißen", tr: "adı olmak", p: "f" },
@@ -166,7 +155,6 @@ VOCAB["de-a1"] = [
   { w: "nehmen", tr: "almak", p: "f" },
   { w: "geben", tr: "vermek", p: "f" },
   { w: "zeigen", tr: "göstermek", p: "f" },
-  // Sıfatlar, zarflar, edatlar
   { w: "gut", tr: "iyi", p: "s" },
   { w: "schlecht", tr: "kötü", p: "s" },
   { w: "groß", tr: "büyük", p: "s" },
@@ -395,5 +383,10 @@ VOCAB["de-a1"] = [
   { w: "danach", tr: "sonra", p: "z" },
   { w: "natürlich", tr: "elbette", p: "z" },
   { w: "warum", tr: "neden", p: "z" },
-  { w: "wie viel", tr: "ne kadar", p: "z" }
+  { w: "wie viel", tr: "ne kadar", p: "z" },
+  { w: "wann", tr: "ne zaman", p: "z" },
+  { w: "wo", tr: "nerede", p: "z" },
+  { w: "wer", tr: "kim", p: "z" },
+  { w: "was", tr: "ne", p: "z" },
+  { w: "welche", tr: "hangisi", p: "z" },
 ];

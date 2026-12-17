@@ -2,7 +2,6 @@
    İsimler artikeliyle birlikte yazılmıştır: der / die / das */
 window.VOCAB = window.VOCAB || {};
 VOCAB["de-a2"] = [
-  // İnsanlar ve iş
   { w: "der Verwandte", tr: "akraba", p: "i" },
   { w: "der Rentner", tr: "emekli", p: "i" },
   { w: "die Ausbildung", tr: "meslek eğitimi", p: "i" },
@@ -14,7 +13,6 @@ VOCAB["de-a2"] = [
   { w: "die Abteilung", tr: "departman", p: "i" },
   { w: "die Besprechung", tr: "toplantı", p: "i" },
   { w: "die Überstunde", tr: "fazla mesai", p: "i" },
-  // Ev ve alışveriş
   { w: "das Erdgeschoss", tr: "giriş katı", p: "i" },
   { w: "der Aufzug", tr: "asansör", p: "i" },
   { w: "die Treppe", tr: "merdiven", p: "i" },
@@ -27,7 +25,6 @@ VOCAB["de-a2"] = [
   { w: "die Ermäßigung", tr: "indirim", p: "i" },
   { w: "das Angebot", tr: "teklif", p: "i" },
   { w: "der Kunde", tr: "müşteri", p: "i" },
-  // Sağlık
   { w: "die Erkältung", tr: "soğuk algınlığı", p: "i" },
   { w: "das Fieber", tr: "ateş", p: "i" },
   { w: "der Husten", tr: "öksürük", p: "i" },
@@ -36,7 +33,6 @@ VOCAB["de-a2"] = [
   { w: "der Unfall", tr: "kaza", p: "i" },
   { w: "die Versicherung", tr: "sigorta", p: "i" },
   { w: "die Polizei", tr: "polis", p: "i" },
-  // Resmî işler
   { w: "die Anmeldung", tr: "kayıt", p: "i" },
   { w: "der Ausweis", tr: "kimlik", p: "i" },
   { w: "das Amt", tr: "resmî daire", p: "i" },
@@ -45,7 +41,6 @@ VOCAB["de-a2"] = [
   { w: "das Formular", tr: "form", p: "i" },
   { w: "der Antrag", tr: "resmî başvuru", p: "i" },
   { w: "die Frist", tr: "son tarih", p: "i" },
-  // Seyahat
   { w: "die Fahrkarte", tr: "seyahat bileti", p: "i" },
   { w: "das Gleis", tr: "peron", p: "i" },
   { w: "die Verspätung", tr: "gecikme", p: "i" },
@@ -64,7 +59,6 @@ VOCAB["de-a2"] = [
   { w: "der See", tr: "göl", p: "i" },
   { w: "der Wald", tr: "orman", p: "i" },
   { w: "die Brücke", tr: "köprü", p: "i" },
-  // Şehir ve kültür
   { w: "das Rathaus", tr: "belediye binası", p: "i" },
   { w: "die Kirche", tr: "kilise", p: "i" },
   { w: "das Museum", tr: "müze", p: "i" },
@@ -73,13 +67,11 @@ VOCAB["de-a2"] = [
   { w: "das Konzert", tr: "konser", p: "i" },
   { w: "die Ausstellung", tr: "sergi", p: "i" },
   { w: "die Eintrittskarte", tr: "giriş bileti", p: "i" },
-  // İletişim ve medya
   { w: "die Nachricht", tr: "haber", p: "i" },
   { w: "die Sendung", tr: "yayın", p: "i" },
   { w: "die Werbung", tr: "reklam", p: "i" },
   { w: "die Zeitschrift", tr: "dergi", p: "i" },
   { w: "der Artikel", tr: "makale", p: "i" },
-  // Görüş ve duygular
   { w: "die Meinung", tr: "görüş", p: "i" },
   { w: "das Gespräch", tr: "sohbet", p: "i" },
   { w: "der Vorschlag", tr: "öneri", p: "i" },
@@ -97,7 +89,6 @@ VOCAB["de-a2"] = [
   { w: "die Geduld", tr: "sabır", p: "i" },
   { w: "das Glück", tr: "şans", p: "i" },
   { w: "der Zufall", tr: "tesadüf", p: "i" },
-  // Sağlık ve beden
   { w: "die Gesundheit", tr: "sağlık", p: "i" },
   { w: "die Krankheit", tr: "hastalık", p: "i" },
   { w: "die Schmerzen", tr: "ağrı", p: "i" },
@@ -106,14 +97,12 @@ VOCAB["de-a2"] = [
   { w: "die Bewegung", tr: "hareket", p: "i" },
   { w: "die Ernährung", tr: "beslenme", p: "i" },
   { w: "die Mahlzeit", tr: "öğün", p: "i" },
-  // Yemek ve lokanta
   { w: "die Speisekarte", tr: "menü", p: "i" },
   { w: "die Kellnerin", tr: "kadın garson", p: "i" },
   { w: "das Trinkgeld", tr: "bahşiş", p: "i" },
   { w: "die Bäckerei", tr: "fırın", p: "i" },
   { w: "die Metzgerei", tr: "kasap", p: "i" },
   { w: "der Supermarkt", tr: "süpermarket", p: "i" },
-  // Para
   { w: "die Kasse", tr: "kasa", p: "i" },
   { w: "die Tüte", tr: "poşet", p: "i" },
   { w: "der Pfand", tr: "depozito", p: "i" },
@@ -124,7 +113,6 @@ VOCAB["de-a2"] = [
   { w: "das Konto", tr: "hesap (banka)", p: "i" },
   { w: "die Kreditkarte", tr: "kredi kartı", p: "i" },
   { w: "der Automat", tr: "otomat", p: "i" },
-  // Ev ve çevre
   { w: "die Reparatur", tr: "onarım", p: "i" },
   { w: "der Handwerker", tr: "zanaatkâr", p: "i" },
   { w: "das Werkzeug", tr: "alet", p: "i" },
@@ -140,7 +128,6 @@ VOCAB["de-a2"] = [
   { w: "die Energie", tr: "enerji", p: "i" },
   { w: "die Natur", tr: "doğa", p: "i" },
   { w: "die Pflanze", tr: "bitki", p: "i" },
-  // Fiiller
   { w: "abholen", tr: "gelip almak", p: "f" },
   { w: "abgeben", tr: "teslim etmek", p: "f" },
   { w: "anmachen", tr: "açmak (cihaz)", p: "f" },
@@ -210,7 +197,6 @@ VOCAB["de-a2"] = [
   { w: "zunehmen", tr: "kilo almak", p: "f" },
   { w: "abnehmen", tr: "kilo vermek", p: "f" },
   { w: "anrufen", tr: "telefon etmek", p: "f" },
-  // Sıfatlar ve zarflar
   { w: "bequem", tr: "rahat", p: "s" },
   { w: "besetzt", tr: "meşgul", p: "s" },
   { w: "bunt", tr: "renkli", p: "s" },
@@ -534,5 +520,29 @@ VOCAB["de-a2"] = [
   { w: "der Muskel", tr: "kas", p: "i" },
   { w: "die Sehne", tr: "tendon", p: "i" },
   { w: "das Gelenk", tr: "eklem", p: "i" },
-  { w: "der Nerv", tr: "sinir", p: "i" }
+  { w: "der Nerv", tr: "sinir", p: "i" },
+  { w: "der Schalter", tr: "gişe", p: "i" },
+  { w: "der Wecker", tr: "çalar saat", p: "i" },
+  { w: "der Regenschirm", tr: "şemsiye", p: "i" },
+  { w: "der Rucksack", tr: "sırt çantası", p: "i" },
+  { w: "der Hut", tr: "şapka", p: "i" },
+  { w: "die Mütze", tr: "bere", p: "i" },
+  { w: "der Schal", tr: "atkı", p: "i" },
+  { w: "die Handschuhe", tr: "eldiven", p: "i" },
+  { w: "die Stiefel", tr: "çizme", p: "i" },
+  { w: "der Mantel", tr: "palto", p: "i" },
+  { w: "die Bluse", tr: "bluz", p: "i" },
+  { w: "der Pullover", tr: "kazak", p: "i" },
+  { w: "die Socken", tr: "çorap", p: "i" },
+  { w: "die Schuhe", tr: "ayakkabı", p: "i" },
+  { w: "der Gürtel", tr: "kemer", p: "i" },
+  { w: "die Krawatte", tr: "kravat", p: "i" },
+  { w: "die Weste", tr: "yelek", p: "i" },
+  { w: "der Anzug", tr: "takım elbise", p: "i" },
+  { w: "der Rock", tr: "etek", p: "i" },
+  { w: "die Schürze", tr: "önlük", p: "i" },
+  { w: "der Schlafanzug", tr: "pijama", p: "i" },
+  { w: "die Unterwäsche", tr: "iç çamaşır", p: "i" },
+  { w: "die Strümpfe", tr: "uzun çorap", p: "i" },
+  { w: "das T-Shirt", tr: "tişört", p: "i" },
 ];

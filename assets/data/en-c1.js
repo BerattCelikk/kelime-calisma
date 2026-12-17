@@ -246,5 +246,13 @@ VOCAB["en-c1"] = [
   { w: "unprecedented", tr: "eşi görülmemiş", p: "s" },
   { w: "unravel", tr: "çözümlemek", p: "f" },
   { w: "volatile", tr: "oynak", p: "s" },
-  { w: "zealous", tr: "canla başla çalışan", p: "s" }
+  { w: "zealous", tr: "canla başla çalışan", p: "s" },
+  { w: "atrocious", tr: "berbat", p: "s" },
+  { w: "audacious", tr: "cesur", p: "s" },
+  { w: "auspicious", tr: "uğurlu", p: "s" },
+  { w: "austere", tr: "sade", p: "s" },
+  { w: "axiom", tr: "aksıom", p: "i" },
+  { w: "bewilder", tr: "şaşırtmak", p: "f" },
+  { w: "decisive", tr: "belirleyici", p: "s" },
+  { w: "deduce", tr: "sonuç çıkarmak", p: "f" },
 ];

@@ -2,7 +2,6 @@
    İsimler artikeliyle birlikte yazılmıştır: der / die / das */
 window.VOCAB = window.VOCAB || {};
 VOCAB["de-b1"] = [
-  // İş ve kariyer
   { w: "die Fortbildung", tr: "mesleki gelişim", p: "i" },
   { w: "die Qualifikation", tr: "yeterlilik", p: "i" },
   { w: "die Stelle", tr: "iş pozisyonu", p: "i" },
@@ -17,7 +16,6 @@ VOCAB["de-b1"] = [
   { w: "die Bürokratie", tr: "bürokrasi", p: "i" },
   { w: "die Genehmigung", tr: "resmî izin", p: "i" },
   { w: "die Prüfung", tr: "sınav", p: "i" },
-  // Toplum ve devlet
   { w: "die Pflicht", tr: "yükümlülük", p: "i" },
   { w: "das Recht", tr: "hak", p: "i" },
   { w: "die Regel", tr: "kural", p: "i" },
@@ -33,7 +31,6 @@ VOCAB["de-b1"] = [
   { w: "die Wissenschaft", tr: "bilim", p: "i" },
   { w: "die Forschung", tr: "araştırma", p: "i" },
   { w: "die Erfindung", tr: "buluş", p: "i" },
-  // Kavramlar
   { w: "die Entwicklung", tr: "gelişme", p: "i" },
   { w: "die Veränderung", tr: "değişim", p: "i" },
   { w: "die Lösung", tr: "çözüm", p: "i" },
@@ -49,7 +46,6 @@ VOCAB["de-b1"] = [
   { w: "die Fähigkeit", tr: "yetenek", p: "i" },
   { w: "die Gewohnheit", tr: "alışkanlık", p: "i" },
   { w: "der Eindruck", tr: "izlenim", p: "i" },
-  // İlişkiler ve günlük yaşam
   { w: "die Beziehung", tr: "ilişki", p: "i" },
   { w: "die Freundschaft", tr: "dostluk", p: "i" },
   { w: "die Nachbarschaft", tr: "komşuluk", p: "i" },
@@ -64,7 +60,6 @@ VOCAB["de-b1"] = [
   { w: "die Hoffnung", tr: "umut", p: "i" },
   { w: "die Überraschung", tr: "sürpriz", p: "i" },
   { w: "die Warnung", tr: "uyarı", p: "i" },
-  // İletişim ve dil
   { w: "die Information", tr: "bilgi", p: "i" },
   { w: "der Bericht", tr: "rapor", p: "i" },
   { w: "die Übersetzung", tr: "çeviri", p: "i" },
@@ -82,7 +77,6 @@ VOCAB["de-b1"] = [
   { w: "die Einladung", tr: "davet", p: "i" },
   { w: "die Absage", tr: "iptal", p: "i" },
   { w: "die Beschwerde", tr: "şikâyet", p: "i" },
-  // Alışveriş ve para
   { w: "die Garantie", tr: "garanti", p: "i" },
   { w: "die Lieferung", tr: "teslimat", p: "i" },
   { w: "die Bestellung", tr: "sipariş", p: "i" },
@@ -97,7 +91,6 @@ VOCAB["de-b1"] = [
   { w: "der Verlust", tr: "kayıp", p: "i" },
   { w: "der Umsatz", tr: "ciro", p: "i" },
   { w: "die Nachfrage", tr: "talep", p: "i" },
-  // Ekonomi ve çevre
   { w: "das Wachstum", tr: "büyüme", p: "i" },
   { w: "die Krise", tr: "kriz", p: "i" },
   { w: "die Inflation", tr: "enflasyon", p: "i" },
@@ -114,7 +107,6 @@ VOCAB["de-b1"] = [
   { w: "die Baustelle", tr: "şantiye", p: "i" },
   { w: "die Geschwindigkeit", tr: "hız", p: "i" },
   { w: "die Sicherheit", tr: "güvenlik", p: "i" },
-  // Fiiller
   { w: "ablehnen", tr: "reddetmek", p: "f" },
   { w: "anbieten", tr: "sunmak", p: "f" },
   { w: "annehmen", tr: "kabul etmek", p: "f" },
@@ -192,7 +184,6 @@ VOCAB["de-b1"] = [
   { w: "zuhören", tr: "dinlemek", p: "f" },
   { w: "entscheiden (sich)", tr: "karar vermek", p: "f" },
   { w: "informieren (sich)", tr: "bilgilenmek", p: "f" },
-  // Sıfatlar ve zarflar
   { w: "ähnlich", tr: "benzer", p: "s" },
   { w: "anders", tr: "başka türlü", p: "z" },
   { w: "ausgezeichnet", tr: "mükemmel", p: "s" },
@@ -485,5 +476,16 @@ VOCAB["de-b1"] = [
   { w: "schließlich", tr: "sonuçta", p: "z" },
   { w: "demnächst", tr: "yakında", p: "z" },
   { w: "neulich", tr: "geçenlerde", p: "z" },
-  { w: "bisher", tr: "şimdiye kadar", p: "z" }
+  { w: "bisher", tr: "şimdiye kadar", p: "z" },
+  { w: "der Arbeitgeber", tr: "işveren", p: "i" },
+  { w: "der Arbeitnehmer", tr: "çalışan", p: "i" },
+  { w: "die Bewerbungsmappe", tr: "başvuru dosyası", p: "i" },
+  { w: "die Gehaltsabrechnung", tr: "maaş bordrosu", p: "i" },
+  { w: "die Beförderung", tr: "terfi", p: "i" },
+  { w: "die Tarifverhandlung", tr: "tarif görüşmesi", p: "i" },
+  { w: "die Mitbestimmung", tr: "ortak karar", p: "i" },
+  { w: "die Arbeitszeit", tr: "çalışma süresi", p: "i" },
+  { w: "die Pflegeversicherung", tr: "bakım sigortası", p: "i" },
+  { w: "die Unfallversicherung", tr: "kaza sigortası", p: "i" },
+  { w: "der Flug", tr: "uçuş", p: "i" },
 ];

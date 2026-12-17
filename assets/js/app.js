@@ -45,6 +45,12 @@
   var EXAM_COUNT = 20; // Deneme sınavındaki soru sayısı
   var CARD_ROUND = 20; // Kelime kartı turundaki kart sayısı
   var LIST_PAGE = 60;  // Kelime listesinde bir seferde gösterilen satır sayısı
+  var SECTIONS = [
+    { view: 'home', act: 'home', letter: 'K', title: 'Kelime', sub: 'Vocabulary · kelime çalışması' },
+    { view: 'grammar', act: 'grammar', letter: 'G', title: 'Gramer', sub: 'Grammar · kural + mini test' },
+    { view: 'speaking', act: 'speaking', letter: 'S', title: 'Speaking', sub: 'Konuşma · IELTS soruları' },
+    { view: 'cloze', act: 'cloze', letter: 'B', title: 'Boşluk Doldur', sub: 'Cloze · cümle tamamlama' }
+  ];
   var RATES = [
     { id: 'slow', label: 'Yavaş', value: 0.72 },
     { id: 'normal', label: 'Normal', value: 0.92 },
@@ -82,8 +88,11 @@
   ];
 
   var CAN_SPEAK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var SPEECH_REC = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
   var ICON_BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>';
+  var ICON_CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var ICON_MIC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5M8.5 21.5h7"/></svg>';
   var ICON_SPEAK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   var ICON_STAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg>';
 
@@ -420,7 +429,11 @@
     cards: null,
     timer: null,
     tick: null,
-    homeScroll: 0
+    homeScroll: 0,
+    navOpen: false,
+    speaking: { topicId: null, text: '', result: '', loading: false, listening: false },
+    cloze: { idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null },
+    grammar: { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null }
   };
 
   /* ---------- Telaffuz ---------- */
@@ -589,6 +602,48 @@
     return backup || installHintHTML();
   }
 
+  /* ---------- Bölüm değiştirici (K / G / S / B) ---------- */
+  function modeDockHTML(activeView, title, sub, showBack) {
+    var open = !!state.navOpen;
+    var items = SECTIONS.map(function (s) {
+      var cur = s.view === activeView;
+      return '<button class="mode-item' + (cur ? ' is-active' : '') + '" type="button" role="menuitem" data-act="' + s.act + '"' + (cur ? ' aria-current="page"' : '') + '>' +
+        '<span class="mode-item-letter" aria-hidden="true">' + s.letter + '</span>' +
+        '<span class="mode-item-text"><strong>' + esc(s.title) + '</strong><small>' + esc(s.sub) + '</small></span>' +
+      '</button>';
+    }).join('');
+    return '<div class="mode-dock' + (open ? ' is-open' : '') + '">' +
+      '<div class="brand">' +
+        '<button class="brand-mark mode-toggle" type="button" data-act="nav-toggle" aria-expanded="' + open + '" aria-controls="mode-tray" aria-label="Bölüm değiştir: Kelime, Gramer, Speaking, Boşluk Doldur">' +
+          '<span aria-hidden="true">K</span>' + ICON_CHEV +
+        '</button>' +
+        '<div class="brand-titles"><h1>' + esc(title) + '</h1><p class="brand-sub">' + esc(sub) + '</p></div>' +
+        (showBack ? '<button class="back-btn" type="button" data-act="home" aria-label="Kelime bölümüne dön">' + ICON_BACK + '</button>' : '') +
+      '</div>' +
+      '<div class="mode-tray" id="mode-tray" role="menu" aria-label="Bölümler">' +
+        '<div class="mode-tray-inner"><div class="mode-grid">' + items + '</div></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function sectionHeaderHTML(view, title, sub) {
+    return '<header class="section-head">' + modeDockHTML(view, title, sub, true) + '</header>';
+  }
+
+  function toggleNav(force) {
+    state.navOpen = typeof force === 'boolean' ? force : !state.navOpen;
+    var dock = app.querySelector('.mode-dock');
+    if (dock) dock.classList.toggle('is-open', state.navOpen);
+    var btn = app.querySelector('[data-act="nav-toggle"]');
+    if (btn) btn.setAttribute('aria-expanded', String(state.navOpen));
+    return state.navOpen;
+  }
+
+  function closeNav() {
+    if (!state.navOpen) return;
+    toggleNav(false);
+  }
+
   function installPanelBody() {
     if (isStandalone()) return '<p class="panel-note is-ok">✓ Uygulama ana ekran uygulaması olarak açık.</p>';
     if (deferredInstall) return '<button class="btn btn-primary run-btn" data-act="install">Uygulamayı yükle</button>';
@@ -641,10 +696,7 @@
 
     return '<section class="view" data-view="home">' +
       '<header class="home-head">' +
-        '<div class="brand">' +
-          '<div class="brand-mark" aria-hidden="true">K</div>' +
-          '<div><h1>Kelime</h1><p class="brand-sub">İngilizce &amp; Almanca · 5 soru türü</p></div>' +
-        '</div>' +
+        modeDockHTML('home', 'Kelime', 'İngilizce & Almanca · 5 soru türü', false) +
       '</header>' +
       '<div class="stats">' +
         '<div class="stat"><div class="stat-num">' + today + '</div><div class="stat-lab">Bugün çözülen soru / kart</div></div>' +
@@ -1065,6 +1117,12 @@
         '</details>' +
         '<p class="panel-note">Her cihazın ilerlemesi ayrıdır. Telefon değişince yedeği yeni cihazda içe aktar.</p>' +
       '</div>' +
+      '<div class="panel">' +
+        '<h3 class="panel-title">AI (Konuşma)</h3>' +
+        '<p class="panel-desc">OpenAI API anahtarı. Konuşma puanlaması için gerekir. Anahtar yalnızca bu cihazda saklanır.</p>' +
+        '<input id="openai-key" class="write-input" type="password" placeholder="sk-..." value="' + esc(db.settings.openaiKey || '') + '">' +
+        '<button class="btn btn-ghost run-btn" data-act="save-openai-key">Kaydet</button>' +
+      '</div>' +
       '<div class="panel" id="install-panel">' +
         '<h3 class="panel-title">Telefona ekle</h3>' +
         '<p class="panel-desc">Ana ekrandan uygulama gibi tam ekran açılır ve çevrimdışı çalışır.</p>' +
@@ -1087,7 +1145,7 @@
 
   /* ---------- Yedekleme ---------- */
   function backupPayload() {
-    return { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: db };
+    return { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: db, hash: core.backupHash(db) };
   }
 
   function backupDone() {
@@ -1148,7 +1206,8 @@
     if (!incoming || typeof incoming !== 'object' || !incoming.levels || typeof incoming.levels !== 'object') return null;
     return {
       data: incoming,
-      exportedAt: parsed && typeof parsed.exportedAt === 'string' ? parsed.exportedAt : ''
+      exportedAt: parsed && typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '',
+      hash: parsed && typeof parsed.hash === 'string' ? parsed.hash : ''
     };
   }
 
@@ -1297,6 +1356,259 @@
     if (el) el.textContent = fmtTime((Date.now() - qz.startedAt) / 1000);
   }
 
+  var speechRec = null;
+
+  function toggleSpeakingMic() {
+    var sp = state.speaking;
+    if (!SPEECH_REC) { sp.result = 'Bu tarayıcı sesle yazmayı desteklemiyor.'; render(); return; }
+    if (speechRec) {
+      try { speechRec.onresult = null; speechRec.onerror = null; speechRec.onend = null; speechRec.stop(); } catch (e) { /* yok say */ }
+      speechRec = null;
+      sp.listening = false;
+      render();
+      return;
+    }
+    try {
+      var rec = new SPEECH_REC();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.continuous = false;
+      speechRec = rec;
+      sp.listening = true;
+      sp.result = '';
+      rec.onresult = function (ev) {
+        var txt = '';
+        for (var i = ev.resultIndex || 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+        txt = txt.trim();
+        if (txt) sp.text = (sp.text ? sp.text.replace(/\s+$/, '') + ' ' : '') + txt;
+        speechRec = null;
+        sp.listening = false;
+        render();
+      };
+      rec.onerror = function (ev) {
+        speechRec = null;
+        sp.listening = false;
+        var code = ev && ev.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') sp.result = 'Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.';
+        else if (code === 'no-speech') sp.result = 'Ses algılanamadı. Tekrar dene.';
+        else sp.result = 'Sesle yazma sırasında bir sorun oluştu.';
+        render();
+      };
+      rec.onend = function () {
+        if (sp.listening) { speechRec = null; sp.listening = false; render(); }
+      };
+      rec.start();
+      render();
+    } catch (e) {
+      speechRec = null;
+      sp.listening = false;
+      sp.result = 'Sesle yazma başlatılamadı.';
+      render();
+    }
+  }
+
+  function scoreSpeaking() {
+    var sp = state.speaking;
+    if (sp.loading) return;
+    var topics = window.SPEAKING_TOPICS || [];
+    var topic = topics.filter(function (t) { return t.id === sp.topicId; })[0];
+    var text = (sp.text || '').trim();
+    if (!text) { sp.result = 'Önce cevabını yaz.'; render(); return; }
+    var key = (db.settings.openaiKey || '').trim();
+    if (!key) { sp.result = 'Ayarlar’dan OpenAI API anahtarı gir.'; render(); return; }
+    sp.loading = true; sp.result = ''; render();
+    var questions = topic && topic.questions ? ' Sorular: ' + topic.questions.join(' | ') : '';
+    var prompt = 'You are an IELTS Speaking examiner. Score the following answer for the topic "' + (topic ? topic.topic : '') + '" on a 0-9 band scale. Give: Band score, and concise feedback in Turkish (strengths + improvements). Answer in Turkish.' + questions + '\n\nAnswer:\n' + text;
+    fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], temperature: 0.3 })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      sp.loading = false;
+      if (j && j.choices && j.choices[0]) sp.result = j.choices[0].message.content;
+      else if (j && j.error) sp.result = 'Hata: ' + (j.error.message || 'bilinmeyen');
+      else sp.result = 'Yanıt alınamadı.';
+      render();
+    }).catch(function (e) { sp.loading = false; sp.result = 'Bağlantı hatası: ' + e.message; render(); });
+  }
+
+  function speakingHTML() {
+    var topics = window.SPEAKING_TOPICS || [];
+    var sp = state.speaking;
+    var head = sectionHeaderHTML('speaking', 'Speaking', (topics.length ? topics.length + ' konu' : 'Konuşma') + ' · IELTS Part 1-2-3');
+    if (!topics.length) {
+      return '<section class="view" data-view="speaking">' + head +
+        '<div class="panel"><p class="panel-desc">Konuşma konusu bulunamadı.</p></div></section>';
+    }
+    if (!sp.topicId) sp.topicId = topics[0].id;
+    var selected = topics.filter(function (t) { return t.id === sp.topicId; })[0] || topics[0];
+    if (selected && sp.topicId !== selected.id) sp.topicId = selected.id;
+    var partNames = { 1: 'Part 1 · Günlük sorular', 2: 'Part 2 · Uzun cevap', 3: 'Part 3 · Tartışma' };
+    var topicOpts = [1, 2, 3].map(function (part) {
+      var group = topics.filter(function (t) { return t.part === part; });
+      if (!group.length) return '';
+      return '<optgroup label="' + partNames[part] + '">' + group.map(function (t) {
+        return '<option value="' + esc(t.id) + '"' + (t.id === sp.topicId ? ' selected' : '') + '>' + esc(t.topic) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+    var topicBody = '';
+    if (selected) {
+      topicBody = '<div class="speaking-topic-head"><span class="part-badge">Part ' + selected.part + '</span><h3 class="panel-title">' + esc(selected.topic) + '</h3></div>';
+      if (selected.cue) topicBody += '<p class="cue-desc"><strong>Konu:</strong> ' + esc(selected.cue) + '</p>';
+      topicBody += '<ul class="speaking-q-list">' + (selected.questions || []).map(function (q) {
+        return '<li class="speaking-q"><span class="speaking-q-text" lang="en">' + esc(q) + '</span>' +
+          (CAN_SPEAK ? '<button class="q-speak-btn" type="button" data-act="speak-en" data-text="' + esc(q) + '" aria-label="Soruyu dinle">' + ICON_SPEAK + '</button>' : '') +
+        '</li>';
+      }).join('') + '</ul>';
+    }
+    var hasKey = !!(db.settings.openaiKey || '').trim();
+    var micBtn = SPEECH_REC ? '<button class="btn btn-ghost" type="button" data-act="speaking-mic">' + (sp.listening ? 'Dinleniyor... Dokun ve durdur' : 'Sesle yaz (mikrofon)') + '</button>' : '';
+    var resultHTML = sp.result
+      ? '<div class="hint-box speaking-result"><div class="hint-text"><strong>Değerlendirme</strong><p>' + esc(sp.result).replace(/\n/g, '<br>') + '</p></div></div>'
+      : '';
+    return '<section class="view" data-view="speaking">' + head +
+      '<div class="panel"><label class="field-label" for="speaking-topic">Konu seç</label><select id="speaking-topic" class="write-input select-input">' + topicOpts + '</select></div>' +
+      '<div class="panel">' + topicBody +
+        '<label class="field-label speaking-label" for="speaking-text">Cevabın</label>' +
+        '<textarea id="speaking-text" class="write-input speaking-area" spellcheck="true" placeholder="İngilizce cevabını buraya yaz veya mikrofonla söyle...">' + esc(sp.text) + '</textarea>' +
+        (hasKey ? '' : '<p class="panel-note">Puanlama için Ayarlar’dan OpenAI API anahtarı girmen gerekir. Anahtarsız da yazıp pratik yapabilirsin.</p>') +
+        '<div class="btn-row btn-row-tight">' +
+          '<button class="btn btn-primary" type="button" data-act="speaking-score"' + (sp.loading ? ' aria-disabled="true"' : '') + '>' + (sp.loading ? 'Puanlanıyor...' : 'Puanla') + '</button>' +
+          micBtn +
+          (hasKey ? '' : '<button class="btn btn-ghost" type="button" data-act="settings">Ayarları aç</button>') +
+        '</div>' +
+        resultHTML +
+      '</div>' +
+    '</section>';
+  }
+
+  function startCloze() {
+    var entered = state.view !== 'cloze';
+    var items = shuffle((window.CLOZE_QUESTIONS || []).slice());
+    state.cloze = { idx: 0, score: 0, total: items.length, done: false, answered: false, chosen: null, items: items };
+    state.view = 'cloze';
+    if (entered) { rememberHomeScroll(); pushHistory(); scrollTop(); }
+    render();
+  }
+
+  function clozeHTML() {
+    var c = state.cloze;
+    var head = sectionHeaderHTML('cloze', 'Boşluk Doldur', 'Cümledeki boşluğu doğru kelimeyle tamamla');
+    if (!c || !c.items || !c.items.length) {
+      return '<section class="view" data-view="cloze">' + head +
+        '<div class="panel"><p class="panel-desc">Boşluk doldurma sorusu bulunamadı.</p></div></section>';
+    }
+    if (c.done) {
+      var pct = c.total ? Math.round((c.score / c.total) * 100) : 0;
+      return '<section class="view" data-view="cloze">' + head +
+        '<article class="result"><div class="ring" style="--p:' + pct + '"><div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + c.score + '/' + c.total + '</div></div></div></div>' +
+        '<h2 class="result-title">Tur bitti</h2><p class="result-sub">' + c.total + ' cümlenin ' + c.score + ' tanesini doğru tamamladın.</p>' +
+        '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="cloze">Yeni Tur</button><button class="btn btn-ghost" type="button" data-act="home">Ana Sayfa</button></div></article></section>';
+    }
+    var it = c.items[c.idx];
+    var pct = c.total ? Math.round(((c.idx + (c.answered ? 1 : 0)) / c.total) * 100) : 0;
+    var opts = it.options.map(function (o) {
+      var cls = 'option';
+      if (c.answered) { if (o === it.answer) cls += ' is-correct'; else if (o === c.chosen) cls += ' is-wrong'; }
+      return '<button class="' + cls + '" type="button" data-act="cloze-answer" data-opt="' + esc(o) + '"' + (c.answered ? ' disabled' : '') + '><span class="opt-text" lang="en">' + esc(o) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (c.answered) {
+      var ok = c.chosen === it.answer;
+      fb = '<p class="feedback ' + (ok ? 'is-ok' : 'is-bad') + '">' + (ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(it.answer) + '</strong>') + '</p>';
+    }
+    return '<section class="view" data-view="cloze">' + head +
+      '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Cümle tamamlama</span><span class="q-count">' + (c.idx + 1) + ' / ' + c.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="quiz-card"><p class="q-word" style="font-size:1.1rem;line-height:1.5" lang="en">' + esc(it.sentence.replace('___', '_____')) + '</p></div>' +
+      '<div class="options">' + opts + '</div>' + fb +
+      (c.answered ? '<div class="btn-row btn-row-tight"><button class="btn btn-primary" type="button" data-act="cloze-next">' + (c.idx + 1 < c.total ? 'Sonraki' : 'Sonuç') + '</button></div>' : '') +
+    '</section>';
+  }
+
+  function startGrammar(topicId) {
+    var topics = window.GRAMMAR_TOPICS || [];
+    var entered = state.view !== 'grammar';
+    if (!topicId) topicId = state.grammar.topicId;
+    if (!topicId && topics.length) topicId = topics[0].id;
+    var topic = null;
+    for (var i = 0; i < topics.length; i++) if (topics[i].id === topicId) topic = topics[i];
+    if (!topic) { state.view = 'home'; render(); return; }
+    var items = (topic.quiz || []).slice();
+    state.grammar = { topicId: topic.id, idx: 0, score: 0, total: items.length, done: false, answered: false, chosen: null, items: items };
+    state.view = 'grammar';
+    if (entered) { rememberHomeScroll(); pushHistory(); scrollTop(); }
+    render();
+  }
+
+  function grammarHTML() {
+    var topics = window.GRAMMAR_TOPICS || [];
+    var g = state.grammar;
+    var head = sectionHeaderHTML('grammar', 'Gramer', (topics.length ? topics.length + ' konu' : 'Dilbilgisi') + ' · kural + mini test');
+    if (!topics.length) {
+      return '<section class="view" data-view="grammar">' + head +
+        '<div class="panel"><p class="panel-desc">Gramer konusu bulunamadı.</p></div></section>';
+    }
+    var topic = null;
+    for (var i = 0; i < topics.length; i++) if (topics[i].id === g.topicId) topic = topics[i];
+    if (!topic) topic = topics[0];
+    var topicOpts = topics.map(function (t) {
+      return '<option value="' + esc(t.id) + '"' + (topic.id === t.id ? ' selected' : '') + '>' + esc(t.title) + ' (' + esc(t.level) + ')</option>';
+    }).join('');
+    var picker = '<div class="panel"><label class="field-label" for="grammar-topic">Konu seç</label><select id="grammar-topic" class="write-input select-input">' + topicOpts + '</select></div>';
+    var rulePanel = '<div class="panel">' +
+      '<div class="subject-head"><span class="subject-letter" aria-hidden="true">G</span><div><h3 class="panel-title">' + esc(topic.title) + '</h3><p class="panel-desc">' + esc(topic.level) + '</p></div></div>' +
+      '<p class="grammar-rule">' + esc(topic.rule) + '</p>' +
+      '<ul class="grammar-examples">' + (topic.examples || []).map(function (e) { return '<li lang="en">' + esc(e) + '</li>'; }).join('') + '</ul>' +
+    '</div>';
+    if (!g.items || !g.items.length) {
+      return '<section class="view" data-view="grammar">' + head + picker + rulePanel +
+        '<div class="panel"><p class="panel-desc">Bu konu için mini test henüz eklenmemiş.</p></div></section>';
+    }
+    if (g.done) {
+      var pct = g.total ? Math.round((g.score / g.total) * 100) : 0;
+      return '<section class="view" data-view="grammar">' + head + picker + rulePanel +
+        '<article class="result"><div class="ring" style="--p:' + pct + '"><div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + g.score + '/' + g.total + '</div></div></div></div>' +
+        '<h2 class="result-title">Mini test bitti</h2><p class="result-sub">' + esc(topic.title) + '</p>' +
+        '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="grammar" data-topic="' + esc(topic.id) + '">Yeni Test</button><button class="btn btn-ghost" type="button" data-act="home">Ana Sayfa</button></div></article></section>';
+    }
+    var it = g.items[g.idx];
+    var pct = g.total ? Math.round(((g.idx + (g.answered ? 1 : 0)) / g.total) * 100) : 0;
+    var opts = it.options.map(function (o) {
+      var cls = 'option';
+      if (g.answered) { if (o === it.answer) cls += ' is-correct'; else if (o === g.chosen) cls += ' is-wrong'; }
+      return '<button class="' + cls + '" type="button" data-act="grammar-answer" data-opt="' + esc(o) + '"' + (g.answered ? ' disabled' : '') + '><span class="opt-text" lang="en">' + esc(o) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (g.answered) {
+      var ok = g.chosen === it.answer;
+      fb = '<p class="feedback ' + (ok ? 'is-ok' : 'is-bad') + '">' + (ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(it.answer) + '</strong>') + '</p>';
+    }
+    return '<section class="view" data-view="grammar">' + head + picker + rulePanel +
+      '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Mini test · ' + esc(topic.title) + '</span><span class="q-count">' + (g.idx + 1) + ' / ' + g.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      '<div class="quiz-card"><p class="q-word" style="font-size:1.05rem;line-height:1.5" lang="en">' + esc(it.q) + '</p></div>' +
+      '<div class="options">' + opts + '</div>' + fb +
+      (g.answered ? '<div class="btn-row btn-row-tight"><button class="btn btn-primary" type="button" data-act="grammar-next">' + (g.idx + 1 < g.total ? 'Sonraki' : 'Sonuç') + '</button></div>' : '') +
+    '</section>';
+  }
+
+  function bottomNavHTML() {
+    var v = state.view;
+    var btn = function (act, letter, label) {
+      var active = (act === 'home' && (v === 'home' || v === 'list' || v === 'stats' || v === 'settings')) ||
+        (act === 'speaking' && v === 'speaking') ||
+        (act === 'grammar' && v === 'grammar') ||
+        (act === 'cloze' && v === 'cloze');
+      return '<button class="bottom-nav-btn' + (active ? ' is-active' : '') + '" type="button" data-act="' + act + '"' + (active ? ' aria-current="page"' : '') + ' aria-label="' + esc(label) + '"><span class="bottom-nav-letter" aria-hidden="true">' + letter + '</span><span class="bottom-nav-label">' + esc(label) + '</span></button>';
+    };
+    return '<nav class="bottom-nav" aria-label="Ana gezinme">' +
+      btn('home', 'K', 'Kelime') +
+      btn('grammar', 'G', 'Gramer') +
+      btn('speaking', 'S', 'Speaking') +
+      btn('cloze', 'B', 'Boşluk') +
+    '</nav>';
+  }
+
   function render() {
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
     if (state.tick) { clearInterval(state.tick); state.tick = null; }
@@ -1308,8 +1620,14 @@
     else if (state.view === 'list' && state.levelId) html = listHTML();
     else if (state.view === 'stats') html = statsHTML();
     else if (state.view === 'settings') html = settingsHTML();
+    else if (state.view === 'speaking') html = speakingHTML();
+    else if (state.view === 'cloze') html = clozeHTML();
+    else if (state.view === 'grammar') html = grammarHTML();
     else html = homeHTML();
     app.innerHTML = html;
+    if (state.view !== 'quiz' && state.view !== 'result' && state.view !== 'cards') {
+      app.insertAdjacentHTML('beforeend', bottomNavHTML());
+    }
     if (state.view === 'settings') refreshStorageStatus();
 
     if (state.view === 'quiz' && state.quiz && state.quiz.exam) {
@@ -1331,6 +1649,12 @@
     }
   }
 
+  function rememberHomeScroll() {
+    if (state.view === 'home' || state.view === 'list' || state.view === 'stats' || state.view === 'settings') {
+      state.homeScroll = window.scrollY || 0;
+    }
+  }
+
   function scrollTop() {
     try { window.scrollTo(0, 0); } catch (e) { /* yok say */ }
   }
@@ -1346,12 +1670,14 @@
   function showHome() {
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
     if (state.tick) { clearInterval(state.tick); state.tick = null; }
+    state.navOpen = false;
     state.view = 'home';
     render();
     try { window.scrollTo(0, state.homeScroll || 0); } catch (e) { /* yok say */ }
   }
 
   function goHome() {
+    state.navOpen = false;
     if (state.timer) { clearTimeout(state.timer); state.timer = null; }
     if (window.history.state && window.history.state.kelime) {
       // Geçmişten geri dönünce popstate ana sayfayı çizer.
@@ -1362,7 +1688,8 @@
   }
 
   function openSub(view) {
-    state.homeScroll = window.scrollY || 0;
+    state.navOpen = false;
+    rememberHomeScroll();
     state.view = view;
     pushHistory();
     scrollTop();
@@ -1769,8 +2096,15 @@
     }
     var act = el.dataset.act;
 
+    if (act === 'nav-toggle') { toggleNav(); return; }
+    closeNav();
+
     if (act === 'speech-test') {
       speak(state.lang === 'de' ? 'Guten Tag' : 'Hello', state.lang, true);
+      return;
+    }
+    if (act === 'speak-en') {
+      speak(el.dataset.text || '', 'en', true);
       return;
     }
     if (act === 'lang') { setLang(el.dataset.lang); return; }
@@ -1808,6 +2142,65 @@
     }
     if (act === 'fav-run') { startLevelQuiz(el.dataset.level, 'fav'); return; }
     if (act === 'weak-run') { startLevelQuiz(langLevels(state.lang)[0].id, 'weak'); return; }
+    if (act === 'speaking') {
+      var enteredSpeaking = state.view !== 'speaking';
+      state.view = 'speaking';
+      if (enteredSpeaking) {
+        state.speaking.result = '';
+        rememberHomeScroll();
+        pushHistory();
+        scrollTop();
+      }
+      render();
+      return;
+    }
+    if (act === 'speaking-mic') { toggleSpeakingMic(); return; }
+    if (act === 'grammar') { startGrammar(el.dataset.topic || null); return; }
+    if (act === 'speaking-score') {
+      var ta = document.getElementById('speaking-text');
+      if (ta) state.speaking.text = ta.value;
+      var sel = document.getElementById('speaking-topic');
+      if (sel) state.speaking.topicId = sel.value;
+      scoreSpeaking();
+      return;
+    }
+    if (act === 'cloze') { startCloze(); return; }
+    if (act === 'grammar-answer') {
+      var g = state.grammar;
+      if (g.answered) return;
+      g.chosen = el.dataset.opt;
+      g.answered = true;
+      if (g.chosen === g.items[g.idx].answer) g.score++;
+      render();
+      return;
+    }
+    if (act === 'grammar-next') {
+      var g2 = state.grammar;
+      g2.idx++;
+      g2.answered = false;
+      g2.chosen = null;
+      if (g2.idx >= g2.total) g2.done = true;
+      render();
+      return;
+    }
+    if (act === 'cloze-answer') {
+      var c = state.cloze;
+      if (c.answered) return;
+      c.chosen = el.dataset.opt;
+      c.answered = true;
+      if (c.chosen === c.items[c.idx].answer) c.score++;
+      render();
+      return;
+    }
+    if (act === 'cloze-next') {
+      var c2 = state.cloze;
+      c2.idx++;
+      c2.answered = false;
+      c2.chosen = null;
+      if (c2.idx >= c2.total) c2.done = true;
+      render();
+      return;
+    }
     if (act === 'theme') {
       var th = el.dataset.theme;
       if (th !== 'system' && th !== 'light' && th !== 'dark') return;
@@ -1906,6 +2299,12 @@
       return;
     }
     if (act === 'persist-storage') { requestPersistence(false); return; }
+    if (act === 'save-openai-key') {
+      var inp = document.getElementById('openai-key');
+      if (inp) { db.settings.openaiKey = inp.value.trim(); saveDB(); }
+      window.alert('API anahtarı kaydedildi.');
+      return;
+    }
     if (act === 'reset') { resetAll(); return; }
 
     if (act === 'opt') {
@@ -1983,9 +2382,29 @@
       state.listLimit = LIST_PAGE;
       refreshList();
     }
+    if (ev.target && ev.target.id === 'speaking-text') {
+      state.speaking.text = ev.target.value;
+    }
+  });
+
+  document.addEventListener('click', function (ev) {
+    if (!state.navOpen) return;
+    var dock = app.querySelector('.mode-dock');
+    if (dock && dock.contains(ev.target)) return;
+    closeNav();
   });
 
   app.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'grammar-topic') {
+      startGrammar(ev.target.value);
+      return;
+    }
+    if (ev.target && ev.target.id === 'speaking-topic') {
+      state.speaking.topicId = ev.target.value;
+      state.speaking.result = '';
+      render();
+      return;
+    }
     if (ev.target && ev.target.id === 'import-file') {
       var file = ev.target.files && ev.target.files[0];
       ev.target.value = '';
@@ -1994,6 +2413,7 @@
   });
 
   document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && state.navOpen) { closeNav(); return; }
     if (state.view === 'cards' && state.cards && !state.cards.done) {
       if ((ev.key === 'Enter' || ev.key === ' ') && !state.cards.revealed) {
         ev.preventDefault();

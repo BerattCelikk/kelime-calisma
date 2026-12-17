@@ -73,5 +73,7 @@ VOCAB["en-phrases"] = [
   { w: "side by side", tr: "yan yana", p: "z" },
   { w: "hand in hand", tr: "el ele", p: "z" },
   { w: "upside down", tr: "baş aşağı", p: "z" },
-  { w: "in the end", tr: "en sonunda", p: "z" }
+  { w: "in the end", tr: "en sonunda", p: "z" },
+  { w: "by the way", tr: "yeni konuya geçerken", p: "z" },
+  { w: "for example", tr: "örneğin", p: "z" },
 ];

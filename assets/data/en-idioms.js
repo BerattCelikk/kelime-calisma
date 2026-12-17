@@ -135,5 +135,6 @@ VOCAB["en-idioms"] = [
   { w: "water under the bridge", tr: "geçmişte kalmış olay" },
   { w: "word of mouth", tr: "ağızdan ağıza yayılma" },
   { w: "work like a charm", tr: "çok iyi işe yaramak" },
-  { w: "you can say that again", tr: "kesinlikle katılıyorum" }
+  { w: "you can say that again", tr: "kesinlikle katılıyorum" },
+  { w: "cry over spilt milk", tr: "geçmişe yanmak" },
 ];
