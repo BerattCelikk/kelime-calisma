@@ -56,12 +56,14 @@ const checkLine = (line, label, pairs) => {
   }
 };
 checkLine(enLine, 'İngilizce', [
-  ['B1', 'en-b1'], ['B2', 'en-b2'], ['C1', 'en-c1'],
+  ['B1', 'en-b1'], ['B2', 'en-b2'], ['C1', 'en-c1'], ['C2', 'en-c2'],
   ['IELTS akademik', 'en-ielts'], ['IELTS+ ileri akademik', 'en-ielts2'],
+  ['iş İngilizcesi', 'en-business'], ['eşdizimler', 'en-collocations'],
   ['deyimsel fiiller', 'en-phrasal'], ['bağlantı kalıpları', 'en-phrases'], ['deyimler', 'en-idioms']
 ]);
 checkLine(deLine, 'Almanca', [
-  ['A1', 'de-a1'], ['A2', 'de-a2'], ['B1', 'de-b1'], ['B2', 'de-b2'],
+  ['A1', 'de-a1'], ['A2', 'de-a2'], ['B1', 'de-b1'], ['B2', 'de-b2'], ['C1', 'de-c1'],
+  ['iş Almancası', 'de-business'],
   ['önekli fiiller', 'de-verbs'], ['günlük kalıplar', 'de-phrases']
 ]);
 

@@ -10,8 +10,11 @@
     { id: 'en-b1', lang: 'en', code: 'B1', name: 'Orta', desc: 'Günlük konuşma ve temel iş İngilizcesi' },
     { id: 'en-b2', lang: 'en', code: 'B2', name: 'Orta Üstü', desc: 'Günlük yaşam ve iş İngilizcesi' },
     { id: 'en-c1', lang: 'en', code: 'C1', name: 'İleri', desc: 'Akademik ve edebî İngilizce' },
+    { id: 'en-c2', lang: 'en', code: 'C2', name: 'Ustalık', desc: 'C2 düzeyinde ileri ve nüanslı İngilizce' },
     { id: 'en-ielts', lang: 'en', code: 'IELTS', name: 'Akademik Sınav', desc: 'IELTS okuma ve yazma kelimeleri' },
     { id: 'en-ielts2', lang: 'en', code: 'IELTS+', name: 'İleri Sınav', desc: 'IELTS ve TOEFL için ileri akademik kelimeler' },
+    { id: 'en-business', lang: 'en', code: 'BIZ', name: 'İş İngilizcesi', desc: 'Toplantı, müzakere, finans ve iş yazışması' },
+    { id: 'en-collocations', lang: 'en', code: 'EŞD', name: 'Eşdizimler', desc: 'Akademik ve günlük dilde sık kullanılan kelime öbekleri' },
     { id: 'en-phrasal', lang: 'en', code: 'PV', name: 'Deyimsel Fiiller', desc: 'Sık kullanılan fiil + edat kalıpları' },
     { id: 'en-phrases', lang: 'en', code: 'KLP', name: 'Bağlantı Kalıpları', desc: 'Yazma ve konuşmada geçiş ifadeleri' },
     { id: 'en-idioms', lang: 'en', code: 'IDM', name: 'Deyimler', desc: 'Günlük konuşmada sık geçen İngilizce deyimler' },
@@ -19,6 +22,8 @@
     { id: 'de-a2', lang: 'de', code: 'A2', name: 'Temel', desc: 'Günlük yaşam, iş, sağlık, seyahat' },
     { id: 'de-b1', lang: 'de', code: 'B1', name: 'Orta', desc: 'İş, toplum, çevre, fikirler' },
     { id: 'de-b2', lang: 'de', code: 'B2', name: 'Orta Üstü', desc: 'İş, toplum ve akademik Almanca' },
+    { id: 'de-c1', lang: 'de', code: 'C1', name: 'İleri', desc: 'C1 düzeyinde soyut ve akademik Almanca' },
+    { id: 'de-business', lang: 'de', code: 'BIZ', name: 'İş Almancası', desc: 'Şirket, finans, insan kaynakları ve sözleşmeler' },
     { id: 'de-verbs', lang: 'de', code: 'FV', name: 'Deyimsel Fiiller', desc: 'Sık kullanılan Almanca önekli fiiller' },
     { id: 'de-phrases', lang: 'de', code: 'KLP', name: 'Günlük Kalıplar', desc: 'Konuşmada hazır kullanılan Almanca ifadeler' }
   ];
@@ -44,6 +49,7 @@
   var ROUND_MIX = 15;  // Karma turdaki soru sayısı
   var EXAM_COUNT = 20; // Deneme sınavındaki soru sayısı
   var CARD_ROUND = 20; // Kelime kartı turundaki kart sayısı
+  var CLOZE_ROUND = 15; // Boşluk doldurma turundaki cümle sayısı
   var LIST_PAGE = 60;  // Kelime listesinde bir seferde gösterilen satır sayısı
   var SECTIONS = [
     { view: 'home', act: 'home', letter: 'K', title: 'Kelime', sub: 'Vocabulary · kelime çalışması' },
@@ -434,6 +440,7 @@
     navOpen: false,
     speaking: { topicId: null, text: '', result: '', loading: false, listening: false },
     cloze: { idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null },
+    clozeLevel: 'all',
     grammar: { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null }
   };
 
@@ -1670,25 +1677,51 @@
     '</section>';
   }
 
-  function startCloze() {
+  function clozeLevels() {
+    var levels = [];
+    (window.CLOZE_QUESTIONS || []).forEach(function (x) {
+      if (x && typeof x.level === 'string' && x.level && levels.indexOf(x.level) === -1) levels.push(x.level);
+    });
+    return levels;
+  }
+
+  function startCloze(level) {
     var entered = state.view !== 'cloze';
-    var items = shuffle((window.CLOZE_QUESTIONS || []).slice());
-    state.cloze = { idx: 0, score: 0, total: items.length, done: false, answered: false, chosen: null, items: items };
+    var levels = clozeLevels();
+    if (level === 'all' || levels.indexOf(level) !== -1) {
+      state.clozeLevel = level;
+    }
+    var all = (window.CLOZE_QUESTIONS || []);
+    var filtered = state.clozeLevel === 'all' ? all.slice() : all.filter(function (x) { return x.level === state.clozeLevel; });
+    if (!filtered.length) filtered = all.slice();
+    var items = shuffle(filtered).slice(0, CLOZE_ROUND);
+    state.cloze = { idx: 0, score: 0, total: items.length, done: false, answered: false, chosen: null, items: items, level: state.clozeLevel };
     state.view = 'cloze';
     if (entered) { rememberHomeScroll(); pushHistory(); scrollTop(); }
     render();
   }
 
+  function clozeFilterHTML(cur) {
+    var levels = ['all'].concat(clozeLevels());
+    return '<div class="qtype-row cloze-levels" role="group" aria-label="Seviye filtresi">' +
+      levels.map(function (lv) {
+        return '<button class="qtype-chip' + (cur === lv ? ' is-on' : '') + '" type="button" aria-pressed="' + (cur === lv) + '" data-act="cloze-level" data-level="' + lv + '">' + (lv === 'all' ? 'Tümü' : lv) + '</button>';
+      }).join('') +
+    '</div>';
+  }
+
   function clozeHTML() {
     var c = state.cloze;
+    var cur = (c && c.level) || state.clozeLevel || 'all';
     var head = sectionHeaderHTML('cloze', 'Boşluk Doldur', 'Cümledeki boşluğu doğru kelimeyle tamamla');
+    var filter = clozeFilterHTML(cur);
     if (!c || !c.items || !c.items.length) {
-      return '<section class="view" data-view="cloze">' + head +
+      return '<section class="view" data-view="cloze">' + head + filter +
         '<div class="panel"><p class="panel-desc">Boşluk doldurma sorusu bulunamadı.</p></div></section>';
     }
     if (c.done) {
       var pct = c.total ? Math.round((c.score / c.total) * 100) : 0;
-      return '<section class="view" data-view="cloze">' + head +
+      return '<section class="view" data-view="cloze">' + head + filter +
         '<article class="result"><div class="ring" style="--p:' + pct + '"><div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + c.score + '/' + c.total + '</div></div></div></div>' +
         '<h2 class="result-title">Tur bitti</h2><p class="result-sub">' + c.total + ' cümlenin ' + c.score + ' tanesini doğru tamamladın.</p>' +
         '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="cloze">Yeni Tur</button><button class="btn btn-ghost" type="button" data-act="home">Ana Sayfa</button></div></article></section>';
@@ -1705,8 +1738,8 @@
       var ok = c.chosen === it.answer;
       fb = '<p class="feedback ' + (ok ? 'is-ok' : 'is-bad') + '">' + (ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(it.answer) + '</strong>') + '</p>';
     }
-    return '<section class="view" data-view="cloze">' + head +
-      '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Cümle tamamlama</span><span class="q-count">' + (c.idx + 1) + ' / ' + c.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+    return '<section class="view" data-view="cloze">' + head + filter +
+      '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Cümle tamamlama' + (it.level ? ' · ' + esc(it.level) : '') + '</span><span class="q-count">' + (c.idx + 1) + ' / ' + c.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
       '<div class="quiz-card"><p class="q-word" style="font-size:1.1rem;line-height:1.5" lang="en">' + esc(it.sentence.replace('___', '_____')) + '</p></div>' +
       '<div class="options">' + opts + '</div>' + fb +
       (c.answered ? '<div class="btn-row btn-row-tight"><button class="btn btn-primary" type="button" data-act="cloze-next">' + (c.idx + 1 < c.total ? 'Sonraki' : 'Sonuç') + '</button></div>' : '') +
@@ -1731,7 +1764,9 @@
   function grammarHTML() {
     var topics = window.GRAMMAR_TOPICS || [];
     var g = state.grammar;
-    var head = sectionHeaderHTML('grammar', 'Gramer', (topics.length ? topics.length + ' konu' : 'Dilbilgisi') + ' · kural + mini test');
+    var totalQ = 0;
+    topics.forEach(function (t) { totalQ += (t.quiz || []).length; });
+    var head = sectionHeaderHTML('grammar', 'Gramer', (topics.length ? topics.length + ' konu · ' + totalQ + ' soru' : 'Dilbilgisi') + ' · kural + mini test');
     if (!topics.length) {
       return '<section class="view" data-view="grammar">' + head +
         '<div class="panel"><p class="panel-desc">Gramer konusu bulunamadı.</p></div></section>';
@@ -2351,6 +2386,7 @@
       return;
     }
     if (act === 'cloze') { startCloze(); return; }
+    if (act === 'cloze-level') { startCloze(el.dataset.level || 'all'); return; }
     if (act === 'grammar-answer') {
       var g = state.grammar;
       if (g.answered) return;

@@ -4,9 +4,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 
 ## Özellikler
 
-- **İngilizce:** B1 (214 kelime), B2 (228 kelime), C1 (253 kelime), IELTS akademik (227 kelime), IELTS+ ileri akademik (568 kelime), deyimsel fiiller (193), bağlantı kalıpları (74), deyimler (136)
-- **Almanca:** A1 (387 kelime), A2 (543 kelime), B1 (486 kelime), B2 (291 kelime), önekli fiiller (52), günlük kalıplar (102) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 3754 kelime
+- **İngilizce:** B1 (214 kelime), B2 (228 kelime), C1 (253 kelime), C2 (100 kelime), IELTS akademik (227 kelime), IELTS+ ileri akademik (568 kelime), iş İngilizcesi (106 kelime), eşdizimler (100 kelime), deyimsel fiiller (193), bağlantı kalıpları (74), deyimler (136)
+- **Almanca:** A1 (387 kelime), A2 (543 kelime), B1 (486 kelime), B2 (291 kelime), C1 (100 kelime), iş Almancası (100 kelime), önekli fiiller (52), günlük kalıplar (102) — isimler `der / die / das` artikeliyle ve renk kodlu
+- **Toplam:** 4260 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
@@ -30,9 +30,9 @@ Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Page
 - **Telefona ekleme:** iPhone ve Android için ana ekrana ekleme adımları; Android’de tarayıcı izin verirse doğrudan “Uygulamayı yükle” düğmesi. Ana ekran uygulaması tam ekran ve çevrimdışı açılır. Manifest kısayolları: Karma Çalış, Kelime Kartları, Tekrar Zamanı.
 - **Tur içi tekrar:** Yanlış cevaplanan kelime aynı turun sonuna “Tekrar” etiketiyle eklenir ve bir kez daha sorulur (deneme sınavı hariç). Tur içinde tekrar edilip doğru bilinen kelime, sonuçtaki tekrar listesinden çıkar.
 - **Günlük seri ve hatırlatma:** Ana sayfada ve İstatistiklerde günlük hedef serisi görünür. Ayarlardan hatırlatma açılıp saat seçilebilir; o saatte günlük hedef tamamlanmadıysa uygulama içi uyarı ve izin verildiyse sistem bildirimi gösterilir. Hatırlatma yalnızca cihazda çalışır; arka planda kapalı uygulamaya zamanlanmış bildirim gönderilmez, en geç uygulamayı açtığında hatırlatılır.
-- **Gramer:** Seviye etiketli 12 konu (Present Simple, Past Simple, Present Perfect, Conditionals vb.). Her konuda Türkçe kural anlatımı, İngilizce örnek cümleler ve cevap sonrası anında geri bildirim veren mini test bulunur.
+- **Gramer:** A1’den C2’ye seviye etiketli 22 konu (Verb to be, Present Simple, Past Continuous, Future Forms, Conditionals, Passive, Inversion, Participle Clauses vb.). Her konuda Türkçe kural anlatımı, İngilizce örnek cümleler ve 6 soruluk, cevap sonrası anında geri bildirim veren mini test bulunur (toplam 132 soru).
 - **Speaking:** Part 1, Part 2 ve Part 3 olarak gruplanmış 12 IELTS konuşma konusu. Sorular sesli okunabilir; cevap yazılabilir veya destekleyen tarayıcılarda mikrofonla İngilizce olarak dikte edilebilir. Ayarlarda OpenAI API anahtarı varsa cevap 0-9 bandında puanlanır ve Türkçe geri bildirim verilir.
-- **Boşluk Doldur:** Rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
+- **Boşluk Doldur:** A2, B1, B2 ve C1 seviyelerinde 102 cümle. Seviye filtresiyle (Tümü / A2 / B1 / B2 / C1) rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
 - **Bölüm geçişi:** Sol üstteki yeşil **K** düğmesine dokununca Kelime (K), Gramer (G), Speaking (S) ve Boşluk Doldur (B) arasında geçiş yapılan bölüm paneli açılır.
 - **Kalıcı depolama:** Ayarlardan tarayıcıdan kalıcı depolama istenir; durum “açık/kapalı” olarak gösterilir. Desteklenmeyen tarayıcılarda yedek almak önerilir.
 - **Güncelleme:** Yeni sürüm yayına girince uygulama bir sonraki açılışta kendini otomatik günceller. Ayarlar’daki **Güncelleme** bölümünden güncelleme elle denetlenebilir; yeni sürüm hazırsa “Güncelle” düğmesiyle hemen yenilenir.
@@ -59,6 +59,7 @@ Node 18+ ile bağımlılık gerekmeden:
 
 ```bash
 node tools/check-vocab.mjs    # kelime dosyalarını denetler (tekrar, boş anlam, artikel, p, 4 şık, çapraz tekrar)
+node tools/check-content.mjs  # gramer ve boşluk doldurma sorularını denetler (4 benzersiz şık, cevap, tekrar)
 node tools/verify-meta.mjs    # README/index/manifest sayıları, ikonlar ve kısayolları denetler
 node --test tests/*.test.mjs  # saf mantık testleri (cevap eşleştirme, SRS, soru üretimi, DB normalizasyonu)
 node tools/bump-version.mjs   # sw.js önbellek sürümünü artırır ve sitemap lastmod tarihini günceller
@@ -96,8 +97,11 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `en-b1.js` | İngilizce B1 |
 | `en-b2.js` | İngilizce B2 |
 | `en-c1.js` | İngilizce C1 |
+| `en-c2.js` | İngilizce C2 |
 | `en-ielts.js` | IELTS akademik |
 | `en-ielts2.js` | IELTS+ ileri akademik |
+| `en-business.js` | İş İngilizcesi |
+| `en-collocations.js` | İngilizce eşdizimler |
 | `en-phrasal.js` | Deyimsel fiiller (phrasal verbs) |
 | `en-phrases.js` | Bağlantı kalıpları |
 | `en-idioms.js` | İngilizce deyimler |
@@ -105,6 +109,8 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `de-a2.js` | Almanca A2 |
 | `de-b1.js` | Almanca B1 |
 | `de-b2.js` | Almanca B2 |
+| `de-c1.js` | Almanca C1 |
+| `de-business.js` | İş Almancası |
 | `de-verbs.js` | Almanca önekli fiiller |
 | `de-phrases.js` | Almanca günlük kalıplar |
 
@@ -135,12 +141,14 @@ sitemap.xml
 package.json
 tools/
   check-vocab.mjs      veri denetçisi
+  check-content.mjs    gramer/boşluk soruları denetçisi
   verify-meta.mjs      README/index/manifest sayı denetçisi
   bump-version.mjs     service worker sürüm artırıcı + sitemap lastmod
 tests/
   core.test.mjs        saf mantık, cevap eşleştirme, soru üretimi
   srs.test.mjs         aralıklı tekrar, seri, günlük sayaç
   data.test.mjs        kelime verileri + tüm seviyelerde soru üretimi
+  quiz-content.test.mjs gramer konuları + boşluk doldurma soruları
 .github/workflows/check.yml   otomatik denetim ve testler
 assets/
   css/style.css
