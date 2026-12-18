@@ -19,7 +19,7 @@ for (const f of files) {
 
 const vocab = sandbox.window.VOCAB || {};
 const normTr = (s) => String(s).toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim();
-const POS = new Set(['f', 'i', 's', 'z']);
+const POS = new Set(['f', 'i', 's', 'z', 'd', 'l', 'm']);
 const NO_P_FILES = new Set(['en-idioms', 'de-phrases']);
 const NO_ARTICLE = new Set(['Deutschland', 'Österreich']);
 let errors = 0;
@@ -44,6 +44,16 @@ for (const id of expected) {
     if (typeof e.tr !== 'string' || !e.tr.trim()) { err(at + ' "' + e.w + '" Türkçe anlamı boş'); return; }
     if (e.p !== undefined && !POS.has(e.p)) err(at + ' "' + e.w + '" geçersiz tür: ' + e.p);
     if (e.p === undefined && !NO_P_FILES.has(id)) warn(at + ' "' + e.w + '" kelime türü (p) yok');
+    if (e.ex !== undefined && (typeof e.ex !== 'string' || !e.ex.trim())) err(at + ' "' + e.w + '" örnek cümle (ex) boş');
+    if (id.startsWith('zh-')) {
+      if (typeof e.py !== 'string' || !e.py.trim()) err(at + ' "' + e.w + '" pinyin (py) yok');
+      if (!/[\u4e00-\u9fff]/.test(e.w)) err(at + ' "' + e.w + '" Çince karakter içermiyor');
+    }
+    if (id.startsWith('ko-')) {
+      if (typeof e.rom !== 'string' || !e.rom.trim()) err(at + ' "' + e.w + '" romanizasyon (rom) yok');
+      else if (e.rom !== e.rom.trim() || /\s{2,}/.test(e.rom) || !/^[a-z0-9 '\-?!.,/]+$/.test(e.rom)) err(at + ' "' + e.w + '" geçersiz romanizasyon (rom): ' + e.rom);
+      if (!/[\uac00-\ud7a3]/.test(e.w)) err(at + ' "' + e.w + '" Hangul içermiyor');
+    }
 
     const kw = e.w.trim().toLocaleLowerCase('tr');
     if (seenW.has(kw)) err(at + ' tekrar eden kelime: "' + e.w + '" (önce ' + seenW.get(kw) + ')');

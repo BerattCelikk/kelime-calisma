@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v103';
+var VERSION = 'v111';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -33,9 +33,34 @@ var SHELL = [
   './assets/data/de-business.js',
   './assets/data/de-verbs.js',
   './assets/data/de-phrases.js',
+  './assets/data/zh-a1.js',
+  './assets/data/zh-a2.js',
+  './assets/data/zh-b1.js',
+  './assets/data/zh-b2.js',
+  './assets/data/zh-c1.js',
+  './assets/data/zh-business.js',
+  './assets/data/zh-verbs.js',
+  './assets/data/zh-phrases.js',
+  './assets/data/ko-a1.js',
+  './assets/data/ko-a2.js',
+  './assets/data/ko-b1.js',
+  './assets/data/ko-b2.js',
+  './assets/data/ko-c1.js',
+  './assets/data/ko-business.js',
+  './assets/data/ko-verbs.js',
+  './assets/data/ko-phrases.js',
   './assets/js/speaking-topics.js',
+  './assets/js/speaking-topics-de.js',
+  './assets/js/speaking-topics-zh.js',
+  './assets/js/speaking-topics-ko.js',
   './assets/js/cloze-questions.js',
-  './assets/js/grammar-topics.js'
+  './assets/js/cloze-questions-de.js',
+  './assets/js/cloze-questions-zh.js',
+  './assets/js/cloze-questions-ko.js',
+  './assets/js/grammar-topics.js',
+  './assets/js/grammar-topics-de.js',
+  './assets/js/grammar-topics-zh.js',
+  './assets/js/grammar-topics-ko.js'
 ];
 
 self.addEventListener('install', function (event) {

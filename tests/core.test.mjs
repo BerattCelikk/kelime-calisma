@@ -88,7 +88,12 @@ test('karışık tür seçimi uzun ve sessiz durumları dışlar', () => {
   const short = { w: 'laugh', tr: 'gülmek' };
   assert.deepEqual(core.mixedQtypes(long, true).sort(), ['choice', 'listen', 'reverse']);
   assert.deepEqual(core.mixedQtypes(long, false).sort(), ['choice', 'reverse']);
-  assert.deepEqual(core.mixedQtypes(short, false).sort(), ['choice', 'reverse', 'write']);
+  assert.deepEqual(core.mixedQtypes(short, false).sort(), ['choice', 'reverse', 'write', 'writeRev']);
+  assert.equal(core.resolveQtype(short, 'writeRev', false), 'writeRev');
+  assert.equal(core.resolveQtype(long, 'writeRev', false), 'choice');
+  const qwr = core.makeQuestion({ w: 'laugh', tr: 'gülmek', ex: 'We laugh a lot.' }, [{ w: 'laugh', tr: 'gülmek' }], 'en-b1', 'writeRev', false, identity);
+  assert.equal(qwr.qtype, 'writeRev');
+  assert.equal(qwr.ex, 'We laugh a lot.');
   const seen = new Set();
   for (let i = 0; i < 200; i++) seen.add(core.pickMixedQtype(long, true));
   assert.deepEqual([...seen].sort(), ['choice', 'listen', 'reverse']);
@@ -138,6 +143,30 @@ test('writeCandidates her anlamın kendisini içerir', () => {
     assert.ok(cands.length > 0);
     assert.ok(cands.includes(core.normAnswer(tr)), tr);
   }
+});
+
+test('normalizeDB ekstra ilerleme alanını onarır', () => {
+  const fresh = core.normalizeDB(null, '2026-12-15');
+  assert.deepEqual(fresh.extra, { grammar: { answered: 0, correct: 0, byTopic: {} }, cloze: { answered: 0, correct: 0, byLevel: {} }, speaking: { scored: 0 } });
+
+  const fixed = core.normalizeDB({
+    extra: {
+      grammar: { answered: 5, correct: 9, byTopic: { 'g-to-be': { answered: 2, correct: 1 }, x: null } },
+      cloze: { answered: 'x', correct: -3, byLevel: 'bozuk' },
+      speaking: { scored: -1 }
+    }
+  }, '2026-12-15');
+  assert.equal(fixed.extra.grammar.answered, 5);
+  assert.equal(fixed.extra.grammar.correct, 5);
+  assert.deepEqual(fixed.extra.grammar.byTopic['g-to-be'], { answered: 2, correct: 1 });
+  assert.deepEqual(fixed.extra.grammar.byTopic.x, { answered: 0, correct: 0 });
+  assert.deepEqual(fixed.extra.cloze, { answered: 0, correct: 0, byLevel: {} });
+  assert.equal(fixed.extra.speaking.scored, 0);
+
+  const kept = core.normalizeDB({ extra: { grammar: { answered: 4, correct: 3, byTopic: { a: { answered: 1, correct: 1 } } } } }, '2026-12-15');
+  assert.equal(kept.extra.grammar.correct, 3);
+  assert.equal(kept.extra.cloze.answered, 0);
+  assert.equal(kept.extra.speaking.scored, 0);
 });
 
 test('backupSummary benzersiz kelimeleri ve seviyeleri sayar', () => {

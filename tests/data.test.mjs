@@ -21,7 +21,7 @@ for (const f of files) {
 }
 const vocab = sandbox.window.VOCAB;
 
-const POS = new Set(['f', 'i', 's', 'z']);
+const POS = new Set(['f', 'i', 's', 'z', 'd', 'l', 'm']);
 const NO_P = new Set(['en-idioms', 'de-phrases']);
 const NO_ARTICLE = new Set(['Deutschland', 'Österreich']);
 
@@ -53,6 +53,19 @@ test('kelime ve anlam alanları geçerli; tekrar ve eksik tür yok', () => {
         assert.ok(e.p === undefined || POS.has(e.p), at + ' "' + e.w + '" geçersiz tür: ' + e.p);
       } else {
         assert.ok(POS.has(e.p), at + ' "' + e.w + '" geçersiz/eksik tür: ' + e.p);
+      }
+
+      if (id.startsWith('zh-')) {
+        assert.equal(typeof e.py, 'string', at + ' pinyin (py) yok');
+        assert.ok(e.py.trim().length > 0 && e.py === e.py.trim(), at + ' pinyin (py) boş veya boşluklu: ' + e.py);
+        assert.ok(/[\u4e00-\u9fff]/.test(e.w), at + ' Çince karakter yok: ' + e.w);
+      }
+
+      if (id.startsWith('ko-')) {
+        assert.equal(typeof e.rom, 'string', at + ' romanizasyon (rom) yok');
+        assert.ok(e.rom.trim().length > 0 && e.rom === e.rom.trim(), at + ' rom boş veya boşluklu: ' + e.rom);
+        assert.ok(!/\s{2,}/.test(e.rom) && /^[a-z0-9 '\-?!.,/]+$/.test(e.rom), at + ' rom geçersiz: ' + e.rom);
+        assert.ok(/[\uac00-\ud7a3]/.test(e.w), at + ' Hangul yok: ' + e.w);
       }
 
       const kw = e.w.trim().toLocaleLowerCase('tr');

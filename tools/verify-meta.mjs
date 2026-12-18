@@ -45,6 +45,8 @@ else ok('README toplam: ' + total);
 
 const enLine = /- \*\*İngilizce:\*\*(.+)/.exec(readme);
 const deLine = /- \*\*Almanca:\*\*(.+)/.exec(readme);
+const zhLine = /- \*\*Çince:\*\*(.+)/.exec(readme);
+const koLine = /- \*\*Korece:\*\*(.+)/.exec(readme);
 const checkLine = (line, label, pairs) => {
   if (!line) { fail('README ' + label + ' satırı bulunamadı'); return; }
   for (const [name, id] of pairs) {
@@ -65,6 +67,16 @@ checkLine(deLine, 'Almanca', [
   ['A1', 'de-a1'], ['A2', 'de-a2'], ['B1', 'de-b1'], ['B2', 'de-b2'], ['C1', 'de-c1'],
   ['iş Almancası', 'de-business'],
   ['önekli fiiller', 'de-verbs'], ['günlük kalıplar', 'de-phrases']
+]);
+checkLine(zhLine, 'Çince', [
+  ['A1', 'zh-a1'], ['A2', 'zh-a2'], ['B1', 'zh-b1'], ['B2', 'zh-b2'], ['C1', 'zh-c1'],
+  ['iş Çincesi', 'zh-business'],
+  ['fiil birleşimleri', 'zh-verbs'], ['günlük kalıplar', 'zh-phrases']
+]);
+checkLine(koLine, 'Korece', [
+  ['A1', 'ko-a1'], ['A2', 'ko-a2'], ['B1', 'ko-b1'], ['B2', 'ko-b2'], ['C1', 'ko-c1'],
+  ['iş Korecesi', 'ko-business'],
+  ['fiil birleşimleri', 'ko-verbs'], ['günlük kalıplar', 'ko-phrases']
 ]);
 
 // 2) index.html ve manifest metinlerindeki sayılar

@@ -512,6 +512,7 @@ button:focus-visible {
 .feedback { margin-top: 12px; min-height: 22px; font-size: .9rem; font-weight: 700; }
 .feedback.is-ok { color: var(--ok); }
 .feedback.is-bad { color: var(--bad); }
+.word-ex { margin-top: 8px; font-size: .86rem; font-weight: 500; font-style: italic; color: var(--ink-2); }
 
 /* ---------- Sonuç ekranı ---------- */
 .result {
@@ -635,7 +636,11 @@ button:focus-visible {
 .w-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .w-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .w-word { font-family: var(--serif); font-weight: 700; font-size: 1.04rem; overflow-wrap: anywhere; }
+.word-py { font-family: var(--sans); font-size: .78rem; font-weight: 600; color: var(--ink-2); letter-spacing: .01em; white-space: nowrap; }
+.word-py[lang="ko-Latn"] { white-space: normal; overflow-wrap: anywhere; }
+.q-word .word-py, .daily-word .word-py, .flash-word .word-py { display: block; margin-top: 4px; font-size: .86rem; letter-spacing: .02em; }
 .w-tr { font-size: .88rem; color: var(--ink-2); }
+.w-ex { font-size: .8rem; color: var(--ink-2); font-style: italic; overflow-wrap: anywhere; }
 
 .w-speak { flex: 0 0 auto; color: var(--ink-2); display: grid; place-items: center; width: 30px; height: 30px; }
 
@@ -1062,6 +1067,7 @@ button:focus-visible {
 .daily-word-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .daily-word { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
 .daily-tr { margin-top: 3px; color: var(--accent); font-weight: 700; font-size: .95rem; overflow-wrap: anywhere; }
+.daily-ex { margin-top: 4px; color: var(--ink-2); font-size: .84rem; font-style: italic; overflow-wrap: anywhere; }
 .daily-body .speak-btn { flex: 0 0 auto; }
 .mode-sub { font-size: .72rem; color: var(--ink-2); line-height: 1.3; }
 
@@ -1115,6 +1121,7 @@ button:focus-visible {
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
+.flash-ex { margin-top: 10px; font-size: .92rem; font-style: italic; color: var(--ink-2); }
 
 /* ---------- Yazdırma düğmesi & yazdırma görünümü ---------- */
 .print-btn {

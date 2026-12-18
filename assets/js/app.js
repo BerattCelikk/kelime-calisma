@@ -1,4 +1,4 @@
-/* Kelime — İngilizce & Almanca kelime çalışması
+/* Kelime — İngilizce, Almanca, Çince & Korece kelime çalışması
    Tek sayfa, çerçevesiz (vanilla) uygulama. Veriler assets/data/*.js içindedir. */
 (function () {
   'use strict';
@@ -25,15 +25,33 @@
     { id: 'de-c1', lang: 'de', code: 'C1', name: 'İleri', desc: 'C1 düzeyinde soyut ve akademik Almanca' },
     { id: 'de-business', lang: 'de', code: 'BIZ', name: 'İş Almancası', desc: 'Şirket, finans, insan kaynakları ve sözleşmeler' },
     { id: 'de-verbs', lang: 'de', code: 'FV', name: 'Deyimsel Fiiller', desc: 'Sık kullanılan Almanca önekli fiiller' },
-    { id: 'de-phrases', lang: 'de', code: 'KLP', name: 'Günlük Kalıplar', desc: 'Konuşmada hazır kullanılan Almanca ifadeler' }
+    { id: 'de-phrases', lang: 'de', code: 'KLP', name: 'Günlük Kalıplar', desc: 'Konuşmada hazır kullanılan Almanca ifadeler' },
+    { id: 'zh-a1', lang: 'zh', code: 'A1', name: 'Başlangıç', desc: 'Temel günlük Çince' },
+    { id: 'zh-a2', lang: 'zh', code: 'A2', name: 'Temel', desc: 'Günlük yaşam, iş, sağlık, seyahat' },
+    { id: 'zh-b1', lang: 'zh', code: 'B1', name: 'Orta', desc: 'İş, toplum, çevre, fikirler' },
+    { id: 'zh-b2', lang: 'zh', code: 'B2', name: 'Orta Üstü', desc: 'İş, toplum ve akademik Çince' },
+    { id: 'zh-c1', lang: 'zh', code: 'C1', name: 'İleri', desc: 'C1 düzeyinde soyut ve akademik Çince' },
+    { id: 'zh-business', lang: 'zh', code: 'BIZ', name: 'İş Çincesi', desc: 'Şirket, finans, insan kaynakları ve sözleşmeler' },
+    { id: 'zh-verbs', lang: 'zh', code: 'FV', name: 'Fiil Birleşimleri', desc: 'Sık kullanılan Çince sonuç ve yön tamamlayıcıları' },
+    { id: 'zh-phrases', lang: 'zh', code: 'KLP', name: 'Günlük Kalıplar', desc: 'Konuşmada hazır kullanılan Çince ifadeler' },
+    { id: 'ko-a1', lang: 'ko', code: 'A1', name: 'Başlangıç', desc: 'Temel günlük Korece' },
+    { id: 'ko-a2', lang: 'ko', code: 'A2', name: 'Temel', desc: 'Günlük yaşam, iş, sağlık, seyahat' },
+    { id: 'ko-b1', lang: 'ko', code: 'B1', name: 'Orta', desc: 'İş, toplum, çevre, fikirler' },
+    { id: 'ko-b2', lang: 'ko', code: 'B2', name: 'Orta Üstü', desc: 'İş, toplum ve akademik Korece' },
+    { id: 'ko-c1', lang: 'ko', code: 'C1', name: 'İleri', desc: 'C1 düzeyinde soyut ve akademik Korece' },
+    { id: 'ko-business', lang: 'ko', code: 'BIZ', name: 'İş Korecesi', desc: 'Şirket, finans, insan kaynakları ve sözleşmeler' },
+    { id: 'ko-verbs', lang: 'ko', code: 'FV', name: 'Fiil Birleşimleri', desc: 'Sık kullanılan Korece türetilmiş ve birleşik fiiller' },
+    { id: 'ko-phrases', lang: 'ko', code: 'KLP', name: 'Günlük Kalıplar', desc: 'Konuşmada hazır kullanılan Korece ifadeler' }
   ];
 
   var LANGS = {
     en: { label: 'İngilizce', short: 'EN', speech: 'en-US' },
-    de: { label: 'Almanca', short: 'DE', speech: 'de-DE' }
+    de: { label: 'Almanca', short: 'DE', speech: 'de-DE' },
+    zh: { label: 'Çince', short: 'ZH', speech: 'zh-CN' },
+    ko: { label: 'Korece', short: 'KO', speech: 'ko-KR' }
   };
 
-  var POS = { f: 'fiil', i: 'isim', s: 'sıfat', z: 'zarf' };
+  var POS = { f: 'fiil', i: 'isim', s: 'sıfat', z: 'zarf', d: 'kalıp', l: 'bağlaç', m: 'ölçü sözcüğü' };
 
   /* Soru türleri. choice: kelime → Türkçe anlam, reverse: Türkçe → kelime,
      write: anlamı yaz, listen: kelimeyi dinle → anlamı seç */
@@ -41,6 +59,7 @@
     choice: { label: 'Anlamı seç' },
     reverse: { label: 'Ters çevir' },
     write: { label: 'Yazarak' },
+    writeRev: { label: 'Ters yazarak' },
     listen: { label: 'Dinleyerek' },
     dictate: { label: 'Dinleyip yaz' },
     mixed: { label: 'Karışık türler' }
@@ -150,6 +169,41 @@
     return Array.isArray(v) ? v : [];
   }
 
+  /* Dil verileri seçilince yüklenir: açılışta yalnızca etkin dilin dosyaları gelir. */
+  var DATA_FILES = {
+    en: ['en-b1', 'en-b2', 'en-c1', 'en-c2', 'en-ielts', 'en-ielts2', 'en-business', 'en-collocations', 'en-phrasal', 'en-phrases', 'en-idioms'],
+    de: ['de-a1', 'de-a2', 'de-b1', 'de-b2', 'de-c1', 'de-business', 'de-verbs', 'de-phrases'],
+    zh: ['zh-a1', 'zh-a2', 'zh-b1', 'zh-b2', 'zh-c1', 'zh-business', 'zh-verbs', 'zh-phrases'],
+    ko: ['ko-a1', 'ko-a2', 'ko-b1', 'ko-b2', 'ko-c1', 'ko-business', 'ko-verbs', 'ko-phrases']
+  };
+  var loadedLangs = {};
+
+  function isLangDataLoaded(lang) {
+    if (loadedLangs[lang]) return true;
+    var list = DATA_FILES[lang] || [];
+    if (!list.length) return true;
+    return !!(window.VOCAB && Array.isArray(window.VOCAB[list[0]]));
+  }
+
+  function loadLangData(lang) {
+    if (isLangDataLoaded(lang)) { loadedLangs[lang] = true; return Promise.resolve(); }
+    var list = DATA_FILES[lang] || [];
+    return Promise.all(list.map(function (id) {
+      return new Promise(function (resolve) {
+        if (window.VOCAB && Array.isArray(window.VOCAB[id])) { resolve(); return; }
+        var s = document.createElement('script');
+        s.src = './assets/data/' + id + '.js';
+        s.onload = function () { resolve(); };
+        s.onerror = function () { resolve(); };
+        document.head.appendChild(s);
+      });
+    })).then(function () { loadedLangs[lang] = true; });
+  }
+
+  function exampleHTML(e, lang) {
+    return e && e.ex ? '<p class="word-ex" lang="' + esc(lang) + '">' + esc(e.ex) + '</p>' : '';
+  }
+
   function cleanWord(w) { return core.cleanWord(w); }
 
   /* ---------- Kalıcı kayıt (cihazda tek yerel ilerleme) ---------- */
@@ -243,16 +297,19 @@
 
   function backupStatus() {
     var info = backupInfo();
-    if (!info) return { exists: false, days: null, label: 'Henüz yedek alınmadı', overdue: true };
+    if (!info) return { exists: false, days: null, label: 'Henüz yedek alınmadı', overdue: true, hash: '' };
+    var hash = typeof info.hash === 'string' ? info.hash : '';
     var t = Date.parse(info.at);
     var d = daysSince(t);
-    if (d === null) return { exists: true, days: null, label: 'Yedek tarihi okunamadı', overdue: true };
+    if (d === null) return { exists: true, days: null, label: 'Yedek tarihi okunamadı', overdue: true, hash: hash };
     var label = d === 0 ? 'Bugün alındı' : d === 1 ? 'Dün alındı' : d + ' gün önce alındı';
-    return { exists: true, days: d, label: label, overdue: d >= BACKUP_REMIND_DAYS };
+    return { exists: true, days: d, label: label, overdue: d >= BACKUP_REMIND_DAYS, hash: hash };
   }
 
-  function markBackupDone() {
-    try { localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: new Date().toISOString() })); } catch (e) { /* yok say */ }
+  function markBackupDone(hash) {
+    var rec = { at: new Date().toISOString() };
+    if (hash) rec.hash = String(hash);
+    try { localStorage.setItem(BACKUP_KEY, JSON.stringify(rec)); } catch (e) { /* yok say */ }
   }
 
   function hasProgress() {
@@ -441,8 +498,36 @@
     speaking: { topicId: null, text: '', result: '', loading: false, listening: false },
     cloze: { idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null },
     clozeLevel: 'all',
-    grammar: { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null }
+    grammar: { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null },
+    speakingLang: null,
+    clozeLang: null,
+    grammarLang: null
   };
+
+  /* ---------- Bölüm dili (Gramer, Speaking, Boşluk Doldur) ---------- */
+  function contentLang(kind) {
+    var l = state[kind + 'Lang'];
+    if (!LANGS[l]) l = LANGS[state.lang] ? state.lang : 'en';
+    return l;
+  }
+
+  function contentTopics(kind) {
+    var lang = contentLang(kind);
+    var arr;
+    if (kind === 'grammar') arr = lang === 'de' ? window.GRAMMAR_TOPICS_DE : lang === 'zh' ? window.GRAMMAR_TOPICS_ZH : lang === 'ko' ? window.GRAMMAR_TOPICS_KO : window.GRAMMAR_TOPICS;
+    else if (kind === 'cloze') arr = lang === 'de' ? window.CLOZE_QUESTIONS_DE : lang === 'zh' ? window.CLOZE_QUESTIONS_ZH : lang === 'ko' ? window.CLOZE_QUESTIONS_KO : window.CLOZE_QUESTIONS;
+    else arr = lang === 'de' ? window.SPEAKING_TOPICS_DE : lang === 'zh' ? window.SPEAKING_TOPICS_ZH : lang === 'ko' ? window.SPEAKING_TOPICS_KO : window.SPEAKING_TOPICS;
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function langChipsHTML(act, kind) {
+    var cur = contentLang(kind);
+    return '<div class="qtype-row content-langs" role="group" aria-label="Dil seçimi">' +
+      [['en', 'İngilizce'], ['de', 'Almanca'], ['zh', 'Çince'], ['ko', 'Korece']].map(function (x) {
+        return '<button class="qtype-chip' + (cur === x[0] ? ' is-on' : '') + '" type="button" aria-pressed="' + (cur === x[0]) + '" data-act="' + act + '" data-lang="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') +
+    '</div>';
+  }
 
   /* ---------- Telaffuz ---------- */
   var voices = [];
@@ -491,11 +576,16 @@
   }
 
   function formatWord(e) {
+    var out;
     var m = /^(der|die|das)\s+(.+)$/.exec(e.w);
     if (m) {
-      return '<span class="art art-' + m[1] + '">' + m[1] + '</span> <span class="noun">' + noteWord(m[2]) + '</span>';
+      out = '<span class="art art-' + m[1] + '">' + m[1] + '</span> <span class="noun">' + noteWord(m[2]) + '</span>';
+    } else {
+      out = noteWord(e.w);
     }
-    return noteWord(e.w);
+    if (e && e.py) out += ' <span class="word-py" lang="zh-Latn">' + esc(e.py) + '</span>';
+    if (e && e.rom) out += ' <span class="word-py" lang="ko-Latn">' + esc(e.rom) + '</span>';
+    return out;
   }
 
   function posHTML(e) {
@@ -571,6 +661,7 @@
         '<div class="daily-main">' +
           '<div class="daily-word-row"><h2 class="daily-word" lang="' + lv.lang + '">' + formatWord(e) + '</h2>' + posHTML(e) + '</div>' +
           '<p class="daily-tr">' + esc(e.tr) + '</p>' +
+          (e.ex ? '<p class="daily-ex" lang="' + lv.lang + '">' + esc(e.ex) + '</p>' : '') +
         '</div>' +
         (CAN_SPEAK ? '<button class="speak-btn" data-act="speak-daily" data-w="' + esc(e.w) + '" data-lang="' + lv.lang + '" aria-label="Günün kelimesini dinle">' + ICON_SPEAK + '</button>' : '') +
       '</div>' +
@@ -683,7 +774,7 @@
         for (var i = 0; i < arr.length; i++) if (st.known[arr[i].w]) known++;
       }
     });
-    var tabs = ['en', 'de'].map(function (code) {
+    var tabs = ['en', 'de', 'zh', 'ko'].map(function (code) {
       return '<button role="tab" aria-selected="' + (lang === code) + '" data-act="lang" data-lang="' + code + '">' +
         '<span class="lang-code">' + LANGS[code].short + '</span>' + LANGS[code].label + '</button>';
     }).join('');
@@ -704,7 +795,7 @@
 
     return '<section class="view" data-view="home">' +
       '<header class="home-head">' +
-        modeDockHTML('home', 'Kelime', 'İngilizce & Almanca · 5 soru türü', false) +
+        modeDockHTML('home', 'Kelime', 'İngilizce, Almanca, Çince & Korece · 6 soru türü', false) +
       '</header>' +
       '<div class="stats">' +
         '<div class="stat"><div class="stat-num">' + today + '</div><div class="stat-lab">Bugün çözülen soru / kart</div></div>' +
@@ -776,6 +867,15 @@
         '<input id="write-input" class="write-input" type="text" lang="tr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Türkçe anlam..." aria-label="Türkçe anlamını yaz">' +
         '<button class="btn btn-primary write-btn" data-act="check">Kontrol Et</button>' +
       '</div>';
+    } else if (qt === 'writeRev') {
+      prompt = '<div class="q-word-row">' +
+          '<h2 class="q-word q-word-tr">' + esc(q.tr) + '</h2>' +
+        '</div>' +
+        '<p class="q-hint">' + esc(LANGS[lv.lang].label) + ' karşılığını yaz</p>';
+      body = '<div class="write-row">' +
+        '<input id="write-input" class="write-input" type="text" lang="' + lv.lang + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kelimeyi yaz..." aria-label="' + esc(LANGS[lv.lang].label) + ' kelimeyi yaz">' +
+        '<button class="btn btn-primary write-btn" data-act="check">Kontrol Et</button>' +
+      '</div>';
     } else if (qt === 'listen') {
       prompt = '<div class="listen-box">' +
           '<button class="listen-btn" data-act="speak-q" aria-label="Kelimeyi tekrar dinle">' + ICON_SPEAK + '</button>' +
@@ -843,7 +943,7 @@
         '<ul class="wrong-list">' +
         wrong.map(function (x) {
           var lg = levelById(x.levelId).lang;
-          return '<li class="wrong-item"><span class="wrong-w" lang="' + lg + '">' + formatWord({ w: x.w }) + '</span><span class="wrong-tr">' + esc(x.tr) + '</span></li>';
+          return '<li class="wrong-item"><span class="wrong-w" lang="' + lg + '">' + formatWord({ w: x.w, py: x.py, rom: x.rom }) + '</span><span class="wrong-tr">' + esc(x.tr) + '</span></li>';
         }).join('') +
         '</ul></div>';
     } else if (correct < total) {
@@ -883,7 +983,7 @@
     var q = foldTr(state.query.trim());
     var f = state.listFilter;
     return data(lv.id).filter(function (e) {
-      if (q && foldTr(e.w).indexOf(q) === -1 && foldTr(e.tr).indexOf(q) === -1) return false;
+      if (q && foldTr(e.w).indexOf(q) === -1 && foldTr(e.tr).indexOf(q) === -1 && foldTr(e.ex || '').indexOf(q) === -1) return false;
       var isKnown = !!(st.known && st.known[e.w]);
       var isWrong = !!(st.wrong && st.wrong[e.w]);
       var isFav = !!(st.fav && st.fav[e.w]);
@@ -910,6 +1010,7 @@
           '<span class="w-main">' +
             '<span class="w-top"><span class="w-word" lang="' + lv.lang + '">' + formatWord(e) + '</span>' + posHTML(e) + '</span>' +
             '<span class="w-tr">' + esc(e.tr) + '</span>' +
+            (e.ex ? '<span class="w-ex" lang="' + lv.lang + '">' + esc(e.ex) + '</span>' : '') +
           '</span>' +
           (CAN_SPEAK ? '<span class="w-speak" aria-hidden="true">' + ICON_SPEAK + '</span>' : '') +
         '</button>' +
@@ -1065,6 +1166,7 @@
         '<p class="panel-desc">En çok doğru bilinen kelimeler.</p>' +
         strongHTML +
       '</div>' +
+      extraStatsHTML() +
     '</section>';
   }
 
@@ -1253,6 +1355,7 @@
         '<h3 class="panel-title">Yedekleme</h3>' +
         '<p class="panel-desc">İlerlemeni dosyaya veya panoya kaydet; başka cihazda geri yükle.</p>' +
         '<p class="backup-status' + (backup.overdue ? ' is-due' : '') + '">' + esc(backup.label) + '</p>' +
+        (backup.hash ? '<p class="panel-note backup-code">Yedek doğrulama kodu: <code>' + esc(backup.hash.slice(0, 12)) + '…</code></p>' : '') +
         '<div class="btn-row btn-row-tight">' +
           '<button class="btn btn-primary" data-act="export">Yedeği indir</button>' +
           '<button class="btn btn-ghost" data-act="copy-backup">Panoya kopyala</button>' +
@@ -1304,8 +1407,8 @@
     return { app: 'kelime', version: 2, exportedAt: new Date().toISOString(), data: data, hash: core.backupHash(data) };
   }
 
-  function backupDone() {
-    markBackupDone();
+  function backupDone(hash) {
+    markBackupDone(hash);
     if (state.view === 'settings' || state.view === 'home') render();
   }
 
@@ -1321,7 +1424,7 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    backupDone();
+    backupDone(payload.hash);
   }
 
   function legacyCopy(text, success) {
@@ -1343,9 +1446,10 @@
   }
 
   function copyBackup() {
-    var text = JSON.stringify(backupPayload(), null, 2);
+    var payload = backupPayload();
+    var text = JSON.stringify(payload, null, 2);
     function success() {
-      backupDone();
+      backupDone(payload.hash);
       window.alert('Yedek panoya kopyalandı. Notlar uygulamasına veya kendine mesaj olarak kaydedebilirsin.');
     }
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -1386,8 +1490,16 @@
     }
     var sum = core.backupSummary(parsed.data);
     var when = backupDateLabel(parsed.exportedAt);
-    var msg = 'Yedekte ' + sum.words + ' kelime kaydı var' + (when ? ' (' + when + ')' : '') +
-      '.\n\nMevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?';
+    var msg = 'Yedekte ' + sum.words + ' kelime kaydı var' + (when ? ' (' + when + ')' : '') + '.';
+    // Yedekteki hash ile veriyi karşılaştır: bozulma veya sonradan değişikliği yakala.
+    var hashNote = '';
+    if (parsed.hash) {
+      var actualHash = core.backupHash(parsed.data);
+      if (parsed.hash !== actualHash) {
+        hashNote = '\n\nDİKKAT: Yedek doğrulama kodu (hash) uyuşmuyor. Dosya bozulmuş veya sonradan değiştirilmiş olabilir.';
+      }
+    }
+    msg += hashNote + '\n\nMevcut ilerlemenin üzerine yazılacak. Devam edilsin mi?';
     if (!window.confirm(msg)) return false;
     var keepKey = (db.settings && db.settings.openaiKey) || '';
     db = normalizeDB(parsed.data);
@@ -1425,7 +1537,7 @@
         ? '<div class="wrong-block"><p class="wrong-head">Tekrar edilecek kelimeler</p><ul class="wrong-list">' +
           c.wrong.map(function (x) {
             var lg = levelById(x.levelId).lang;
-            return '<li class="wrong-item"><span class="wrong-w" lang="' + lg + '">' + formatWord({ w: x.w }) + '</span><span class="wrong-tr">' + esc(x.tr) + '</span></li>';
+            return '<li class="wrong-item"><span class="wrong-w" lang="' + lg + '">' + formatWord({ w: x.w, py: x.py, rom: x.rom }) + '</span><span class="wrong-tr">' + esc(x.tr) + '</span></li>';
           }).join('') + '</ul></div>'
         : '<p class="result-perfect">Bilmediğin kart yok.</p>';
       return '<section class="view" data-view="cards">' +
@@ -1466,7 +1578,8 @@
           (CAN_SPEAK ? '<button class="speak-btn" data-act="speak-card" aria-label="Telaffuzu dinle">' + ICON_SPEAK + '</button>' : '') +
         '</div>' +
         (c.revealed
-          ? '<div class="flash-answer"><span class="flash-lab">Türkçe anlamı</span><p class="flash-tr">' + esc(e.tr) + '</p></div>'
+          ? '<div class="flash-answer"><span class="flash-lab">Türkçe anlamı</span><p class="flash-tr">' + esc(e.tr) + '</p>' +
+            (e.ex ? '<p class="flash-ex" lang="' + lv.lang + '">' + esc(e.ex) + '</p>' : '') + '</div>'
           : '<p class="q-hint flash-hint">Anlamını hatırlamaya çalış, sonra cevabı gör.</p>') +
       '</article>' +
       '<div class="btn-row">' +
@@ -1564,7 +1677,7 @@
     }
     try {
       var rec = new SPEECH_REC();
-      rec.lang = 'en-US';
+      rec.lang = (LANGS[contentLang('speaking')] || LANGS.en).speech;
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.continuous = false;
@@ -1605,7 +1718,8 @@
   function scoreSpeaking() {
     var sp = state.speaking;
     if (sp.loading) return;
-    var topics = window.SPEAKING_TOPICS || [];
+    var topics = contentTopics('speaking');
+    var lang = contentLang('speaking');
     var topic = topics.filter(function (t) { return t.id === sp.topicId; })[0];
     var text = (sp.text || '').trim();
     if (!text) { sp.result = 'Önce cevabını yaz.'; render(); return; }
@@ -1613,14 +1727,25 @@
     if (!key) { sp.result = 'Ayarlar’dan OpenAI API anahtarı gir.'; render(); return; }
     sp.loading = true; sp.result = ''; render();
     var questions = topic && topic.questions ? ' Sorular: ' + topic.questions.join(' | ') : '';
-    var prompt = 'You are an IELTS Speaking examiner. Score the following answer for the topic "' + (topic ? topic.topic : '') + '" on a 0-9 band scale. Give: Band score, and concise feedback in Turkish (strengths + improvements). Answer in Turkish.' + questions + '\n\nAnswer:\n' + text;
+    var prompt = lang === 'de'
+      ? 'You are a German (DaF) speaking examiner for levels B1 to C1. Evaluate the following German answer for the topic "' + (topic ? topic.topic : '') + '". Give: an estimated level (B1, B2 or C1), and concise feedback in Turkish (strengths + improvements). Answer in Turkish.' + questions + '\n\nAnswer:\n' + text
+      : lang === 'zh'
+      ? 'You are a Mandarin Chinese (HSK/CEFR A1 to C1) speaking examiner. Evaluate the following Chinese answer for the topic "' + (topic ? topic.topic : '') + '". Give: an estimated level (A1, A2, B1, B2 or C1), and concise feedback in Turkish (strengths + improvements). Answer in Turkish.' + questions + '\n\nAnswer:\n' + text
+      : lang === 'ko'
+      ? 'You are a Korean (TOPIK/CEFR A1 to C1) speaking examiner. Evaluate the following Korean answer for the topic "' + (topic ? topic.topic : '') + '". Give: an estimated level (A1, A2, B1, B2 or C1), and concise feedback in Turkish (strengths + improvements). Answer in Turkish.' + questions + '\n\nAnswer:\n' + text
+      : 'You are an IELTS Speaking examiner. Score the following answer for the topic "' + (topic ? topic.topic : '') + '" on a 0-9 band scale. Give: Band score, and concise feedback in Turkish (strengths + improvements). Answer in Turkish.' + questions + '\n\nAnswer:\n' + text;
     fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
       body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], temperature: 0.3 })
     }).then(function (r) { return r.json(); }).then(function (j) {
       sp.loading = false;
-      if (j && j.choices && j.choices[0]) sp.result = j.choices[0].message.content;
+      if (j && j.choices && j.choices[0]) {
+        sp.result = j.choices[0].message.content;
+        if (!db.extra || !db.extra.speaking) db.extra = core.normalizeDB(db, todayStr()).extra;
+        db.extra.speaking.scored = (db.extra.speaking.scored || 0) + 1;
+        saveDB();
+      }
       else if (j && j.error) sp.result = 'Hata: ' + (j.error.message || 'bilinmeyen');
       else sp.result = 'Yanıt alınamadı.';
       render();
@@ -1628,11 +1753,14 @@
   }
 
   function speakingHTML() {
-    var topics = window.SPEAKING_TOPICS || [];
+    var topics = contentTopics('speaking');
+    var lang = contentLang('speaking');
     var sp = state.speaking;
-    var head = sectionHeaderHTML('speaking', 'Speaking', (topics.length ? topics.length + ' konu' : 'Konuşma') + ' · IELTS Part 1-2-3');
+    var sub = lang === 'de' ? 'Almanca · B1-C1' : lang === 'zh' ? 'Çince · A1-C1' : lang === 'ko' ? 'Korece · A1-C1' : 'IELTS Part 1-2-3';
+    var head = sectionHeaderHTML('speaking', 'Speaking', (topics.length ? topics.length + ' konu' : 'Konuşma') + ' · ' + sub);
+    var chips = langChipsHTML('speaking-lang', 'speaking');
     if (!topics.length) {
-      return '<section class="view" data-view="speaking">' + head +
+      return '<section class="view" data-view="speaking">' + head + chips +
         '<div class="panel"><p class="panel-desc">Konuşma konusu bulunamadı.</p></div></section>';
     }
     if (!sp.topicId) sp.topicId = topics[0].id;
@@ -1651,8 +1779,8 @@
       topicBody = '<div class="speaking-topic-head"><span class="part-badge">Part ' + selected.part + '</span><h3 class="panel-title">' + esc(selected.topic) + '</h3></div>';
       if (selected.cue) topicBody += '<p class="cue-desc"><strong>Konu:</strong> ' + esc(selected.cue) + '</p>';
       topicBody += '<ul class="speaking-q-list">' + (selected.questions || []).map(function (q) {
-        return '<li class="speaking-q"><span class="speaking-q-text" lang="en">' + esc(q) + '</span>' +
-          (CAN_SPEAK ? '<button class="q-speak-btn" type="button" data-act="speak-en" data-text="' + esc(q) + '" aria-label="Soruyu dinle">' + ICON_SPEAK + '</button>' : '') +
+        return '<li class="speaking-q"><span class="speaking-q-text" lang="' + lang + '">' + esc(q) + '</span>' +
+          (CAN_SPEAK ? '<button class="q-speak-btn" type="button" data-act="speak-en" data-text="' + esc(q) + '" data-lang="' + lang + '" aria-label="Soruyu dinle">' + ICON_SPEAK + '</button>' : '') +
         '</li>';
       }).join('') + '</ul>';
     }
@@ -1661,11 +1789,11 @@
     var resultHTML = sp.result
       ? '<div class="hint-box speaking-result"><div class="hint-text"><strong>Değerlendirme</strong><p>' + esc(sp.result).replace(/\n/g, '<br>') + '</p></div></div>'
       : '';
-    return '<section class="view" data-view="speaking">' + head +
+    return '<section class="view" data-view="speaking">' + head + chips +
       '<div class="panel"><label class="field-label" for="speaking-topic">Konu seç</label><select id="speaking-topic" class="write-input select-input">' + topicOpts + '</select></div>' +
       '<div class="panel">' + topicBody +
         '<label class="field-label speaking-label" for="speaking-text">Cevabın</label>' +
-        '<textarea id="speaking-text" class="write-input speaking-area" spellcheck="true" placeholder="İngilizce cevabını buraya yaz veya mikrofonla söyle...">' + esc(sp.text) + '</textarea>' +
+        '<textarea id="speaking-text" class="write-input speaking-area" spellcheck="true" placeholder="' + (lang === 'de' ? 'Almanca' : lang === 'zh' ? 'Çince' : lang === 'ko' ? 'Korece' : 'İngilizce') + ' cevabını buraya yaz veya mikrofonla söyle...">' + esc(sp.text) + '</textarea>' +
         (hasKey ? '' : '<p class="panel-note">Puanlama için Ayarlar’dan OpenAI API anahtarı girmen gerekir. Anahtarsız da yazıp pratik yapabilirsin.</p>') +
         '<div class="btn-row btn-row-tight">' +
           '<button class="btn btn-primary" type="button" data-act="speaking-score"' + (sp.loading ? ' aria-disabled="true"' : '') + '>' + (sp.loading ? 'Puanlanıyor...' : 'Puanla') + '</button>' +
@@ -1679,7 +1807,7 @@
 
   function clozeLevels() {
     var levels = [];
-    (window.CLOZE_QUESTIONS || []).forEach(function (x) {
+    contentTopics('cloze').forEach(function (x) {
       if (x && typeof x.level === 'string' && x.level && levels.indexOf(x.level) === -1) levels.push(x.level);
     });
     return levels;
@@ -1691,7 +1819,7 @@
     if (level === 'all' || levels.indexOf(level) !== -1) {
       state.clozeLevel = level;
     }
-    var all = (window.CLOZE_QUESTIONS || []);
+    var all = contentTopics('cloze');
     var filtered = state.clozeLevel === 'all' ? all.slice() : all.filter(function (x) { return x.level === state.clozeLevel; });
     if (!filtered.length) filtered = all.slice();
     var items = shuffle(filtered).slice(0, CLOZE_ROUND);
@@ -1712,16 +1840,18 @@
 
   function clozeHTML() {
     var c = state.cloze;
+    var lang = contentLang('cloze');
     var cur = (c && c.level) || state.clozeLevel || 'all';
-    var head = sectionHeaderHTML('cloze', 'Boşluk Doldur', 'Cümledeki boşluğu doğru kelimeyle tamamla');
+    var head = sectionHeaderHTML('cloze', 'Boşluk Doldur', (LANGS[lang] || LANGS.en).label + ' · Cümledeki boşluğu doğru kelimeyle tamamla');
+    var chips = langChipsHTML('cloze-lang', 'cloze');
     var filter = clozeFilterHTML(cur);
     if (!c || !c.items || !c.items.length) {
-      return '<section class="view" data-view="cloze">' + head + filter +
+      return '<section class="view" data-view="cloze">' + head + chips + filter +
         '<div class="panel"><p class="panel-desc">Boşluk doldurma sorusu bulunamadı.</p></div></section>';
     }
     if (c.done) {
       var pct = c.total ? Math.round((c.score / c.total) * 100) : 0;
-      return '<section class="view" data-view="cloze">' + head + filter +
+      return '<section class="view" data-view="cloze">' + head + chips + filter +
         '<article class="result"><div class="ring" style="--p:' + pct + '"><div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + c.score + '/' + c.total + '</div></div></div></div>' +
         '<h2 class="result-title">Tur bitti</h2><p class="result-sub">' + c.total + ' cümlenin ' + c.score + ' tanesini doğru tamamladın.</p>' +
         '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="cloze">Yeni Tur</button><button class="btn btn-ghost" type="button" data-act="home">Ana Sayfa</button></div></article></section>';
@@ -1731,28 +1861,29 @@
     var opts = it.options.map(function (o) {
       var cls = 'option';
       if (c.answered) { if (o === it.answer) cls += ' is-correct'; else if (o === c.chosen) cls += ' is-wrong'; }
-      return '<button class="' + cls + '" type="button" data-act="cloze-answer" data-opt="' + esc(o) + '"' + (c.answered ? ' disabled' : '') + '><span class="opt-text" lang="en">' + esc(o) + '</span></button>';
+      return '<button class="' + cls + '" type="button" data-act="cloze-answer" data-opt="' + esc(o) + '"' + (c.answered ? ' disabled' : '') + '><span class="opt-text" lang="' + lang + '">' + esc(o) + '</span></button>';
     }).join('');
     var fb = '';
     if (c.answered) {
       var ok = c.chosen === it.answer;
       fb = '<p class="feedback ' + (ok ? 'is-ok' : 'is-bad') + '">' + (ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(it.answer) + '</strong>') + '</p>';
     }
-    return '<section class="view" data-view="cloze">' + head + filter +
+    return '<section class="view" data-view="cloze">' + head + chips + filter +
       '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Cümle tamamlama' + (it.level ? ' · ' + esc(it.level) : '') + '</span><span class="q-count">' + (c.idx + 1) + ' / ' + c.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-      '<div class="quiz-card"><p class="q-word" style="font-size:1.1rem;line-height:1.5" lang="en">' + esc(it.sentence.replace('___', '_____')) + '</p></div>' +
+      '<div class="quiz-card"><p class="q-word" style="font-size:1.1rem;line-height:1.5" lang="' + lang + '">' + esc(it.sentence.replace('___', '_____')) + '</p></div>' +
       '<div class="options">' + opts + '</div>' + fb +
       (c.answered ? '<div class="btn-row btn-row-tight"><button class="btn btn-primary" type="button" data-act="cloze-next">' + (c.idx + 1 < c.total ? 'Sonraki' : 'Sonuç') + '</button></div>' : '') +
     '</section>';
   }
 
   function startGrammar(topicId) {
-    var topics = window.GRAMMAR_TOPICS || [];
+    var topics = contentTopics('grammar');
     var entered = state.view !== 'grammar';
     if (!topicId) topicId = state.grammar.topicId;
     if (!topicId && topics.length) topicId = topics[0].id;
     var topic = null;
     for (var i = 0; i < topics.length; i++) if (topics[i].id === topicId) topic = topics[i];
+    if (!topic && topics.length) topic = topics[0];
     if (!topic) { state.view = 'home'; render(); return; }
     var items = (topic.quiz || []).slice();
     state.grammar = { topicId: topic.id, idx: 0, score: 0, total: items.length, done: false, answered: false, chosen: null, items: items };
@@ -1762,13 +1893,16 @@
   }
 
   function grammarHTML() {
-    var topics = window.GRAMMAR_TOPICS || [];
+    var topics = contentTopics('grammar');
+    var lang = contentLang('grammar');
     var g = state.grammar;
     var totalQ = 0;
     topics.forEach(function (t) { totalQ += (t.quiz || []).length; });
-    var head = sectionHeaderHTML('grammar', 'Gramer', (topics.length ? topics.length + ' konu · ' + totalQ + ' soru' : 'Dilbilgisi') + ' · kural + mini test');
+    var sub = (LANGS[lang] || LANGS.en).label + ' · ' + (topics.length ? topics.length + ' konu · ' + totalQ + ' soru' : 'Dilbilgisi') + ' · kural + mini test';
+    var head = sectionHeaderHTML('grammar', 'Gramer', sub);
+    var chips = langChipsHTML('grammar-lang', 'grammar');
     if (!topics.length) {
-      return '<section class="view" data-view="grammar">' + head +
+      return '<section class="view" data-view="grammar">' + head + chips +
         '<div class="panel"><p class="panel-desc">Gramer konusu bulunamadı.</p></div></section>';
     }
     var topic = null;
@@ -1781,15 +1915,15 @@
     var rulePanel = '<div class="panel">' +
       '<div class="subject-head"><span class="subject-letter" aria-hidden="true">G</span><div><h3 class="panel-title">' + esc(topic.title) + '</h3><p class="panel-desc">' + esc(topic.level) + '</p></div></div>' +
       '<p class="grammar-rule">' + esc(topic.rule) + '</p>' +
-      '<ul class="grammar-examples">' + (topic.examples || []).map(function (e) { return '<li lang="en">' + esc(e) + '</li>'; }).join('') + '</ul>' +
+      '<ul class="grammar-examples">' + (topic.examples || []).map(function (e) { return '<li lang="' + lang + '">' + esc(e) + '</li>'; }).join('') + '</ul>' +
     '</div>';
     if (!g.items || !g.items.length) {
-      return '<section class="view" data-view="grammar">' + head + picker + rulePanel +
+      return '<section class="view" data-view="grammar">' + head + chips + picker + rulePanel +
         '<div class="panel"><p class="panel-desc">Bu konu için mini test henüz eklenmemiş.</p></div></section>';
     }
     if (g.done) {
       var pct = g.total ? Math.round((g.score / g.total) * 100) : 0;
-      return '<section class="view" data-view="grammar">' + head + picker + rulePanel +
+      return '<section class="view" data-view="grammar">' + head + chips + picker + rulePanel +
         '<article class="result"><div class="ring" style="--p:' + pct + '"><div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + g.score + '/' + g.total + '</div></div></div></div>' +
         '<h2 class="result-title">Mini test bitti</h2><p class="result-sub">' + esc(topic.title) + '</p>' +
         '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="grammar" data-topic="' + esc(topic.id) + '">Yeni Test</button><button class="btn btn-ghost" type="button" data-act="home">Ana Sayfa</button></div></article></section>';
@@ -1799,16 +1933,16 @@
     var opts = it.options.map(function (o) {
       var cls = 'option';
       if (g.answered) { if (o === it.answer) cls += ' is-correct'; else if (o === g.chosen) cls += ' is-wrong'; }
-      return '<button class="' + cls + '" type="button" data-act="grammar-answer" data-opt="' + esc(o) + '"' + (g.answered ? ' disabled' : '') + '><span class="opt-text" lang="en">' + esc(o) + '</span></button>';
+      return '<button class="' + cls + '" type="button" data-act="grammar-answer" data-opt="' + esc(o) + '"' + (g.answered ? ' disabled' : '') + '><span class="opt-text" lang="' + lang + '">' + esc(o) + '</span></button>';
     }).join('');
     var fb = '';
     if (g.answered) {
       var ok = g.chosen === it.answer;
       fb = '<p class="feedback ' + (ok ? 'is-ok' : 'is-bad') + '">' + (ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(it.answer) + '</strong>') + '</p>';
     }
-    return '<section class="view" data-view="grammar">' + head + picker + rulePanel +
+    return '<section class="view" data-view="grammar">' + head + chips + picker + rulePanel +
       '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Mini test · ' + esc(topic.title) + '</span><span class="q-count">' + (g.idx + 1) + ' / ' + g.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-      '<div class="quiz-card"><p class="q-word" style="font-size:1.05rem;line-height:1.5" lang="en">' + esc(it.q) + '</p></div>' +
+      '<div class="quiz-card"><p class="q-word" style="font-size:1.05rem;line-height:1.5" lang="' + lang + '">' + esc(it.q) + '</p></div>' +
       '<div class="options">' + opts + '</div>' + fb +
       (g.answered ? '<div class="btn-row btn-row-tight"><button class="btn btn-primary" type="button" data-act="grammar-next">' + (g.idx + 1 < g.total ? 'Sonraki' : 'Sonuç') + '</button></div>' : '') +
     '</section>';
@@ -1840,7 +1974,7 @@
     if (state.view === 'quiz' && state.quiz && !state.quiz.answered) {
       var q = currentQ();
       if (q) {
-        if ((q.qtype === 'write' || q.qtype === 'dictate') && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        if (core.isTypedQtype(q.qtype) && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
           var wi = document.getElementById('write-input');
           if (wi) wi.focus();
         }
@@ -2054,11 +2188,14 @@
   }
 
   function setLang(code) {
-    if (code !== 'en' && code !== 'de') return;
+    if (!LANGS[code]) return;
     state.lang = code;
     db.lastLang = code;
     saveDB();
-    render();
+    if (isLangDataLoaded(code)) { render(); return; }
+    loadLangData(code).then(function () {
+      if (state.lang === code) render();
+    });
   }
 
   function currentQ() {
@@ -2105,7 +2242,7 @@
         for (var k = 0; k < wrongList.length; k++) {
           if (wrongList[k].w === w && wrongList[k].levelId === levelId) dup = true;
         }
-        if (!dup) wrongList.push({ w: w, tr: entry.tr, p: entry.p, levelId: levelId });
+        if (!dup) wrongList.push({ w: w, tr: entry.tr, p: entry.p, py: entry.py, rom: entry.rom, levelId: levelId });
       }
     }
 
@@ -2113,6 +2250,77 @@
     db.daily.count = (db.daily.count || 0) + 1;
     db.days[today] = db.daily.count;
     saveDB();
+  }
+
+  /* Gramer, boşluk doldurma ve konuşma ilerlemesini kaydet */
+  function recordExtra(kind, key, ok) {
+    ensureDaily();
+    if (!db.extra || typeof db.extra !== 'object') db.extra = core.freshDB(todayStr()).extra;
+    var bucket = db.extra[kind];
+    if (!bucket) bucket = db.extra[kind] = { answered: 0, correct: 0 };
+    bucket.answered = (bucket.answered || 0) + 1;
+    if (ok) bucket.correct = (bucket.correct || 0) + 1;
+    var mapKey = kind === 'grammar' ? 'byTopic' : kind === 'cloze' ? 'byLevel' : null;
+    if (mapKey) {
+      if (!bucket[mapKey] || typeof bucket[mapKey] !== 'object') bucket[mapKey] = {};
+      var k = key || 'all';
+      if (!bucket[mapKey][k]) bucket[mapKey][k] = { answered: 0, correct: 0 };
+      bucket[mapKey][k].answered++;
+      if (ok) bucket[mapKey][k].correct++;
+    }
+    // Gramer ve boşluk soruları da günlük hedef sayacına eklenir.
+    db.daily.count = (db.daily.count || 0) + 1;
+    db.days[todayStr()] = db.daily.count;
+    saveDB();
+  }
+
+  function grammarTopicTitle(id) {
+    var all = (window.GRAMMAR_TOPICS || []).concat(window.GRAMMAR_TOPICS_DE || [], window.GRAMMAR_TOPICS_ZH || [], window.GRAMMAR_TOPICS_KO || []);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i].title + ' (' + all[i].level + ')';
+    return id;
+  }
+
+  function extraStatsHTML() {
+    var ex = db.extra || {};
+    var g = ex.grammar || { answered: 0, correct: 0, byTopic: {} };
+    var c = ex.cloze || { answered: 0, correct: 0, byLevel: {} };
+    var sp = ex.speaking || { scored: 0 };
+    if (!g.answered && !c.answered && !(sp.scored || 0)) {
+      return '<div class="panel"><h3 class="panel-title">Gramer, boşluk ve konuşma</h3>' +
+        '<p class="panel-note">Bu bölümlerde soru çözmeye başlayınca ilerlemen burada görünür.</p></div>';
+    }
+    function pctOf(b) { return b && b.answered ? Math.round((b.correct / b.answered) * 100) : null; }
+    var gPct = pctOf(g), cPct = pctOf(c);
+    var weakTopics = [];
+    Object.keys(g.byTopic || {}).forEach(function (id) {
+      var b = g.byTopic[id];
+      if (!b || !b.answered) return;
+      var bad = b.answered - (b.correct || 0);
+      if (bad > 0) weakTopics.push({ id: id, bad: bad, answered: b.answered, correct: b.correct || 0 });
+    });
+    weakTopics.sort(function (a, b) { return b.bad - a.bad || b.answered - a.answered; });
+    var levelRows = [];
+    Object.keys(c.byLevel || {}).forEach(function (lv) {
+      var b = c.byLevel[lv];
+      if (!b || !b.answered) return;
+      levelRows.push(lv + ': ' + b.answered + ' cümle · %' + pctOf(b) + ' doğru');
+    });
+    return '<div class="panel">' +
+      '<h3 class="panel-title">Gramer, boşluk ve konuşma</h3>' +
+      '<p class="panel-desc">Bu bölümlerde çözdüğün sorular günlük hedefe ve son 7 gün sayacına eklenir.</p>' +
+      '<ul class="stat-word-list">' +
+        '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Gramer</span><span class="w-tr">' + (g.answered ? g.answered + ' soru · %' + gPct + ' doğru' : 'Henüz çözülmedi') + '</span></span></li>' +
+        '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Boşluk Doldur</span><span class="w-tr">' + (c.answered ? c.answered + ' cümle · %' + cPct + ' doğru' : 'Henüz çözülmedi') + '</span></span></li>' +
+        (sp.scored ? '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Speaking</span><span class="w-tr">' + sp.scored + ' değerlendirme</span></span></li>' : '') +
+      '</ul>' +
+      (levelRows.length ? '<p class="panel-note">Boşluk doldurma seviyeleri: ' + esc(levelRows.join(' · ')) + '</p>' : '') +
+      (weakTopics.length
+        ? '<p class="panel-desc panel-desc-2">Zayıf gramer konuları</p><ul class="stat-word-list">' +
+          weakTopics.slice(0, 5).map(function (t) {
+            return '<li class="stat-word"><span class="stat-word-main"><span class="w-word">' + esc(grammarTopicTitle(t.id)) + '</span><span class="w-tr">' + t.answered + ' soru · %' + pctOf(t) + ' doğru</span></span></li>';
+          }).join('') + '</ul>'
+        : '') +
+    '</div>';
   }
 
   function recordAnswer(q, ok) {
@@ -2138,7 +2346,7 @@
     if (q.qtype === 'reverse') {
       return '<span lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</span>';
     }
-    if (q.qtype === 'dictate') {
+    if (q.qtype === 'dictate' || q.qtype === 'writeRev') {
       return '<span lang="' + levelById(q.levelId).lang + '">' + formatWord(q) + '</span> · ' + esc(q.tr);
     }
     return esc(q.tr);
@@ -2172,6 +2380,7 @@
       } else {
         fb.innerHTML = 'Yanlış. Doğru cevap: <strong>' + correctAnswerHTML(q) + '</strong>';
       }
+      fb.innerHTML += exampleHTML(q, levelById(q.levelId).lang);
     }
 
     updateQuizChrome(qz);
@@ -2186,7 +2395,7 @@
     if (!q) return;
     recordAnswer(q, false);
 
-    if (q.qtype === 'write' || q.qtype === 'dictate') {
+    if (core.isTypedQtype(q.qtype)) {
       var input = document.getElementById('write-input');
       if (input) { input.disabled = true; input.classList.add('is-wrong'); }
       var btn = app.querySelector('.write-btn');
@@ -2207,7 +2416,7 @@
     var fb = app.querySelector('.feedback');
     if (fb) {
       fb.className = 'feedback is-bad';
-      fb.innerHTML = 'Doğru cevap: <strong>' + correctAnswerHTML(q) + '</strong>';
+      fb.innerHTML = 'Doğru cevap: <strong>' + correctAnswerHTML(q) + '</strong>' + exampleHTML(q, levelById(q.levelId).lang);
     }
 
     updateQuizChrome(qz);
@@ -2219,12 +2428,12 @@
     var qz = state.quiz;
     if (!qz || qz.answered) return;
     var q = currentQ();
-    if (!q || (q.qtype !== 'write' && q.qtype !== 'dictate')) return;
+    if (!core.isTypedQtype(q.qtype)) return;
     var input = document.getElementById('write-input');
     var val = input ? input.value : '';
     if (!normTr(val).trim()) { if (input) input.focus(); return; }
 
-    var isDictate = q.qtype === 'dictate';
+    var isDictate = q.qtype === 'dictate' || q.qtype === 'writeRev';
     var given = isDictate ? normForeign(val) : normAnswer(val);
     var target = isDictate ? normForeign(cleanWord(q.w)) : normAnswer(q.tr);
     var typo = false;
@@ -2270,6 +2479,7 @@
         else fb.innerHTML = 'Yanlış. Doğru cevap: ' + ansHTML;
       } else if (ok) fb.innerHTML = typo ? 'Doğru! Küçük yazım hatası var, doğrusu: <strong>' + esc(q.tr) + '</strong>' : 'Doğru!';
       else fb.innerHTML = 'Yanlış. Doğru cevap: <strong>' + esc(q.tr) + '</strong>';
+      fb.innerHTML += exampleHTML(q, levelById(q.levelId).lang);
     }
 
     updateQuizChrome(qz);
@@ -2321,11 +2531,11 @@
     closeNav();
 
     if (act === 'speech-test') {
-      speak(state.lang === 'de' ? 'Guten Tag' : 'Hello', state.lang, true);
+      speak(state.lang === 'de' ? 'Guten Tag' : state.lang === 'zh' ? 'Nǐ hǎo' : state.lang === 'ko' ? '안녕하세요' : 'Hello', state.lang, true);
       return;
     }
     if (act === 'speak-en') {
-      speak(el.dataset.text || '', 'en', true);
+      speak(el.dataset.text || '', el.dataset.lang || 'en', true);
       return;
     }
     if (act === 'lang') { setLang(el.dataset.lang); return; }
@@ -2365,6 +2575,7 @@
     if (act === 'weak-run') { startLevelQuiz(langLevels(state.lang)[0].id, 'weak'); return; }
     if (act === 'speaking') {
       var enteredSpeaking = state.view !== 'speaking';
+      if (!state.speakingLang) state.speakingLang = LANGS[state.lang] ? state.lang : 'en';
       state.view = 'speaking';
       if (enteredSpeaking) {
         state.speaking.result = '';
@@ -2375,8 +2586,26 @@
       render();
       return;
     }
+    if (act === 'speaking-lang') {
+      state.speakingLang = LANGS[el.dataset.lang] ? el.dataset.lang : 'en';
+      state.speaking.topicId = null;
+      state.speaking.result = '';
+      state.speaking.text = '';
+      render();
+      return;
+    }
     if (act === 'speaking-mic') { toggleSpeakingMic(); return; }
-    if (act === 'grammar') { startGrammar(el.dataset.topic || null); return; }
+    if (act === 'grammar') {
+      if (!state.grammarLang) state.grammarLang = LANGS[state.lang] ? state.lang : 'en';
+      startGrammar(el.dataset.topic || null);
+      return;
+    }
+    if (act === 'grammar-lang') {
+      state.grammarLang = LANGS[el.dataset.lang] ? el.dataset.lang : 'en';
+      state.grammar = { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null };
+      startGrammar(null);
+      return;
+    }
     if (act === 'speaking-score') {
       var ta = document.getElementById('speaking-text');
       if (ta) state.speaking.text = ta.value;
@@ -2385,14 +2614,26 @@
       scoreSpeaking();
       return;
     }
-    if (act === 'cloze') { startCloze(); return; }
+    if (act === 'cloze') {
+      if (!state.clozeLang) state.clozeLang = LANGS[state.lang] ? state.lang : 'en';
+      startCloze();
+      return;
+    }
+    if (act === 'cloze-lang') {
+      state.clozeLang = LANGS[el.dataset.lang] ? el.dataset.lang : 'en';
+      state.clozeLevel = 'all';
+      startCloze('all');
+      return;
+    }
     if (act === 'cloze-level') { startCloze(el.dataset.level || 'all'); return; }
     if (act === 'grammar-answer') {
       var g = state.grammar;
       if (g.answered) return;
       g.chosen = el.dataset.opt;
       g.answered = true;
-      if (g.chosen === g.items[g.idx].answer) g.score++;
+      var gOk = g.chosen === g.items[g.idx].answer;
+      if (gOk) g.score++;
+      recordExtra('grammar', g.topicId, gOk);
       render();
       return;
     }
@@ -2410,7 +2651,9 @@
       if (c.answered) return;
       c.chosen = el.dataset.opt;
       c.answered = true;
-      if (c.chosen === c.items[c.idx].answer) c.score++;
+      var cOk = c.chosen === c.items[c.idx].answer;
+      if (cOk) c.score++;
+      recordExtra('cloze', c.items[c.idx].level, cOk);
       render();
       return;
     }
@@ -2602,7 +2845,7 @@
         qtype: qz.qtype,
         title: LANGS[qz.lang].label + ' · Yanlışlar',
         items: qz.wrongWords.map(function (x) {
-          return { e: { w: x.w, tr: x.tr, p: x.p }, levelId: x.levelId };
+          return { e: { w: x.w, tr: x.tr, p: x.p, py: x.py, rom: x.rom }, levelId: x.levelId };
         })
       });
       return;
@@ -2668,7 +2911,7 @@
     var q = currentQ();
     if (!q) return;
     if (!state.quiz.answered) {
-      if (q.qtype === 'write' || q.qtype === 'dictate') {
+      if (core.isTypedQtype(q.qtype)) {
         if (ev.key === 'Enter') { ev.preventDefault(); checkWrite(); }
         return;
       }
@@ -2727,9 +2970,11 @@
   applyTheme();
   applySize();
   if (canPersistStorage()) requestPersistence(true);
-  render();
-  handleLaunchAction();
-  checkReminder();
+  loadLangData(state.lang).then(function () {
+    render();
+    handleLaunchAction();
+    checkReminder();
+  });
   setInterval(checkReminder, 30000);
 
   document.addEventListener('visibilitychange', function () {

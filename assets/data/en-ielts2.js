@@ -570,4 +570,25 @@ VOCAB["en-ielts2"] = [
   { w: "variation", tr: "değişkenlik", p: "i" },
   { w: "viability", tr: "yaşayabilirlik", p: "i" },
   { w: "avant-garde", tr: "öncü", p: "s" },
+
+  /* IELTS yazma ve okumada sık geçen akademik kelimeler */
+  { w: "globalization", tr: "küreselleşme", p: "i" },
+  { w: "economic", tr: "ekonomik", p: "s" },
+  { w: "bully", tr: "zorba", p: "i" },
+  { w: "complicated", tr: "karmaşık", p: "s" },
+  { w: "assist", tr: "yardım etmek", p: "f" },
+  { w: "compute", tr: "hesaplamak", p: "f" },
+  { w: "enforce", tr: "zorla uygulamak", p: "f" },
+  { w: "parameter", tr: "parametre", p: "i" },
+  { w: "academy", tr: "akademi", p: "i" },
+  { w: "consequent", tr: "bunu izleyen", p: "s" },
+  { w: "partner", tr: "ortak", p: "i" },
+  { w: "interact", tr: "etkileşmek", p: "f" },
+  { w: "distinct", tr: "belirgin", p: "s" },
+  { w: "equate", tr: "eşitlemek", p: "f" },
+  { w: "series", tr: "seri", p: "i" },
+  { w: "parallel", tr: "paralel", p: "s" },
+  { w: "convene", tr: "toplanmak", p: "f" },
+  { w: "evaluate", tr: "değerlendirmek", p: "f" },
+  { w: "regulate", tr: "düzenlemek", p: "f" }
 ];

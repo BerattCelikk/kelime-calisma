@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Kelime — İngilizce & Almanca",
+  "name": "Kelime — İngilizce, Almanca, Çince & Korece",
   "short_name": "Kelime",
-  "description": "İngilizce (B1, B2, C1, C2, IELTS, IELTS+, iş İngilizcesi, eşdizimler, deyimsel fiiller, bağlantı kalıpları, deyimler) ve Almanca (A1, A2, B1, B2, C1, iş Almancası, önekli fiiller, günlük kalıplar) kelime çalışması: 4260 kelime, çoktan seçmeli test, yazarak ve dinleyerek çalışma, telaffuz, kelime listeleri ve cihazda ilerleme takibi.",
+  "description": "İngilizce (B1, B2, C1, C2, IELTS, IELTS+, iş İngilizcesi, eşdizimler, deyimsel fiiller, bağlantı kalıpları, deyimler), Almanca (A1, A2, B1, B2, C1, iş Almancası, önekli fiiller, günlük kalıplar) ve Çince (A1, A2, B1, B2, C1, iş Çincesi, fiil birleşimleri, günlük kalıplar) ve Korece (A1, A2, B1, B2, C1, iş Korecesi, fiil birleşimleri, günlük kalıplar) kelime çalışması: 8029 kelime, çoktan seçmeli test, yazarak ve dinleyerek çalışma, telaffuz, kelime listeleri ve cihazda ilerleme takibi.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",

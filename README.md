@@ -1,38 +1,42 @@
-# Kelime — İngilizce & Almanca Kelime Çalışması
+# Kelime — İngilizce, Almanca, Çince & Korece Kelime Çalışması
 
 Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Pages'te doğrudan çalışır; sunucu veya veritabanı gerekmez. İnternete bağlanmadan da açılabilir (service worker + tarayıcı kaydı).
 
 ## Özellikler
 
-- **İngilizce:** B1 (214 kelime), B2 (228 kelime), C1 (253 kelime), C2 (100 kelime), IELTS akademik (227 kelime), IELTS+ ileri akademik (568 kelime), iş İngilizcesi (106 kelime), eşdizimler (100 kelime), deyimsel fiiller (193), bağlantı kalıpları (74), deyimler (136)
-- **Almanca:** A1 (387 kelime), A2 (543 kelime), B1 (486 kelime), B2 (291 kelime), C1 (100 kelime), iş Almancası (100 kelime), önekli fiiller (52), günlük kalıplar (102) — isimler `der / die / das` artikeliyle ve renk kodlu
-- **Toplam:** 4260 kelime
+- **İngilizce:** B1 (214 kelime), B2 (228 kelime), C1 (253 kelime), C2 (100 kelime), IELTS akademik (227 kelime), IELTS+ ileri akademik (587 kelime), iş İngilizcesi (106 kelime), eşdizimler (100 kelime), deyimsel fiiller (193), bağlantı kalıpları (74), deyimler (136)
+- **Almanca:** A1 (387 kelime), A2 (543 kelime), B1 (694 kelime), B2 (291 kelime), C1 (314 kelime), iş Almancası (100 kelime), önekli fiiller (125), günlük kalıplar (102) — isimler `der / die / das` artikeliyle ve renk kodlu
+- **Çince:** A1 (347 kelime), A2 (277 kelime), B1 (311 kelime), B2 (348 kelime), C1 (142 kelime), iş Çincesi (128 kelime), fiil birleşimleri (104), günlük kalıplar (92) — pinyin (`py`) dahil ve kelime kartlarında gösterilir
+- **Korece:** A1 (239 kelime), A2 (200 kelime), B1 (319 kelime), B2 (255 kelime), C1 (158 kelime), iş Korecesi (142 kelime), fiil birleşimleri (112), günlük kalıplar (81) — romanizasyon (`rom`) dahil ve kelime kartlarında gösterilir
+- **Toplam:** 8029 kelime
 - **Soru türleri (ana sayfadan seçilir):**
   - **Anlamı seç:** Kelime görünür, Türkçe anlam için 4 şık.
   - **Ters çevir:** Türkçe anlam görünür, yabancı kelime için 4 şık.
   - **Yazarak:** Kelime görünür, Türkçe anlamı yazılır. Küçük/büyük harf, boşluk ve noktalama fark etmez. Tek harflik küçük yazım hatası da doğru sayılır ve doğrusu gösterilir. Parantezli açıklamalar ve virgülle ayrılmış eş anlamlılar da kabul edilir; çok uzun ifadeler yazarak sorulmaz.
+  - **Ters yazarak:** Türkçe anlam görünür, yabancı kelime yazılır. Küçük/büyük harf fark etmez. Tek harflik yazım hatası hoş görülür; Almanca isimlerde artikel yazılmasa da doğru sayılır. Çok uzun ifadeler bu türde sorulmaz.
   - **Dinleyerek:** Kelime sesli okunur, Türkçe anlamı seçilir (tarayıcı konuşma sentezi varsa).
   - **Dinleyip yaz:** Kelime sesli okunur, duyulan kelime yazılır. Küçük/büyük harf ve tek harflik yazım hatası hoş görülür. Almanca isimlerde artikel yazılmasa da doğru sayılır. (Tarayıcı konuşma sentezi varsa.)
-  - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir. Uzun ifadelerde yazarak/dinleyip yazarak yerine uygun tür seçilir.
-- **Günün kelimesi:** Ana sayfada seçili dilin tüm seviyelerinden o güne özel bir kelime, Türkçe anlamı ve telaffuzu görünür. Aynı gün içinde hep aynı kelime gelir.
+  - **Karışık türler:** Her soru bu türlerden rastgele biriyle gelir. Uzun ifadelerde yazarak/ters yazarak/dinleyip yazarak yerine uygun tür seçilir.
+  - **Örnek cümle:** Kayıtta `ex` alanı olan kelimelerde (şu an Almanca C1 ve Almanca önekli fiiller) kelime listesinde, cevaptan sonra ve kelime kartında örnek cümle görünür.
+- **Günün kelimesi:** Ana sayfada seçili dilin tüm seviyelerinden o güne özel bir kelime, Türkçe anlamı ve telaffuzu görünür. Kelimenin örnek cümlesi varsa o da gösterilir. Aynı gün içinde hep aynı kelime gelir.
 - **Karma Çalış:** Seçili dilin tüm seviyelerinden 15 soru
 - **Deneme sınavı:** Seçili dilin tüm seviyelerinden 20 soru, karışık türler, geçen süre sayaçlı. Sonuç ekranında puan, süre ve yanlışlar görünür.
 - **Kelime kartları:** 20 kartlık hızlı tekrar. Önce kelime görünür; “Cevabı Göster” deyince Türkçe anlamı açılır. “Biliyorum / Bilmiyorum” seçimi aralıklı tekrara işlenir.
 - **Aralıklı tekrar:** Doğru bilinen kelime 1, 3, 7, 14, 30, 60 gün aralıklarla tekrar takvimine girer. 3. kutuya ulaşan (3 kez doğru bilinen) kelime “öğrenildi” sayılır; aradaki kelimeler “öğreniliyor” olarak gösterilir. Zamanı gelen kelimeler seviye kartında “Tekrar zamanı” olarak görünür ve tura öncelikli girer.
 - **Günlük hedef:** Ayarlardan 10 / 20 / 30 / 50 soru/kart seçilir. Test soruları ve kelime kartları günlük sayaca eklenir. Ana sayfada ilerleme çubuğu gösterilir. Hedefe ulaşılan ardışık günler "günlük seri" olarak sayılır; istatistiklerde en uzun seri de görünür. Gece yarısı geçince sayaç otomatik olarak yeni güne sıfırlanır.
-- **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama (Türkçe karakterler sadeleştirilerek: `öğretmen` ↔ `ogretmen`) ve durum filtresiyle (Tümü / Yeni / Öğreniliyor / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar. Uzun listeler 60 kelimelik bölümlerle yüklenir; “Daha fazla göster” düğmesi sonraki bölümü açar.
+- **Kelime listesi:** Her seviyenin tüm kelimeleri, Türkçe anlamlarıyla, anlık arama (Türkçe karakterler sadeleştirilerek: `öğretmen` ↔ `ogretmen`; arama örnek cümlelerde de bakır) ve durum filtresiyle (Tümü / Yeni / Öğreniliyor / Öğrenilen / Yanlışlar / Favoriler). Satırdaki yıldız düğmesi kelimeyi favorilere ekler ya da çıkarır. Favori kelimeler varsa “Favorileri çalış” düğmesi çıkar. Uzun listeler 60 kelimelik bölümlerle yüklenir; “Daha fazla göster” düğmesi sonraki bölümü açar.
 - **Bilmiyorum:** Testte "Bilmiyorum, cevabı göster" düğmesi doğru cevabı gösterir ve kelimeyi tekrar listesine ekler.
-- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru/kart grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır. Yanlış bilinen kelime varsa aynı düğme ana sayfada da çıkar.
-- **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`). iOS'ta dinleme sorularının sesi için ilk dokunuş gerekebilir; Ayarlar → Ses bölümündeki “Sesi test et” düğmesi sesi açar.
+- **İstatistikler:** Öğrenilen yüzdesi, bugün tekrar edilecek kelime sayısı, doğru cevap oranı, son 7 günün soru/kart grafiği, zayıf ve güçlü kelimeler. “Zayıf kelimeleri çalış” düğmesi en çok yanlış yapılan kelimelerle tur başlatır. Yanlış bilinen kelime varsa aynı düğme ana sayfada da çıkar. Gramer, boşluk doldurma ve speaking ilerlemesi de kaydedilir: çözülen soru/cümle sayısı, doğru yüzdesi, boşluk doldurma seviyeleri ve zayıf gramer konuları istatistikte görünür. Gramer ve boşluk doldurma soruları günlük hedef sayacına eklenir.
+- **Telaffuz:** Kelime kartındaki hoparlör düğmesi ve listedeki satırlar kelimeyi sesli okur (İngilizce `en-US`, Almanca `de-DE`, Çince `zh-CN`, Korece `ko-KR`). iOS'ta dinleme sorularının sesi için ilk dokunuş gerekebilir; Ayarlar → Ses bölümündeki “Sesi test et” düğmesi sesi açar.
 - **Cihaz başına ilerleme:** Giriş ve hesap yoktur. İlerleme, aralıklı tekrar kayıtları, istatistikler, favoriler ve ayarlar her cihazın/tarayıcının kendi `localStorage` alanında tutulur; cihazlar birbirinin verisini görmez. Başka bir cihaza taşımak için yedek kullanılır.
-- **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir, panoya kopyalanır veya yapıştırılan metinden geri yüklenir. İçe aktarmadan önce yedekteki kelime sayısı ve tarih gösterilir. OpenAI API anahtarı yedeğe dahil edilmez; yalnızca cihazda kalır.
+- **Yedekleme:** Ayarlardan ilerleme JSON dosyası olarak indirilir, panoya kopyalanır veya yapıştırılan metinden geri yüklenir. İçe aktarmadan önce yedekteki kelime sayısı ve tarih gösterilir. Yedekte doğrulama kodu (hash) varsa veriyle karşılaştırılır; uyuşmuyorsa bozulma veya değişiklik uyarısı verilir, yüklemeye yine izin verilir. Son yedeğin kısaltılmış doğrulama kodu Ayarlar’daki Yedekleme bölümünde görünür. OpenAI API anahtarı yedeğe dahil edilmez; yalnızca cihazda kalır.
 - **Yedek hatırlatıcısı:** İlerleme varken yedek alınmadıysa veya son yedek 14 günü geçtiyse ana sayfada “Yedek zamanı” uyarısı çıkar; “Sonra” ile 7 gün ertelenebilir. Ayarlarda son yedek tarihi görünür.
 - **Telefona ekleme:** iPhone ve Android için ana ekrana ekleme adımları; Android’de tarayıcı izin verirse doğrudan “Uygulamayı yükle” düğmesi. Ana ekran uygulaması tam ekran ve çevrimdışı açılır. Manifest kısayolları: Karma Çalış, Kelime Kartları, Tekrar Zamanı.
 - **Tur içi tekrar:** Yanlış cevaplanan kelime aynı turun sonuna “Tekrar” etiketiyle eklenir ve bir kez daha sorulur (deneme sınavı hariç). Tur içinde tekrar edilip doğru bilinen kelime, sonuçtaki tekrar listesinden çıkar.
 - **Günlük seri ve hatırlatma:** Ana sayfada ve İstatistiklerde günlük hedef serisi görünür. Ayarlardan hatırlatma açılıp saat seçilebilir; o saatte günlük hedef tamamlanmadıysa uygulama içi uyarı ve izin verildiyse sistem bildirimi gösterilir. Hatırlatma yalnızca cihazda çalışır; arka planda kapalı uygulamaya zamanlanmış bildirim gönderilmez, en geç uygulamayı açtığında hatırlatılır.
-- **Gramer:** A1’den C2’ye seviye etiketli 22 konu (Verb to be, Present Simple, Past Continuous, Future Forms, Conditionals, Passive, Inversion, Participle Clauses vb.). Her konuda Türkçe kural anlatımı, İngilizce örnek cümleler ve 6 soruluk, cevap sonrası anında geri bildirim veren mini test bulunur (toplam 132 soru).
-- **Speaking:** Part 1, Part 2 ve Part 3 olarak gruplanmış 12 IELTS konuşma konusu. Sorular sesli okunabilir; cevap yazılabilir veya destekleyen tarayıcılarda mikrofonla İngilizce olarak dikte edilebilir. Ayarlarda OpenAI API anahtarı varsa cevap 0-9 bandında puanlanır ve Türkçe geri bildirim verilir.
-- **Boşluk Doldur:** A2, B1, B2 ve C1 seviyelerinde 102 cümle. Seviye filtresiyle (Tümü / A2 / B1 / B2 / C1) rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
+- **Gramer:** Bölümün üstündeki İngilizce / Almanca / Çince / Korece düğmeleriyle dil seçilir; bölüm açılırken ana sayfadaki dile göre başlar. İngilizce: A1’den C2’ye seviye etiketli 22 konu (Verb to be, Present Simple, Past Continuous, Future Forms, Conditionals, Passive, Inversion, Participle Clauses vb.). Almanca: B1’den C1’e 13 Almanca konu (Artikel, Nominativ/Akkusativ, Dativ, Genitiv, Präsens ve ayrılabilen fiiller, Perfekt, Modalverben, Satzstellung, Nebensätze, Adjektivdeklination, Konjunktiv II, Passiv, Konnektoren). Çince: B1’den C1’e 13 Çince konu (是 cümlesi ve 的 tamlaması, 有/在, soru kalıpları, 了/过, 着, 把, 被, karşılaştırma, 是…的, sonuç tamamlayıcıları, yön tamamlayıcıları, bağlaçlar ve ileri bağlaçlar). Korece: B1’den C1’e 13 Korece konu (temel cümle sırası ve ekler, 이에요/예요, yer ekleri, 하다 fiilleri ve olumsuzluk, geçmiş zaman ve bağlaçlar, nazik dil, karşılaştırma, neden-sonuç ve koşul, gelecek ve niyet, sıfat-fiiller, ileri kalıplar, dolaylı anlatım, resmî bağlaçlar). Her konuda Türkçe kural anlatımı, yabancı dilde örnek cümleler ve 6 soruluk, cevap sonrası anında geri bildirim veren mini test bulunur (İngilizce toplam 132 soru, Almanca toplam 78 Almanca soru, Çince toplam 78 Çince soru, Korece toplam 78 Korece soru).
+- **Speaking:** Part 1, Part 2 ve Part 3 olarak gruplanmış 37 IELTS konuşma konusu (Eylül–Aralık 2026'da adayların bildirdiği güncel konular dahil), Almanca B1-C1 için 12 Almanca konuşma konusu, Çince A1-C1 için 12 Çince konuşma konusu ve Korece A1-C1 için 12 Korece konuşma konusu. Dil, bölümün üstünden seçilir. Sorular sesli okunabilir; cevap yazılabilir veya destekleyen tarayıcılarda mikrofonla dikte edilebilir. Ayarlarda OpenAI API anahtarı varsa İngilizce cevap 0-9 bandında, Almanca cevap B1/B2/C1, Çince ve Korece cevap A1-C1 seviyesiyle puanlanır ve Türkçe geri bildirim verilir.
+- **Boşluk Doldur:** İngilizce A2, B1, B2 ve C1 seviyelerinde 102 cümle; Almanca B1, B2 ve C1 seviyelerinde 60 Almanca cümle; Çince B1, B2 ve C1 seviyelerinde 60 Çince cümle; Korece B1, B2 ve C1 seviyelerinde 60 Korece cümle. Dil (İngilizce / Almanca / Çince / Korece) ve seviye filtresiyle rastgele sıralanan 15 cümlelik tur; cümledeki boşluğa uygun kelimeyi 4 seçenek arasından seçme, anında geri bildirim ve tur sonunda puan.
 - **Bölüm geçişi:** Sol üstteki yeşil **K** düğmesine dokununca Kelime (K), Gramer (G), Speaking (S) ve Boşluk Doldur (B) arasında geçiş yapılan bölüm paneli açılır.
 - **Kalıcı depolama:** Ayarlardan tarayıcıdan kalıcı depolama istenir; durum “açık/kapalı” olarak gösterilir. Desteklenmeyen tarayıcılarda yedek almak önerilir.
 - **Güncelleme:** Yeni sürüm yayına girince uygulama bir sonraki açılışta kendini otomatik günceller. Ayarlar’daki **Güncelleme** bölümünden güncelleme elle denetlenebilir; yeni sürüm hazırsa “Güncelle” düğmesiyle hemen yenilenir.
@@ -113,6 +117,22 @@ Kelime dosyaları `assets/data/` klasöründedir:
 | `de-business.js` | İş Almancası |
 | `de-verbs.js` | Almanca önekli fiiller |
 | `de-phrases.js` | Almanca günlük kalıplar |
+| `zh-a1.js` | Çince A1 |
+| `zh-a2.js` | Çince A2 |
+| `zh-b1.js` | Çince B1 |
+| `zh-b2.js` | Çince B2 |
+| `zh-c1.js` | Çince C1 |
+| `zh-business.js` | İş Çincesi |
+| `zh-verbs.js` | Çince fiil birleşimleri (sonuç ve yön tamamlayıcıları) |
+| `zh-phrases.js` | Çince günlük kalıplar |
+| `ko-a1.js` | Korece A1 |
+| `ko-a2.js` | Korece A2 |
+| `ko-b1.js` | Korece B1 |
+| `ko-b2.js` | Korece B2 |
+| `ko-c1.js` | Korece C1 |
+| `ko-business.js` | İş Korecesi |
+| `ko-verbs.js` | Korece fiil birleşimleri |
+| `ko-phrases.js` | Korece günlük kalıplar |
 
 Her satır bir kelimedir:
 
@@ -120,15 +140,20 @@ Her satır bir kelimedir:
 { w: "abandon", tr: "terk etmek", p: "f" },
 ```
 
-- `w`: kelime (Almanca isimlerde artikel dahil: `"die Zeit"`)
+- `w`: kelime (Almanca isimlerde artikel dahil: `"die Zeit"`; Çince dosyalarda karakterler: `"时间"`; Korece dosyalarda Hangul: `"시간"`)
+- `py`: Çince dosyalarda pinyin (ör. `"shíjiān"`). Zorunludur; `check-vocab.mjs` ve testler denetler.
+- `rom`: Korece dosyalarda romanizasyon (ör. `"sigan"`). Zorunludur; yalnızca küçük Latin harfleri, rakam, boşluk ve `?-!.,/` işaretlerini içerebilir; `check-vocab.mjs` ve testler denetler.
 - `tr`: Türkçe karşılık. Aynı seviyede her anlam farklı olmalı; yoksa 4 şıklı soruda iki doğru cevap görünebilir. `check-vocab.mjs` bunu denetler.
-- `p`: kelime türü — `f` fiil, `i` isim, `s` sıfat, `z` zarf. Deyim ve kalıp dosyaları (`en-idioms`, `de-phrases`) dışında zorunludur; Almanca isimler `der / die / das` artikelini içerir.
+- `p`: kelime türü — `f` fiil, `i` isim, `s` sıfat, `z` zarf; Çince ek türler: `d` kalıp/ifade, `l` bağlaç/edat, `m` ölçü sözcüğü. Deyim ve kalıp dosyaları (`en-idioms`, `de-phrases`) dışında zorunludur; Almanca isimler `der / die / das` artikelini içerir.
+- `ex` (isteğe bağlı): örnek cümle. Boş olamaz; `check-vocab.mjs` denetler. Şu an Almanca C1 (`de-c1.js`) ve Almanca önekli fiiller (`de-verbs.js`) dosyalarında doludur.
 
-Yeni bir seviye eklemek için `assets/data/` altına dosyayı koyun, `index.html` içe aktarmalarına ekleyin ve `assets/js/app.js` içindeki `LEVELS` listesine satır ekleyin. `sw.js` içindeki listede de dosyayı ekleyin ve sürümü artırın.
+Veri dosyaları tembel yüklenir: açılışta yalnızca etkin dilin dosyaları yüklenir (`assets/js/app.js` içindeki `DATA_FILES` listesi), dil değiştirilince diğer dilin dosyaları gelir. Çevrimdışı önbellek (`sw.js`) tüm dosyaları yine saklar.
+
+Yeni bir seviye eklemek için `assets/data/` altına dosyayı koyun, `assets/js/app.js` içindeki `LEVELS` ve `DATA_FILES` listelerine satır ekleyin. `sw.js` içindeki listede de dosyayı ekleyin ve sürümü artırın.
 
 ## Veri kaynakları
 
-Kelimeler ve anlamlar; Oxford 5000 (B2/C1), Coxhead Akademik Kelime Listesi (IELTS ve IELTS+), Goethe-Institut A1/A2/B1 kelime listeleri ve IELTS akademik konu başlıkları (çevre, eğitim, sağlık, teknoloji, ekonomi, şehir) esas alınarak derlenmiştir. Türkçe karşılıklar tek tek elden yazılmıştır.
+Kelimeler ve anlamlar; Oxford 5000 (B2/C1), Coxhead Akademik Kelime Listesi (IELTS ve IELTS+), Goethe-Institut A1/A2/B1 kelime listeleri, Çince için HSK seviye kelime listeleri (A1-C1 kapsamı), Korece için TOPIK seviye kelime listeleri (A1-C1 kapsamı) ve IELTS akademik konu başlıkları (çevre, eğitim, sağlık, teknoloji, ekonomi, şehir) esas alınarak derlenmiştir. Türkçe karşılıklar tek tek elden yazılmıştır.
 
 ## Klasör yapısı
 
@@ -154,9 +179,18 @@ assets/
   css/style.css
   js/core.js           DOM'dan bağımsız saf yardımcılar
   js/app.js
-  js/grammar-topics.js gramer konuları ve mini testler
+  js/grammar-topics.js gramer konuları ve mini testler (İngilizce)
+  js/grammar-topics-de.js Almanca gramer konuları ve mini testler (B1-C1)
+  js/grammar-topics-zh.js Çince gramer konuları ve mini testler (B1-C1)
+  js/grammar-topics-ko.js Korece gramer konuları ve mini testler (B1-C1)
   js/speaking-topics.js IELTS Speaking konuları
-  js/cloze-questions.js boşluk doldurma soruları
+  js/speaking-topics-de.js Almanca konuşma konuları (B1-C1)
+  js/speaking-topics-zh.js Çince konuşma konuları (B1-C1)
+  js/speaking-topics-ko.js Korece konuşma konuları (B1-C1)
+  js/cloze-questions.js boşluk doldurma soruları (İngilizce)
+  js/cloze-questions-de.js Almanca boşluk doldurma soruları (B1-C1)
+  js/cloze-questions-zh.js Çince boşluk doldurma soruları (B1-C1)
+  js/cloze-questions-ko.js Korece boşluk doldurma soruları (B1-C1)
   data/*.js
   icon.svg, icon-192.png, icon-512.png, icon-180.png, icon-maskable-512.png
 ```

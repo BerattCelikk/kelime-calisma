@@ -10,6 +10,7 @@
     choice: true,
     reverse: true,
     write: true,
+    writeRev: true,
     listen: true,
     dictate: true,
     mixed: true
@@ -100,7 +101,7 @@
   }
 
   function isTypedQtype(qtype) {
-    return qtype === 'write' || qtype === 'dictate';
+    return qtype === 'write' || qtype === 'writeRev' || qtype === 'dictate';
   }
 
   function resolveQtype(entry, qtype, canSpeak) {
@@ -111,9 +112,9 @@
   }
 
   function mixedQtypes(entry, canSpeak) {
-    var list = ['choice', 'reverse', 'write', 'listen', 'dictate'];
+    var list = ['choice', 'reverse', 'write', 'writeRev', 'listen', 'dictate'];
     if (!canSpeak) list = list.filter(function (k) { return k !== 'listen' && k !== 'dictate'; });
-    if (!isTypedSafe(entry)) list = list.filter(function (k) { return k !== 'write' && k !== 'dictate'; });
+    if (!isTypedSafe(entry)) list = list.filter(function (k) { return !isTypedQtype(k); });
     return list;
   }
 
@@ -148,7 +149,8 @@
       daily: { date: today, count: 0 },
       days: {},
       lastLang: 'en',
-      settings: { goal: 20, qtype: 'choice', theme: 'system', rate: 'normal', size: 'normal', openaiKey: '', reminder: false, reminderTime: '20:00' }
+      settings: { goal: 20, qtype: 'choice', theme: 'system', rate: 'normal', size: 'normal', openaiKey: '', reminder: false, reminderTime: '20:00' },
+      extra: { grammar: { answered: 0, correct: 0, byTopic: {} }, cloze: { answered: 0, correct: 0, byLevel: {} }, speaking: { scored: 0 } }
     };
   }
 
@@ -177,7 +179,7 @@
       d.days[d.daily.date] = d.daily.count;
     }
     if (d.daily.date !== today) d.daily = { date: today, count: 0 };
-    if (d.lastLang !== 'de') d.lastLang = 'en';
+    if (d.lastLang !== 'en' && d.lastLang !== 'de' && d.lastLang !== 'zh' && d.lastLang !== 'ko') d.lastLang = 'en';
     if (!d.settings || typeof d.settings !== 'object') d.settings = {};
     if (typeof d.settings.goal !== 'number' || !(d.settings.goal >= 1)) d.settings.goal = 20;
     if (d.settings.goal > 500) d.settings.goal = 500;
@@ -188,6 +190,25 @@
     if (typeof d.settings.openaiKey !== 'string') d.settings.openaiKey = '';
     if (typeof d.settings.reminder !== 'boolean') d.settings.reminder = false;
     if (typeof d.settings.reminderTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.settings.reminderTime)) d.settings.reminderTime = '20:00';
+    if (!d.extra || typeof d.extra !== 'object') d.extra = {};
+    ['grammar', 'cloze'].forEach(function (kind) {
+      var b = d.extra[kind];
+      if (!b || typeof b !== 'object') b = d.extra[kind] = {};
+      if (typeof b.answered !== 'number' || !(b.answered >= 0)) b.answered = 0;
+      if (typeof b.correct !== 'number' || !(b.correct >= 0)) b.correct = 0;
+      if (b.correct > b.answered) b.correct = b.answered;
+      var mapKey = kind === 'grammar' ? 'byTopic' : 'byLevel';
+      if (!b[mapKey] || typeof b[mapKey] !== 'object') b[mapKey] = {};
+      Object.keys(b[mapKey]).forEach(function (k) {
+        var row = b[mapKey][k];
+        if (!row || typeof row !== 'object') { b[mapKey][k] = { answered: 0, correct: 0 }; return; }
+        if (typeof row.answered !== 'number' || !(row.answered >= 0)) row.answered = 0;
+        if (typeof row.correct !== 'number' || !(row.correct >= 0)) row.correct = 0;
+        if (row.correct > row.answered) row.correct = row.answered;
+      });
+    });
+    if (!d.extra.speaking || typeof d.extra.speaking !== 'object') d.extra.speaking = { scored: 0 };
+    if (typeof d.extra.speaking.scored !== 'number' || !(d.extra.speaking.scored >= 0)) d.extra.speaking.scored = 0;
     d.v = 2;
     return d;
   }
@@ -346,6 +367,9 @@
   function makeQuestion(entry, pool, levelId, qtype, canSpeak, shuffleFn) {
     qtype = resolveQtype(entry, qtype, canSpeak);
     var q = { levelId: levelId, w: entry.w, tr: entry.tr, p: entry.p, qtype: qtype };
+    if (entry.ex) q.ex = entry.ex;
+    if (entry.py) q.py = entry.py;
+    if (entry.rom) q.rom = entry.rom;
 
     if (isTypedQtype(qtype)) return q;
 

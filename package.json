@@ -2,7 +2,7 @@
   "name": "kelime-calisma",
   "private": true,
   "version": "1.0.0",
-  "description": "Telefonda İngilizce ve Almanca kelime çalışma PWA'sı",
+  "description": "Telefonda İngilizce, Almanca, Çince ve Korece kelime çalışma PWA'sı",
   "scripts": {
     "check": "node tools/check-vocab.mjs && node tools/check-content.mjs && node tools/verify-meta.mjs && node --check assets/js/core.js && node --check assets/js/app.js && node --check sw.js",
     "test": "node --test tests/*.test.mjs",
