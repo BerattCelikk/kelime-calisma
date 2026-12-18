@@ -165,8 +165,18 @@ test('normalizeDB ekstra ilerleme alanını onarır', () => {
 
   const kept = core.normalizeDB({ extra: { grammar: { answered: 4, correct: 3, byTopic: { a: { answered: 1, correct: 1 } } } } }, '2026-12-15');
   assert.equal(kept.extra.grammar.correct, 3);
+  assert.deepEqual(kept.extra.grammar.byTopic.a, { answered: 1, correct: 1 });
   assert.equal(kept.extra.cloze.answered, 0);
   assert.equal(kept.extra.speaking.scored, 0);
+
+  const lesson = core.normalizeDB({ extra: { grammar: { byTopic: {
+    'g-to-be': { answered: 6, correct: 5, card: 4, read: true },
+    'g-present': { answered: 0, correct: 0, card: -2, read: 'yes' },
+    'g-past': { answered: 0, correct: 0, card: 2.5, read: 1 }
+  } } } }, '2026-12-15');
+  assert.deepEqual(lesson.extra.grammar.byTopic['g-to-be'], { answered: 6, correct: 5, card: 4, read: true });
+  assert.deepEqual(lesson.extra.grammar.byTopic['g-present'], { answered: 0, correct: 0, card: 0, read: false });
+  assert.deepEqual(lesson.extra.grammar.byTopic['g-past'], { answered: 0, correct: 0, card: 0, read: false });
 });
 
 test('grammarLessonCards kural ve örnekleri kaydırmalı kartlara böler', () => {

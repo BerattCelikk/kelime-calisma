@@ -785,6 +785,7 @@
     var goalDone = today >= goal;
     var streak = streakInfo();
     var weakCount = weakItems(lang).length;
+    var lessonStats = grammarLessonStats();
 
     var qtype = db.settings.qtype;
     var qtypeRow = Object.keys(QTYPES).filter(function (k) {
@@ -800,6 +801,7 @@
       '<div class="stats">' +
         '<div class="stat"><div class="stat-num">' + today + '</div><div class="stat-lab">Bugün çözülen soru / kart</div></div>' +
         '<div class="stat"><div class="stat-num">' + known + '<span class="stat-of"> / ' + total + '</span></div><div class="stat-lab">' + LANGS[lang].label + ' · öğrenilen kelime</div></div>' +
+        '<div class="stat stat-wide"><div class="stat-num">' + lessonStats.read + '<span class="stat-of"> / ' + lessonStats.total + '</span></div><div class="stat-lab">okunan gramer dersi</div></div>' +
       '</div>' +
       '<div class="goal-box' + (goalDone ? ' is-done' : '') + '">' +
         '<div class="goal-top"><span class="goal-lab">Günlük hedef' + (streak.cur > 0 ? ' · ' + streak.cur + ' günlük seri' : '') + '</span><span class="goal-num">' + today + ' / ' + goal + (goalDone ? ' · Tamam ✓' : '') + '</span></div>' +
@@ -1903,6 +1905,53 @@
     return core.grammarLessonCards(topic, explicit);
   }
 
+  function grammarTopicProgress(id) {
+    var by = db.extra && db.extra.grammar && db.extra.grammar.byTopic;
+    var row = by && by[id];
+    return row && typeof row === 'object' ? row : null;
+  }
+
+  function ensureGrammarTopicProgress(id) {
+    if (!db.extra || typeof db.extra !== 'object') db.extra = core.freshDB(todayStr()).extra;
+    if (!db.extra.grammar || typeof db.extra.grammar !== 'object') db.extra.grammar = { answered: 0, correct: 0, byTopic: {} };
+    var g = db.extra.grammar;
+    if (!g.byTopic || typeof g.byTopic !== 'object') g.byTopic = {};
+    var row = g.byTopic[id];
+    if (!row || typeof row !== 'object') row = g.byTopic[id] = {};
+    if (typeof row.answered !== 'number' || !(row.answered >= 0)) row.answered = 0;
+    if (typeof row.correct !== 'number' || !(row.correct >= 0)) row.correct = 0;
+    if (row.correct > row.answered) row.correct = row.answered;
+    if (typeof row.card !== 'number' || !(row.card >= 0) || Math.floor(row.card) !== row.card) row.card = 0;
+    if (typeof row.read !== 'boolean') row.read = false;
+    return row;
+  }
+
+  function saveGrammarLessonCard(id, cardIdx, total) {
+    if (!id) return;
+    var row = ensureGrammarTopicProgress(id);
+    var max = Math.max(0, (total || 1) - 1);
+    var idx = Math.max(0, Math.min(cardIdx || 0, max));
+    var changed = false;
+    if (row.card !== idx) { row.card = idx; changed = true; }
+    if (total && idx >= max && !row.read) { row.read = true; changed = true; }
+    if (changed) saveDB();
+  }
+
+  function grammarLessonStats() {
+    var lists = [window.GRAMMAR_TOPICS, window.GRAMMAR_TOPICS_DE, window.GRAMMAR_TOPICS_ZH, window.GRAMMAR_TOPICS_KO];
+    var by = db.extra && db.extra.grammar && db.extra.grammar.byTopic;
+    var total = 0, read = 0;
+    lists.forEach(function (list) {
+      (Array.isArray(list) ? list : []).forEach(function (t) {
+        if (!t || !t.id) return;
+        total++;
+        var row = by && by[t.id];
+        if (row && row.read) read++;
+      });
+    });
+    return { read: read, total: total };
+  }
+
   function showGrammarTopics() {
     var entered = state.view !== 'grammar';
     state.grammar = emptyGrammar('topics', null);
@@ -1924,10 +1973,19 @@
       return;
     }
     var items = (topic.quiz || []).slice();
+    var phase = mode === 'quiz' ? 'quiz' : 'lesson';
+    var startCard = 0;
+    if (phase === 'lesson') {
+      var saved = grammarTopicProgress(topic.id);
+      var totalCards = grammarLessonCards(topic).length;
+      if (saved && typeof saved.card === 'number' && totalCards > 0) {
+        startCard = Math.max(0, Math.min(saved.card, totalCards - 1));
+      }
+    }
     state.grammar = {
       topicId: topic.id,
-      phase: mode === 'quiz' ? 'quiz' : 'lesson',
-      card: 0,
+      phase: phase,
+      card: startCard,
       idx: 0,
       score: 0,
       total: items.length,
@@ -1970,6 +2028,16 @@
     startGrammar(id, 'lesson');
   }
 
+  function startGrammarRestart(topicId) {
+    var id = topicId || state.grammar.topicId;
+    var topic = id ? findGrammarTopic(id) : null;
+    if (!topic) { showGrammarTopics(); return; }
+    var row = ensureGrammarTopicProgress(topic.id);
+    row.card = 0;
+    saveDB();
+    startGrammar(topic.id, 'lesson');
+  }
+
   function grammarTopicBarHTML(topic, showLessonBtn) {
     return '<div class="grammar-topic-bar">' +
       '<button class="back-btn" type="button" data-act="grammar-topics" aria-label="Gramer konularına dön">' + ICON_BACK + '</button>' +
@@ -1987,10 +2055,17 @@
       var progress = st && st.answered
         ? '%' + Math.round((st.correct / st.answered) * 100) + ' doğru · ' + st.answered + ' soru'
         : 'Henüz çözülmedi';
+      var read = !!(st && st.read);
+      var hasCard = st && typeof st.card === 'number';
+      var cardNo = hasCard ? Math.max(0, Math.min(st.card, Math.max(0, cardCount - 1))) + 1 : 0;
+      var lessonLabel = read ? 'Ders okundu ✓' : hasCard ? cardNo + '/' + cardCount + ' kart' : 'Ders henüz okunmadı';
       return '<button class="grammar-topic-card" type="button" data-act="grammar" data-topic="' + esc(t.id) + '">' +
         '<span class="gt-top"><span class="gt-level">' + esc(t.level) + '</span><span class="gt-meta">' + cardCount + ' kart · ' + qn + ' soru</span></span>' +
         '<strong class="gt-title">' + esc(t.title) + '</strong>' +
-        '<span class="gt-progress' + (st && st.answered ? ' has-progress' : '') + '">' + esc(progress) + '</span>' +
+        '<span class="gt-status">' +
+          '<span class="gt-lesson-state' + (read ? ' is-read' : '') + '">' + esc(lessonLabel) + '</span>' +
+          '<span class="gt-progress' + (st && st.answered ? ' has-progress' : '') + '">' + esc(progress) + '</span>' +
+        '</span>' +
         '<span class="gt-arrow" aria-hidden="true">›</span>' +
       '</button>';
     }).join('');
@@ -2026,6 +2101,7 @@
           '<p class="lesson-body">' + esc(c.body) + '</p>' +
           '<div class="lesson-ready-actions">' +
             (qn ? '<button class="btn btn-primary" type="button" data-act="grammar-quiz">Mini Teste Başla</button>' : '') +
+            '<button class="btn btn-ghost" type="button" data-act="grammar-restart">Baştan Oku</button>' +
             '<button class="btn btn-ghost" type="button" data-act="grammar-topics">Konulara Dön</button>' +
           '</div>';
       } else if (c.kind === 'example') {
@@ -2076,6 +2152,7 @@
 
   function updateLessonNavUI(track, idx, total) {
     state.grammar.card = idx;
+    saveGrammarLessonCard(state.grammar.topicId, idx, total);
     var count = document.getElementById('lesson-count');
     if (count) count.textContent = (idx + 1) + ' / ' + total;
     var root = track.parentNode;
@@ -2542,9 +2619,11 @@
     var g = ex.grammar || { answered: 0, correct: 0, byTopic: {} };
     var c = ex.cloze || { answered: 0, correct: 0, byLevel: {} };
     var sp = ex.speaking || { scored: 0 };
-    if (!g.answered && !c.answered && !(sp.scored || 0)) {
+    var lessonStats = grammarLessonStats();
+    var lessonLine = lessonStats.read + ' / ' + lessonStats.total + ' ders okundu';
+    if (!g.answered && !c.answered && !(sp.scored || 0) && !lessonStats.read) {
       return '<div class="panel"><h3 class="panel-title">Gramer, boşluk ve konuşma</h3>' +
-        '<p class="panel-note">Bu bölümlerde soru çözmeye başlayınca ilerlemen burada görünür.</p></div>';
+        '<p class="panel-note">Bu bölümlerde ders okumaya veya soru çözmeye başlayınca ilerlemen burada görünür.</p></div>';
     }
     function pctOf(b) { return b && b.answered ? Math.round((b.correct / b.answered) * 100) : null; }
     var gPct = pctOf(g), cPct = pctOf(c);
@@ -2566,7 +2645,7 @@
       '<h3 class="panel-title">Gramer, boşluk ve konuşma</h3>' +
       '<p class="panel-desc">Bu bölümlerde çözdüğün sorular günlük hedefe ve son 7 gün sayacına eklenir.</p>' +
       '<ul class="stat-word-list">' +
-        '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Gramer</span><span class="w-tr">' + (g.answered ? g.answered + ' soru · %' + gPct + ' doğru' : 'Henüz çözülmedi') + '</span></span></li>' +
+        '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Gramer</span><span class="w-tr">' + (g.answered ? g.answered + ' soru · %' + gPct + ' doğru · ' : 'Henüz soru çözülmedi · ') + lessonLine + '</span></span></li>' +
         '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Boşluk Doldur</span><span class="w-tr">' + (c.answered ? c.answered + ' cümle · %' + cPct + ' doğru' : 'Henüz çözülmedi') + '</span></span></li>' +
         (sp.scored ? '<li class="stat-word"><span class="stat-word-main"><span class="w-word">Speaking</span><span class="w-tr">' + sp.scored + ' değerlendirme</span></span></li>' : '') +
       '</ul>' +
@@ -2869,6 +2948,7 @@
     if (act === 'grammar-card-prev') { lessonStep(-1); return; }
     if (act === 'grammar-card-next') { lessonStep(1); return; }
     if (act === 'grammar-card-jump') { lessonGoTo(parseInt(el.dataset.index, 10) || 0); return; }
+    if (act === 'grammar-restart') { startGrammarRestart(el.dataset.topic || null); return; }
     if (act === 'speaking-score') {
       var ta = document.getElementById('speaking-text');
       if (ta) state.speaking.text = ta.value;

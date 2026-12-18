@@ -205,6 +205,10 @@
         if (typeof row.answered !== 'number' || !(row.answered >= 0)) row.answered = 0;
         if (typeof row.correct !== 'number' || !(row.correct >= 0)) row.correct = 0;
         if (row.correct > row.answered) row.correct = row.answered;
+        if (kind === 'grammar') {
+          if ('card' in row && (typeof row.card !== 'number' || !(row.card >= 0) || Math.floor(row.card) !== row.card)) row.card = 0;
+          if ('read' in row && typeof row.read !== 'boolean') row.read = false;
+        }
       });
     });
     if (!d.extra.speaking || typeof d.extra.speaking !== 'object') d.extra.speaking = { scored: 0 };
