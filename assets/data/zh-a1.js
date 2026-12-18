@@ -3,16 +3,16 @@
 window.VOCAB = window.VOCAB || {};
 VOCAB["zh-a1"] = [
   /* Selamlaşma ve temel ifadeler */
-  { w: "你好", py: "nǐ hǎo", tr: "merhaba (selamlaşma)", p: "d" },
-  { w: "您好", py: "nín hǎo", tr: "merhaba (saygılı)", p: "d" },
-  { w: "早上好", py: "zǎoshang hǎo", tr: "günaydın", p: "d" },
-  { w: "晚上好", py: "wǎnshang hǎo", tr: "iyi akşamlar", p: "d" },
-  { w: "晚安", py: "wǎn'ān", tr: "iyi geceler", p: "d" },
-  { w: "谢谢", py: "xièxie", tr: "teşekkür ederim", p: "d" },
-  { w: "不客气", py: "bù kèqi", tr: "rica ederim", p: "d" },
-  { w: "对不起", py: "duìbuqǐ", tr: "özür dilerim", p: "d" },
-  { w: "没关系", py: "méi guānxi", tr: "sorun değil", p: "d" },
-  { w: "再见", py: "zàijiàn", tr: "hoşça kal", p: "d" },
+  { w: "你好", py: "nǐ hǎo", tr: "merhaba (selamlaşma)", p: "d", ex: "你好！很高兴认识你。" },
+  { w: "您好", py: "nín hǎo", tr: "merhaba (saygılı)", p: "d", ex: "您好，请问洗手间在哪儿？" },
+  { w: "早上好", py: "zǎoshang hǎo", tr: "günaydın", p: "d", ex: "早上好，你吃早饭了吗？" },
+  { w: "晚上好", py: "wǎnshang hǎo", tr: "iyi akşamlar", p: "d", ex: "晚上好，今天过得怎么样？" },
+  { w: "晚安", py: "wǎn'ān", tr: "iyi geceler", p: "d", ex: "我要睡觉了，晚安。" },
+  { w: "谢谢", py: "xièxie", tr: "teşekkür ederim", p: "d", ex: "谢谢你的帮助。" },
+  { w: "不客气", py: "bù kèqi", tr: "rica ederim", p: "d", ex: "不客气，这是我应该做的。" },
+  { w: "对不起", py: "duìbuqǐ", tr: "özür dilerim", p: "d", ex: "对不起，我来晚了。" },
+  { w: "没关系", py: "méi guānxi", tr: "sorun değil", p: "d", ex: "没关系，我们下次再去。" },
+  { w: "再见", py: "zàijiàn", tr: "hoşça kal", p: "d", ex: "再见，明天见。" },
   { w: "请", py: "qǐng", tr: "lütfen", p: "l" },
 
   /* Temel fiiller, zarflar, edatlar */

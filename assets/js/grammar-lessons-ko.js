@@ -546,3 +546,171 @@ window.GRAMMAR_LESSONS["ko-formal-connectors"] = [
     examples: []
   }
 ];
+
+window.GRAMMAR_LESSONS["ko-a1-pronouns"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Korecede ben, sen, bu, şu",
+    body: "Korecede zamirler Türkçedekine benzer ama nazik ve samimi dilde farklı biçimler alır. Yeni tanıştığın kişilere karşı 저 (ben) ve 제 (benim) kullanılır; arkadaşlar arasında 나 ve 내 kullanılır. Bu ayrım Korecede nezaketin önemli bir parçasıdır.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Kişi zamirleri ve işaret kelimeleri",
+    body: "Kişi zamirleri:\n• 저 = ben (nazik), 나 = ben (samimi)\n• 너 = sen (samimi)\n• 그 = o (erkek), 그녀 = o (kadın)\n• 우리 = biz\n\nİşaret kelimeleri:\n• 이 = bu (yakın): 이 책 = bu kitap\n• 그 = o (orta): 그 사람 = o kişi\n• 저 = şu (uzak): 저 집 = şu ev\n\nTek başına kullanınca 것 eklenir: 이것 (bu şey), 그것 (o şey), 저것 (şu şey).\n\nSahiplik eki 의’dir; günlük dilde 저의 → 제, 나의 → 내 olur.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede kişi zamiri, işaret kelimesi ve sahiplik eki kullanılıyor.",
+    examples: [
+      { text: "저는 학생이에요.", tr: "Jeoneun haksaengieyo. — Ben öğrenciyim.", note: "저 + 는 = ben (konu ekiyle)." },
+      { text: "이 책은 제 거예요.", tr: "I chaekeun je geoyeyo. — Bu kitap benim.", note: "제 거예요 = benim şeyim." },
+      { text: "그 사람은 제 친구예요.", tr: "Geu sarameun je chinguyeyo. — O kişi benim arkadaşım.", note: "그 = o (orta mesafe)." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• Yeni biriyle konuşurken 나 değil 저 kullan; 나 samimi arkadaşlar arasındadır.\n• 이, 그, 저 isimden önce gelir; tek başına “şey” için 것 eklenir: 이 책 / 이것.\n• 제, 내 sahiplik bildirir; 저는 “ben” demektir, karıştırma.\n• 그녀 yazılı dilde daha yaygındır; konuşmada çoğunlukla 그 사람 veya kişinin adı kullanılır.\n• 의 günlük konuşmada çoğu zaman söylenmez; 제 책 doğal biçimdir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• 저/나 = ben; 제/내 = benim.\n• 너 = sen; 우리 = biz.\n• 이 bu, 그 o, 저 şu.\n• Tek başına: 이것, 그것, 저것.\n• Sahiplik eki 의.",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["ko-a1-numbers"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Korecede iki sayı sistemi",
+    body: "Korecede sayılar için iki ayrı sistem kullanılır. Hangi sistemin seçileceği saydığın şeye bağlıdır: saat, kişi sayısı ve yaş için yerli sayılar; tarih, para ve dakika için Sino-Korece sayılar kullanılır.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Yerli ve Sino-Korece sayılar",
+    body: "Yerli sayılar: 하나 1, 둘 2, 셋 3, 넷 4, 다섯 5, 여섯 6, 일곱 7, 여덟 8, 아홉 9, 열 10.\nSino-Korece: 일 1, 이 2, 삼 3, 사 4, 오 5, 육 6, 칠 7, 팔 8, 구 9, 십 10.\n\nKullanım:\n• Saat (yerli): 한 시 = 1:00, 두 시 = 2:00, 세 시 반 = 3:30.\n• Kişi (yerli): 세 명 = üç kişi.\n• Dakika (Sino): 이십 분 = 20 dakika.\n• Tarih (Sino): 삼월 = mart.\n• Para (Sino): 천 원 = 1000 won.\n\nSoru: 지금 몇 시예요? = Şimdi saat kaç?; 몇 분이에요? = Kaç dakika?",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede saat, kişi ve para için hangi sayı sisteminin kullanıldığına bak.",
+    examples: [
+      { text: "지금 두 시예요.", tr: "Jigeum du sieyo. — Şimdi saat iki.", note: "Saat için yerli sayı: 두 시." },
+      { text: "세 명이 와요.", tr: "Se myeongi wayo. — Üç kişi geliyor.", note: "Kişi için yerli sayı: 세 명." },
+      { text: "이천 원이에요.", tr: "Icheon wonieyo. — İki bin won.", note: "Para için Sino-Korece sayı: 이천." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• Saat ve kişi için yerli, tarih/para/dakika için Sino-Korece kullan; sistemleri karıştırma.\n• 1, 2, 3, 4 yerli sayıları isimden önce kısalır: 하나 → 한 시, 둘 → 두 시, 셋 → 세 명, 넷 → 네 개.\n• 시 saat, 분 dakika, 원 won demektir.\n• 반 yarım demektir: 세 시 반 = 3:30.\n• 몇 hangi sayı sorusunda kullanılır: 몇 시? 몇 명? 몇 분?",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Yerli: 하나, 둘, 셋... → saat, kişi.\n• Sino: 일, 이, 삼... → tarih, para, dakika.\n• 한 시, 두 시, 세 명, 네 개.\n• 삼월 mart, 이십 분 20 dakika, 천 원 1000 won.\n• 지금 몇 시예요? = Saat kaç?",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["ko-a2-irregular"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Düzensiz fiil nedir?",
+    body: "Korecede çoğu fiil düzenli olarak ek alır, ama bazı fiillerde kökün son harfi ek gelince değişir. Bu fiillere düzensiz fiiller denir. En sık karşılaşacakların ㅂ, ㄷ, 르 ve ㅅ düzensizlikleridir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "ㅂ, ㄷ, 르, ㅅ düzensizlikleri",
+    body: "ㅂ düzensizliği: ㅂ → 우/오\n• 춥다 → 추워요 (soğuk)\n• 쉽다 → 쉬워요 (kolay)\n• 돕다 → 도와요 (yardım eder)\n\nㄷ düzensizliği: ㄷ → ㄹ\n• 듣다 → 들어요 (dinler)\n• 걷다 → 걸어요 (yürür)\n\n르 düzensizliği: 르 → ㄹㄹ\n• 모르다 → 몰라요 (bilmez)\n• 빠르다 → 빨라요 (hızlı)\n\nㅅ düzensizliği: ㅅ düşer\n• 낫다 → 나아요 (iyileşir)\n• 짓다 → 지어요 (yapar)\n\nDüzenli kalanlar: 입다 → 입어요, 닫다 → 닫아요.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede sıfat ve fiillerin ek alırken nasıl değiştiğine bak.",
+    examples: [
+      { text: "날씨가 추워요.", tr: "Nalsiga chuwoyo. — Hava soğuk.", note: "춥다 → 추워요 (ㅂ düzensizliği)." },
+      { text: "저는 음악을 들어요.", tr: "Jeoneun eumageul deureoyo. — Müzik dinliyorum.", note: "듣다 → 들어요 (ㄷ düzensizliği)." },
+      { text: "저는 길을 몰라요.", tr: "Jeoneun gireul mollayo. — Yolu bilmiyorum.", note: "모르다 → 몰라요 (르 düzensizliği)." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• Bütün ㅂ ve ㄷ fiilleri düzensiz değildir: 입다 → 입어요, 닫다 → 닫아요, 받다 → 받아요.\n• 돕다 ㅗ ile 도와요 olur; diğer ㅂ fiilleri 우 ile 추워요, 쉬워요 olur.\n• 르 düzensizliğinde hece ikiye ayrılır ve ㄹ iki kez yazılır: 모르다 → 몰라요.\n• ㅅ düzensizliği sadece ünlüyle başlayan ek almadan önce olur; ünsüz ekte ㅅ kalır: 지어요 ama 짓고.\n• Düzensiz fiilleri örnek cümlelerle birlikte ezberle.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• ㅂ → 우/오: 추워요, 쉬워요, 도와요.\n• ㄷ → ㄹ: 들어요, 걸어요.\n• 르 → ㄹㄹ: 몰라요, 빨라요.\n• ㅅ düşer: 나아요, 지어요.\n• 입다, 닫다 gibi bazı fiiller düzenli kalır.",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["ko-a2-ability"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Yapabilmek ve rica etmek",
+    body: "Korecede “yapabilirim / yapamam” demek için fiile -(으)ㄹ 수 있다/없다 eklenir. Birinden bir şey isterken de -아/어 주세요 veya isim + 주세요 kullanılır. Bu iki yapı günlük konuşmada çok sık geçer.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "-(으)ㄹ 수 있다 ve -아/어 주세요",
+    body: "Yetenek:\n• Ünlüyle biten gövde + ㄹ 수 있어요/없어요: 가다 → 갈 수 있어요 (gidebilirim), 수영하다 → 수영할 수 없어요 (yüzemem).\n• Ünsüzle biten gövde + 을 수 있어요/없어요: 먹다 → 먹을 수 있어요 (yiyebilirim).\n\nRica:\n• Fiil + -아/어 주세요: 도와주세요 (lütfen yardım edin), 천천히 말해 주세요 (lütfen yavaş konuşun).\n• İsim + 주세요: 커피 주세요 (kahve lütfen), 영수증 주세요 (fiş lütfen).\n\nSoru: 앉을 수 있어요? = Oturabilir miyim?",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede yetenek ve rica anlamlarını karşılaştır.",
+    examples: [
+      { text: "한국어를 말할 수 있어요.", tr: "Hangugeoreul malhal su isseoyo. — Korece konuşabilirim.", note: "말하다 + ㄹ 수 있어요." },
+      { text: "천천히 말해 주세요.", tr: "Cheoncheonhi malhae juseyo. — Lütfen yavaş konuşun.", note: "말하다 + 아/어 주세요." },
+      { text: "여기 앉을 수 있어요?", tr: "Yeogi anjeul su isseoyo? — Buraya oturabilir miyim?", note: "앉다 + 을 수 있어요?" }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• Ünsüzle biten gövdede -(으)ㄹ 수: 먹다 → 먹을 수; “먹ㄹ 수” denmez.\n• 없어요 olumsuz yetenek/olasılıktır: 수영할 수 없어요 = yüzemem.\n• -아/어 주세요 rica anlamı verir; -(으)세요 ise daha resmî bir emir/ricadır.\n• 주세요 tek başına “verin” demektir; isimle birleşince kibar istek olur.\n• 못 먹어요 da yapamama anlamı verir ama -(으)ㄹ 수 없어요 daha açık bir yetenek/olasılık ifadesidir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• -(으)ㄹ 수 있어요 = yapabilirim.\n• -(으)ㄹ 수 없어요 = yapamam.\n• -아/어 주세요 = lütfen yapın.\n• İsim + 주세요 = lütfen ... verin.\n• Ünlü gövde + ㄹ 수, ünsüz gövde + 을 수.",
+    examples: []
+  }
+];

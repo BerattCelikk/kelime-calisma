@@ -162,9 +162,9 @@ checkLessons('GRAMMAR_LESSONS (de)', sandbox.window.GRAMMAR_TOPICS_DE, sandbox.w
 checkLessons('GRAMMAR_LESSONS (zh)', sandbox.window.GRAMMAR_TOPICS_ZH, sandbox.window.GRAMMAR_LESSONS);
 checkLessons('GRAMMAR_LESSONS (ko)', sandbox.window.GRAMMAR_TOPICS_KO, sandbox.window.GRAMMAR_LESSONS);
 checkCloze('CLOZE_QUESTIONS', sandbox.window.CLOZE_QUESTIONS, ['A2', 'B1', 'B2', 'C1']);
-checkCloze('CLOZE_QUESTIONS_DE', sandbox.window.CLOZE_QUESTIONS_DE, ['B1', 'B2', 'C1']);
-checkCloze('CLOZE_QUESTIONS_ZH', sandbox.window.CLOZE_QUESTIONS_ZH, ['B1', 'B2', 'C1']);
-checkCloze('CLOZE_QUESTIONS_KO', sandbox.window.CLOZE_QUESTIONS_KO, ['B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS_DE', sandbox.window.CLOZE_QUESTIONS_DE, ['A2', 'B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS_ZH', sandbox.window.CLOZE_QUESTIONS_ZH, ['A2', 'B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS_KO', sandbox.window.CLOZE_QUESTIONS_KO, ['A2', 'B1', 'B2', 'C1']);
 checkSpeaking('SPEAKING_TOPICS', sandbox.window.SPEAKING_TOPICS);
 checkSpeaking('SPEAKING_TOPICS_DE', sandbox.window.SPEAKING_TOPICS_DE);
 checkSpeaking('SPEAKING_TOPICS_ZH', sandbox.window.SPEAKING_TOPICS_ZH);

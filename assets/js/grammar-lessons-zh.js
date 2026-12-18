@@ -546,3 +546,171 @@ window.GRAMMAR_LESSONS["zh-advanced-conj"] = [
     examples: []
   }
 ];
+
+window.GRAMMAR_LESSONS["zh-a1-numbers"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Sayılar ve sınıflayıcılar neden gerekli?",
+    body: "Çincede “bir kitap” demek için sadece sayı ve isim yetmez; araya bir sınıflayıcı (量词) girer: 一本书 (yì běn shū). Türkçede “tane” gibi düşünebilirsin, ama hangi isimle hangi sınıflayıcının kullanıldığını öğrenmek gerekir. En sık kullanılan sınıflayıcı 个’dır (ge).",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Sayılar ve sık kullanılan sınıflayıcılar",
+    body: "Sayılar: 一 (yī) 1, 二 (èr) 2, 三 (sān) 3, 四 (sì) 4, 五 (wǔ) 5, 六 (liù) 6, 七 (qī) 7, 八 (bā) 8, 九 (jiǔ) 9, 十 (shí) 10, 十一 11, 二十 20, 一百 100.\n\nSınıflayıcılar:\n• 个 (ge): en genel; 一个人 = bir kişi, 三个苹果 = üç elma.\n• 本 (běn): kitap, defter gibi ciltli şeyler; 两本书 = iki kitap.\n• 杯 (bēi): bardak/fincan; 三杯咖啡 = üç fincan kahve.\n• 张 (zhāng): kağıt, masa, bilet gibi düz şeyler; 四张票 = dört bilet.\n\n“İki” sınıflayıcıdan önce 两 (liǎng) olur: 两个人 (iki kişi), 两本书 (iki kitap). Tek başına sayarken 二 kullanılır: 一、二、三...",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede sayı + sınıflayıcı + isim sırasına dikkat et.",
+    examples: [
+      { text: "我有两本书。", tr: "Wǒ yǒu liǎng běn shū. — İki kitabım var.", note: "两 + 本 + 书; 本 kitap için sınıflayıcı." },
+      { text: "他要三杯咖啡。", tr: "Tā yào sān bēi kāfēi. — Üç fincan kahve istiyor.", note: "杯 kahve gibi içecekler için kullanılır." },
+      { text: "这个苹果多少钱?", tr: "Zhège píngguǒ duōshao qián? — Bu elma ne kadar?", note: "多少钱? fiyat sormak için kullanılır." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• Sınıflayıcıyı atlama: “两书” değil “两本书”.\n• Sınıflayıcıdan önce “iki” için 两 kullan: “二个人” değil “两个人”.\n• 多少钱? fiyat sorar; 几个? ise “kaç tane?” demektir.\n• 本 sadece kitaplar için değil, defter ve dergi için de kullanılır.\n• Sayı + sınıflayıcı + isim sırası değişmez: 三本书, 五个人.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Sayı + sınıflayıcı + isim: 三本书.\n• 个 genel sınıflayıcı, 本 kitap, 杯 bardak, 张 düz şeyler.\n• Sınıflayıcıdan önce 二 değil 两: 两个人.\n• 十 10, 二十 20, 一百 100.\n• Fiyat sorusu: 多少钱?",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["zh-a1-time"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Zaman ifadeleri cümlede nereye gelir?",
+    body: "Çincede zaman ifadeleri cümlenin başında ya da öznenin hemen ardından gelir ve fiilden önce durur: 我今天去学校 (Wǒ jīntiān qù xuéxiào) = Bugün okula gidiyorum. Türkçedeki gibi fiili çekmene gerek yoktur; zamanı söyleyen kelime cümleye yerleşir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Günler, hafta günleri ve saat",
+    body: "Günler: 今天 (jīntiān) bugün, 明天 (míngtiān) yarın, 昨天 (zuótiān) dün, 现在 (xiànzài) şimdi.\n\nHafta: 星期一 pazartesi, 星期二 salı, 星期三 çarşamba, 星期四 perşembe, 星期五 cuma, 星期六 cumartesi, 星期日/星期天 pazar.\n\nSaat: 几点? (jǐ diǎn?) = saat kaç?; 三点 = saat üç; 三点半 = üç buçuk; 三点一刻 = üçü çeyrek geçiyor; 上午 = öğleden önce, 下午 = öğleden sonra, 晚上 = akşam.\n\nÖrnek kalıp: 今天星期几? (Bugün günlerden ne?) — 今天星期三。",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede gün, saat ve zaman ifadesinin yerini karşılaştır.",
+    examples: [
+      { text: "今天星期几?", tr: "Jīntiān xīngqī jǐ? — Bugün günlerden ne?", note: "星期 + 几 gün sormak için kullanılır." },
+      { text: "现在下午三点半。", tr: "Xiànzài xiàwǔ sān diǎn bàn. — Şimdi öğleden sonra üç buçuk.", note: "三点半 = üç buçuk." },
+      { text: "我明天去北京。", tr: "Wǒ míngtiān qù Běijīng. — Yarın Pekin’e gidiyorum.", note: "Zaman ifadesi özneden sonra, fiilden önce gelir." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• Zaman ifadesini fiilden sonra koyma: “我去学校今天” yanlış, “我今天去学校” doğru.\n• Saat için 点, tarih için 号 veya 日 kullanılır: 今天几号? = bugün ayın kaçı?\n• Gün sormak için 星期几?, saat sormak için 几点? denir; karıştırma.\n• 昨天 ve 明天 ile cümlede ayrıca geçmiş/gelecek eki gerekmez; fiil aynı kalır.\n• 星期日 ve 星期天 ikisi de pazar demektir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• 今天 bugün, 明天 yarın, 昨天 dün, 现在 şimdi.\n• Zaman ifadesi fiilden önce gelir: 我今天去学校.\n• 星期一 ... 星期六, 星期日 pazar.\n• 几点? saat kaç?; 星期几? hangi gün?\n• 三点半 üç buçuk; 下午 öğleden sonra.",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["zh-a2-modals"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Yardımcı fiiller: 会, 能, 想, 要",
+    body: "Çincede “yapabilirim, istiyorum, gideceğim” gibi anlamları fiil çekimi vermez; fiilden önce gelen 会, 能, 想, 要 gibi yardımcı fiiller kullanılır. Bu kelimeler cümlenin anlamını belirler ve ana fiil değişmeden kalır.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Dört yardımcı fiilin görevi",
+    body: "• 会 (huì): öğrenilmiş yetenek. 我会说汉语。 = Çince konuşabiliyorum.\n• 能 (néng): o an yapılabilirlik veya izin. 今天不能去。 = Bugün gidemem. 这里不能抽烟。 = Burada sigara içilmez.\n• 想 (xiǎng): istemek. 我想喝茶。 = Çay içmek istiyorum.\n• 要 (yào): niyet, karar veya ihtiyaç. 我要去北京。 = Pekin’e gideceğim.\n\nOlumsuz: 不会, 不能, 不想, 不要.\nSoru: 你会开车吗? = Araba kullanabilir misin?\nSıra: Özne + yardımcı fiil + ana fiil + nesne.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede yetenek, istek ve izin anlamlarını karşılaştır.",
+    examples: [
+      { text: "我会说一点汉语。", tr: "Wǒ huì shuō yìdiǎn Hànyǔ. — Biraz Çince konuşabiliyorum.", note: "会 + fiil = öğrenilmiş yetenek." },
+      { text: "我想喝茶。", tr: "Wǒ xiǎng hē chá. — Çay içmek istiyorum.", note: "想 + fiil = istemek." },
+      { text: "这里不能抽烟。", tr: "Zhèlǐ bù néng chōuyān. — Burada sigara içilemez.", note: "不能 = izin yok / yapılamaz." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• 会 ve 能 karıştırılabilir: yüzme, dil gibi öğrenilmiş becerilerde 会; o anki koşul veya izin için 能 kullan.\n• Yardımcı fiilden sonra ana fiil mastar gibi kalır; araya 了 girmez: “我想喝茶”, “我想喝了茶” değil.\n• 不要 hem “istemiyorum” hem “yapma!” anlamına gelebilir: 不要说话! = Konuşma!\n• 不会 sadece “yapamıyorum” değil, “yapmayacağım” anlamında da kullanılır.\n• Soru için cümlenin sonuna 吗 eklenir: 你会开车吗?",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• 会 öğrenilmiş yetenek, 能 o anki imkân veya izin.\n• 想 istemek, 要 niyet veya gereklilik.\n• Yardımcı fiil ana fiilden önce gelir: 我想喝茶.\n• Olumsuz: 不会, 不能, 不想, 不要.\n• Soru: 你会开车吗?",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["zh-a2-progressive"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Şu anda olan eylem: 在 ve 正在",
+    body: "Bir eylemin tam şu anda yapıldığını anlatmak için Çincede 在 veya 正在 kullanılır. Bu kelimeler fiilden hemen önce gelir; cümlenin sonuna 呢 eklenirse “şu anda ... yapıyor” vurgusu güçlenir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "在 / 正在 cümleleri ve olumsuzu",
+    body: "• 在 + fiil: 我在看书。 = Kitap okuyorum.\n• 正在 + fiil: 他正在打电话。 = Şu anda telefonda konuşuyor.\n• 在 + fiil + 呢: 妈妈在做饭呢。 = Annem yemek yapıyor.\n\nSoru: 你在做什么? = Ne yapıyorsun?\nOlumsuz: 我没在睡觉。 = Uyumuyordum.\nGeçmişte süren eylem: 昨天我看见他的时候，他在跑步。 = Dün onu gördüğümde koşuyordu.\n\nNot: 正在 yazılı dilde ve vurgulu anlatımda daha sık görülür; günlük konuşmada 在 yeterlidir.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Üç cümlede 在, 正在 ve 呢’nin şimdiki zamanı nasıl kurduğuna bak.",
+    examples: [
+      { text: "我在看书。", tr: "Wǒ zài kàn shū. — Kitap okuyorum.", note: "在 + fiil şimdiki zamanı anlatır." },
+      { text: "他正在打电话。", tr: "Tā zhèngzài dǎ diànhuà. — Şu anda telefonda konuşuyor.", note: "正在 daha vurgulu bir şimdiki zaman kurar." },
+      { text: "你在做什么?", tr: "Nǐ zài zuò shénme? — Ne yapıyorsun?", note: "在 + 什么 sorusu; 吗 kullanılmaz." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• 在’yi fiilden sonra kullanma: “我看书在” yanlış.\n• 了 ile birlikte kullanılmaz: “我在看书了” değil, “我在看书”.\n• 呢 cümleye soru anlamı katmaz; sadece süreklilik vurgusu verir.\n• Olumsuzda 不 değil 没 kullanılır: 我没在睡觉.\n• Geçmişte süren eylem için de 在 kullanılabilir: 我看见他的时候，他在跑步.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Şimdiki zaman: 在 / 正在 + fiil (+ 呢).\n• 我在看书 = Kitap okuyorum.\n• Soru: 你在做什么?\n• Olumsuz: 我没在...\n• Geçmişte süren eylem için de 在 kullanılabilir.",
+    examples: []
+  }
+];

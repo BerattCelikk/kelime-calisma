@@ -1,4 +1,4 @@
-/* Çince gramer konuları ve mini testler — B1'den C1'e 13 konu */
+/* Çince gramer konuları ve mini testler — A1'den C1'e 17 konu */
 window.GRAMMAR_TOPICS_ZH = [
   { id: 'zh-shi-de', title: '是 cümlesi ve 的 tamlaması', level: 'B1', rule: 'Çincede "A 是 B" kalıbı A=B demektir. Sıfatlar 是 almadan yüklem olabilir (我很好 = iyiyim). İyelik ve aidiyet için "A 的 B" kullanılır: 我的书 = benim kitabım. Sıfat + isim arasında da 的 gerekir: 干净的房间.', examples: ['我是学生。', '这是我的手机。', '她是一个很好的老师。'], quiz: [
     { q: '___ 是土耳其人。', options: ['我', '我是', '我的', '我吗'], answer: '我' },
@@ -103,5 +103,37 @@ window.GRAMMAR_TOPICS_ZH = [
     { q: '___ 你怎么说，我都不会改变主意。', options: ['无论', '虽然', '即使', '因为'], answer: '无论' },
     { q: '即使很困难，我 ___ 不会放弃。', options: ['也', '都', '就', '才'], answer: '也' },
     { q: '只有认真准备，___ 能取得好成绩。', options: ['才', '就', '也', '都'], answer: '才' }
+  ] },
+  { id: 'zh-a1-numbers', title: 'Sayılar ve sayı sınıflayıcıları', level: 'A1', rule: 'Çincede sayıdan sonra isim gelirken bir sınıflayıcı (量词) kullanılır: 一个人 (bir kişi), 两本书 (iki kitap), 三杯咖啡 (üç fincan kahve), 四张票 (dört bilet). 个 en yaygın sınıflayıcıdır. “İki” sayısı sınıflayıcıdan önce 二 değil 两 olur: 两个人 (iki kişi). Sayılar: 一 1, 二 2, 三 3, 四 4, 五 5, 六 6, 七 7, 八 8, 九 9, 十 10, 十一 11, 二十 20, 一百 100. Fiyat sormak için 多少钱? (ne kadar?) kullanılır.', examples: ['我有两本书。', '他要三杯咖啡。', '这个苹果多少钱?'], quiz: [
+    { q: '我有一___手机。', options: ['个', '本', '杯', '张'], answer: '个' },
+    { q: '我买了两___书。', options: ['本', '个', '杯', '张'], answer: '本' },
+    { q: '请给我三___咖啡。', options: ['杯', '本', '个', '张'], answer: '杯' },
+    { q: '我们班有四十五___学生。', options: ['个', '本', '杯', '张'], answer: '个' },
+    { q: '十加五等于___。', options: ['十五', '五十', '五', '二十五'], answer: '十五' },
+    { q: '这本书___钱?', options: ['多少', '几', '什么', '哪'], answer: '多少' }
+  ] },
+  { id: 'zh-a1-time', title: 'Zaman ifadeleri: 今天, 明天 ve saat sorma', level: 'A1', rule: 'Zaman ifadeleri fiilden önce gelir: 我今天去学校 (bugün okula gidiyorum). 今天 = bugün, 明天 = yarın, 昨天 = dün, 现在 = şimdi, 早上 = sabah, 晚上 = akşam. Haftanın günleri 星期 ile kurulur: 星期一 pazartesi, 星期二 salı, 星期六 cumartesi, 星期日/星期天 pazar. Saat sormak için 几点? (saat kaç?), gün sormak için 星期几? (hangi gün?) kullanılır. 三点 = saat üç, 三点半 = üç buçuk, 三点一刻 = üçü çeyrek geçiyor.', examples: ['今天星期几?', '现在下午三点半。', '我明天去北京。'], quiz: [
+    { q: '昨天星期一，___星期二。', options: ['今天', '明天', '昨天', '现在'], answer: '今天' },
+    { q: '现在___? — 八点。', options: ['几点', '几号', '星期几', '多少'], answer: '几点' },
+    { q: '下午三点___，我们见吧。', options: ['半', '分', '号', '本'], answer: '半' },
+    { q: '明天___星期五。', options: ['是', '在', '有', '了'], answer: '是' },
+    { q: '星期一后面是___。', options: ['星期二', '星期日', '星期六', '星期一'], answer: '星期二' },
+    { q: '我们每天___七点吃早饭。', options: ['早上', '晚上', '昨天', '明天'], answer: '早上' }
+  ] },
+  { id: 'zh-a2-modals', title: 'Yetenek, istek ve izin: 会, 能, 想, 要', level: 'A2', rule: 'Modal fiiller ana fiilden önce gelir: 我会说汉语 (Çince konuşabiliyorum). 会 öğrenilmiş yeteneği anlatır: 她会游泳 (yüzebilir). 能 o anki yapılabilirliği veya izni anlatır: 今天不能去 (bugün gidemem). 想 isteği anlatır: 我想喝茶 (çay içmek istiyorum). 要 niyet veya gereklilik anlatır: 我要去北京 (Pekin’e gideceğim). Olumsuz biçimler: 不会, 不能, 不想, 不要. Soru: 你会开车吗? (araba kullanabilir misin?)', examples: ['我会说一点汉语。', '我想喝茶。', '这里不能抽烟。'], quiz: [
+    { q: '我___说一点汉语。', options: ['会', '想', '要', '在'], answer: '会' },
+    { q: '这里不___抽烟。', options: ['能', '会', '想', '要'], answer: '能' },
+    { q: '你___游泳吗? — 不会。', options: ['会', '能', '想', '要'], answer: '会' },
+    { q: '开始上课了，请不___说话。', options: ['要', '会', '能', '想'], answer: '要' },
+    { q: '我想去中国，但是今天不___去。', options: ['能', '会', '要', '想'], answer: '能' },
+    { q: '我___。', options: ['想喝茶', '喝茶想', '想茶喝', '茶想喝'], answer: '想喝茶' }
+  ] },
+  { id: 'zh-a2-progressive', title: 'Şimdiki zaman: 在 / 正在 ... 呢', level: 'A2', rule: 'Bir eylemin o anda sürdüğünü anlatmak için fiilden önce 在 veya 正在, cümle sonuna 呢 gelebilir: 我在看书 (kitap okuyorum), 他正在打电话 (şu anda telefonla konuşuyor), 妈妈在做饭呢 (annem yemek yapıyor). Soru: 你在做什么? (ne yapıyorsun?). Olumsuzda 没在 kullanılır: 我没在睡觉 (uyumuyordum). Geçmişte süren bir eylem için de 在 kullanılabilir: 昨天我看见他的时候，他在跑步 (dün onu gördüğümde koşuyordu).', examples: ['我在看书。', '他正在打电话。', '你在做什么?'], quiz: [
+    { q: '我___看书，别打扰我。', options: ['在', '了', '过', '着'], answer: '在' },
+    { q: '他___打电话呢。', options: ['正在', '已经', '就要', '一起'], answer: '正在' },
+    { q: '你___做什么? — 我在写作业。', options: ['在', '是', '有', '的'], answer: '在' },
+    { q: '妈妈在做饭___。', options: ['呢', '吗', '了', '过'], answer: '呢' },
+    { q: '昨天我看见他的时候，他___跑步。', options: ['在', '了', '过', '着'], answer: '在' },
+    { q: '我___在睡觉，没有听见电话。', options: ['没', '不', '了', '过'], answer: '没' }
   ] }
 ];

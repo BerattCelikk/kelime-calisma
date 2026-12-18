@@ -1,4 +1,4 @@
-/* Almanca boşluk doldurma soruları — B1, B2 ve C1 seviyelerinde 60 cümle */
+/* Almanca boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 80 cümle */
 window.CLOZE_QUESTIONS_DE = [
   /* ---------- B1 ---------- */
   { level: 'B1', sentence: 'Ich ___ jeden Morgen um sieben Uhr auf.', answer: 'stehe', options: ['stehe', 'stehst', 'steht', 'stehen'] },
@@ -64,5 +64,26 @@ window.CLOZE_QUESTIONS_DE = [
   { level: 'C1', sentence: '___ ihres Erfolgs blieb sie bescheiden.', answer: 'Trotz', options: ['Trotz', 'Wegen', 'Während', 'Damit'] },
   { level: 'C1', sentence: 'Die Regelung tritt ___ Kraft, sobald das Gesetz verabschiedet ist.', answer: 'in', options: ['in', 'zu', 'an', 'auf'] },
   { level: 'C1', sentence: 'Man kann davon ausgehen, ___ die Preise weiter steigen.', answer: 'dass', options: ['dass', 'ob', 'weil', 'damit'] },
-  { level: 'C1', sentence: 'Die Kosten stehen in keinem Verhältnis ___ Nutzen.', answer: 'zum', options: ['zum', 'zur', 'dem', 'des'] }
+  { level: 'C1', sentence: 'Die Kosten stehen in keinem Verhältnis ___ Nutzen.', answer: 'zum', options: ['zum', 'zur', 'dem', 'des'] },
+  /* ---------- A2 ---------- */
+  { level: 'A2', sentence: 'Ich ___ früh auf.', answer: 'stehe', options: ['stehe', 'stehst', 'steht', 'stehen'] },
+  { level: 'A2', sentence: 'Meine Schwester ___ in München.', answer: 'wohnt', options: ['wohnt', 'wohne', 'wohnen', 'wohnst'] },
+  { level: 'A2', sentence: 'Wir ___ am Samstag ins Kino.', answer: 'gehen', options: ['gehen', 'geht', 'gehe', 'gehst'] },
+  { level: 'A2', sentence: '___ du gern Kaffee?', answer: 'Trinkst', options: ['Trinkst', 'Trinkt', 'Trinken', 'Trinke'] },
+  { level: 'A2', sentence: 'Das Wetter ___ heute schön.', answer: 'ist', options: ['ist', 'bist', 'sind', 'sein'] },
+  { level: 'A2', sentence: 'Ich habe ___ Bruder und eine Schwester.', answer: 'einen', options: ['einen', 'ein', 'eine', 'einem'] },
+  { level: 'A2', sentence: 'Meine Eltern ___ 60 Jahre alt.', answer: 'sind', options: ['sind', 'ist', 'seid', 'bin'] },
+  { level: 'A2', sentence: 'Kannst du mir bitte ___?', answer: 'helfen', options: ['helfen', 'helfe', 'hilfst', 'helft'] },
+  { level: 'A2', sentence: 'Ich ___ keinen Fisch.', answer: 'esse', options: ['esse', 'isst', 'esst', 'essen'] },
+  { level: 'A2', sentence: 'Gestern ___ ich einen Film gesehen.', answer: 'habe', options: ['habe', 'bin', 'hat', 'haben'] },
+  { level: 'A2', sentence: 'Sie ___ nach Hause gegangen.', answer: 'ist', options: ['ist', 'hat', 'sind', 'haben'] },
+  { level: 'A2', sentence: 'Der Zug fährt ___ 10 Uhr ab.', answer: 'um', options: ['um', 'am', 'im', 'in'] },
+  { level: 'A2', sentence: 'Ich wohne ___ Berlin.', answer: 'in', options: ['in', 'am', 'im', 'aus'] },
+  { level: 'A2', sentence: 'Mein Geburtstag ist ___ Mai.', answer: 'im', options: ['im', 'am', 'in', 'um'] },
+  { level: 'A2', sentence: 'Ich fahre mit ___ Bus zur Arbeit.', answer: 'dem', options: ['dem', 'der', 'den', 'das'] },
+  { level: 'A2', sentence: 'Wir haben ___ Lehrer eine Frage gestellt.', answer: 'dem', options: ['dem', 'den', 'der', 'das'] },
+  { level: 'A2', sentence: 'Ich ___ morgen meine Oma besuchen.', answer: 'werde', options: ['werde', 'wirst', 'wird', 'werden'] },
+  { level: 'A2', sentence: 'Er ___ heute nicht kommen, weil er krank ist.', answer: 'kann', options: ['kann', 'kannst', 'können', 'könnt'] },
+  { level: 'A2', sentence: 'Wir sitzen in ___ Küche.', answer: 'der', options: ['der', 'dem', 'den', 'das'] },
+  { level: 'A2', sentence: 'Ich möchte ___ Tasse Tee, bitte.', answer: 'eine', options: ['eine', 'einen', 'ein', 'einem'] }
 ];

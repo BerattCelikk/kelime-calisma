@@ -1,5 +1,37 @@
-/* Almanca gramer konuları ve mini testler — B1'den C1'e 13 konu */
+/* Almanca gramer konuları ve mini testler — A1'den C1'e 17 konu */
 window.GRAMMAR_TOPICS_DE = [
+  { id: 'de-a1-verben', title: 'Şimdiki zaman: düzenli fiiller, sein ve haben', level: 'A1', rule: 'Almancada şimdiki zaman ve geniş zaman aynı çekimle anlatılır (Präsens). Düzenli fiillerde köke kişi eki gelir: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en. lernen → ich lerne, du lernst, er lernt, wir lernen, ihr lernt, sie lernen. Kökü -t/-d ile biten fiillerde du ve er/sie/es eklerinden önce -e gelir: arbeiten → du arbeitest, er arbeitet. sein: ich bin, du bist, er ist, wir sind, ihr seid, sie sind. haben: ich habe, du hast, er hat, wir haben, ihr habt, sie haben.', examples: ['Ich lerne Deutsch.', 'Er arbeitet in Berlin.', 'Wir sind müde.', 'Sie hat ein Buch.'], quiz: [
+    { q: 'Ich ___ Deutsch.', options: ['lerne', 'lernst', 'lernt', 'lernen'], answer: 'lerne' },
+    { q: 'Du ___ in Hamburg.', options: ['wohnst', 'wohne', 'wohnt', 'wohnen'], answer: 'wohnst' },
+    { q: 'Er ___ Lehrer.', options: ['ist', 'bin', 'bist', 'sind'], answer: 'ist' },
+    { q: 'Wir ___ einen Hund.', options: ['haben', 'habt', 'hast', 'hat'], answer: 'haben' },
+    { q: '___ du müde?', options: ['Bist', 'Bin', 'Ist', 'Seid'], answer: 'Bist' },
+    { q: 'Die Kinder ___ Fußball.', options: ['spielen', 'spielt', 'spielst', 'spiele'], answer: 'spielen' }
+  ] },
+  { id: 'de-a1-fragen', title: 'Soru cümleleri: evet/hayır ve W-Fragen', level: 'A1', rule: 'Evet/hayır sorusunda fiil başa gelir: Du lernst Deutsch. → Lernst du Deutsch? W-Fragen ise soru kelimesiyle başlar; fiil ikinci, özne üçüncü sıradadır: Wann kommst du? Soru kelimeleri: wer (kim), was (ne), wo (nerede), woher (nereden), wohin (nereye), wie (nasıl), wann (ne zaman), warum (neden), wie viel (ne kadar), welcher (hangi).', examples: ['Lernst du Deutsch?', 'Wo wohnst du?', 'Was ist das?', 'Wann beginnt der Kurs?'], quiz: [
+    { q: '___ du Deutsch?', options: ['Lernst', 'Lernen', 'Lernt', 'Lerne'], answer: 'Lernst' },
+    { q: '___ wohnst du?', options: ['Wo', 'Was', 'Wer', 'Wie'], answer: 'Wo' },
+    { q: '___ ist das? (Bu nedir?)', options: ['Was', 'Wo', 'Wer', 'Wann'], answer: 'Was' },
+    { q: '___ kommst du? – Um acht Uhr.', options: ['Wann', 'Wo', 'Was', 'Wer'], answer: 'Wann' },
+    { q: '___ ist das? – Das ist Frau Müller.', options: ['Wer', 'Was', 'Wo', 'Wann'], answer: 'Wer' },
+    { q: '___ heißt du?', options: ['Wie', 'Was', 'Wo', 'Wann'], answer: 'Wie' }
+  ] },
+  { id: 'de-a2-komparativ', title: 'Karşılaştırma: Komparativ ve Superlativ', level: 'A2', rule: 'İki şeyi karşılaştırırken sıfatın komparativ hâli kullanılır: sıfat + -er + als: Anna ist jünger als Tom. Eşitlik için so + sıfat + wie: Er ist so groß wie ich. En üstünlük için am + sıfat + -sten veya der/die/das + sıfat + -ste kullanılır: Das ist der beste Film. Tek heceli bazı sıfatlar umlaut alır: alt → älter, groß → größer, kalt → kälter, stark → stärker, jung → jünger. Düzensiz olanlar: gut → besser → am besten, viel → mehr → am meisten, gern → lieber → am liebsten, hoch → höher, nah → näher.', examples: ['Anna ist jünger als Tom.', 'Er ist so groß wie ich.', 'Das ist der beste Film.', 'Ich trinke Tee lieber als Kaffee.'], quiz: [
+    { q: 'Anna ist ___ als Tom.', options: ['jünger', 'jung', 'jüngst', 'am jüngsten'], answer: 'jünger' },
+    { q: 'Er ist so groß ___ ich.', options: ['wie', 'als', 'von', 'mit'], answer: 'wie' },
+    { q: 'Das ist der ___ Film.', options: ['beste', 'besser', 'gut', 'am besten'], answer: 'beste' },
+    { q: 'Köln ist ___ als Bonn.', options: ['größer', 'groß', 'größt', 'am größten'], answer: 'größer' },
+    { q: 'Ich trinke Tee ___ als Kaffee.', options: ['lieber', 'gern', 'am liebsten', 'lieb'], answer: 'lieber' },
+    { q: 'Das Wetter ist heute ___ als gestern.', options: ['kälter', 'kalt', 'kält', 'am kältesten'], answer: 'kälter' }
+  ] },
+  { id: 'de-a2-zeit', title: 'Zaman ifadeleri: Uhrzeit, am, um, im', level: 'A2', rule: 'Saat sormak için Wie spät ist es? veya Wie viel Uhr ist es? denir. Saat söylenirken: Es ist acht Uhr. Es ist halb neun. (Almancada “yarım dokuz” 8:30 demektir, 9:30 değil!) Es ist Viertel nach acht. (8:15) / Es ist Viertel vor neun. (8:45). Gün ve gün bölümleri am alır: am Montag, am Morgen, am Wochenende. Saatler um alır: um acht Uhr. Ay ve dönemler im alır: im Januar, im Sommer, im Urlaub. Sorular: Wann? → Am Montag. / Um wie viel Uhr? → Um acht Uhr.', examples: ['Der Kurs beginnt um acht Uhr.', 'Am Montag habe ich frei.', 'Im Sommer fahren wir nach Italien.', 'Es ist halb neun.'], quiz: [
+    { q: 'Der Kurs beginnt ___ acht Uhr.', options: ['um', 'am', 'im', 'in'], answer: 'um' },
+    { q: '___ Montag habe ich frei.', options: ['Am', 'Um', 'Im', 'In'], answer: 'Am' },
+    { q: '___ Sommer fahren wir nach Italien.', options: ['Im', 'Am', 'Um', 'In'], answer: 'Im' },
+    { q: 'Es ist halb ___. (8:30)', options: ['neun', 'acht', 'achtzehn', 'neu'], answer: 'neun' },
+    { q: 'Es ist Viertel ___ acht. (8:15)', options: ['nach', 'vor', 'um', 'am'], answer: 'nach' },
+    { q: '___ wie viel Uhr beginnt das Meeting?', options: ['Um', 'Am', 'Im', 'In'], answer: 'Um' }
+  ] },
   { id: 'de-artikel', title: 'Artikel: der, die, das', level: 'B1', rule: 'Almanca isimlerin bir artikeli vardır: der (eril), die (dişil), das (nötr). Belirsiz artikel eril ve dişilde ein/eine, nötrde ein olur. Çoğulda belirli artikel die, belirsiz artikel yoktur. Artikel isimle birlikte öğrenilir.', examples: ['Das Haus ist groß.', 'Die Frau wohnt hier.', 'Die Kinder spielen draußen.'], quiz: [
     { q: '___ Haus ist groß.', options: ['Das', 'Der', 'Die', 'Den'], answer: 'Das' },
     { q: 'Ich habe ___ Schwester.', options: ['eine', 'ein', 'einen', 'einer'], answer: 'eine' },
@@ -83,7 +115,7 @@ window.GRAMMAR_TOPICS_DE = [
   { id: 'de-konjunktiv2', title: 'Konjunktiv II', level: 'B2-C1', rule: 'Gerçekleşmemiş istek, öneri ve koşulları anlatır. "würde + mastar" yaygın biçimdir. Sık kullanılan fiillerde hätte, wäre, könnte, müsste biçimleri tercih edilir. "Wenn ich ... hätte, würde ich ..." kalıbı sık görülür.', examples: ['Wenn ich Zeit hätte, würde ich mehr reisen.', 'Ich wäre gern in Berlin.', 'Könntest du mir bitte helfen?'], quiz: [
     { q: 'Wenn ich Zeit ___, würde ich mehr lesen.', options: ['hätte', 'habe', 'hatte', 'haben'], answer: 'hätte' },
     { q: 'Ich ___ gern in Berlin.', options: ['wäre', 'bin', 'war', 'sei'], answer: 'wäre' },
-    { q: '___ du mir bitte helfen?', options: ['Könntest', 'Kannst', 'Konntest', 'Können'], answer: 'Könntest' },
+    { q: 'Wenn ich du wäre, ___ ich mehr lernen.', options: ['würde', 'werde', 'wurde', 'würdest'], answer: 'würde' },
     { q: 'Wenn wir das gewusst hätten, ___ wir anders entschieden.', options: ['hätten', 'haben', 'hatten', 'wären'], answer: 'hätten' },
     { q: 'Er ___ mehr schlafen.', options: ['müsste', 'muss', 'musste', 'müssen'], answer: 'müsste' },
     { q: 'An deiner Stelle ___ ich zum Arzt gehen.', options: ['würde', 'werde', 'wurde', 'würdest'], answer: 'würde' }

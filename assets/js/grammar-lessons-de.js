@@ -546,3 +546,171 @@ window.GRAMMAR_LESSONS["de-konnektoren"] = [
     examples: []
   }
 ];
+
+window.GRAMMAR_LESSONS["de-a1-verben"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Almancada fiiller kişiye göre değişir",
+    body: "Türkçede “öğreniyorum, öğreniyorsun, öğreniyor” derken fiilin sonuna ek gelir. Almancada da fiil, öznesine göre sonuna ek alır. Bu yüzden cümlede özneyi (ich, du, er …) fark ettiğin anda fiilin sonuna bakarak doğru biçimi seçebilirsin.\n\nAlmancada şimdiki zaman ile geniş zaman aynı çekimle anlatılır: “Ich lerne Deutsch.” hem “Almanca öğreniyorum.” hem de “Almanca öğrenirim.” demektir. Ayrıca en sık kullanılan iki fiil olan sein (olmak) ve haben (sahip olmak) düzensizdir; bunları ezberlemek gerekir.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Düzenli çekim, sein ve haben",
+    body: "Düzenli fiillerde fiil köküne kişi eki gelir:\n• ich → -e: ich lerne\n• du → -st: du lernst\n• er/sie/es → -t: er lernt\n• wir → -en: wir lernen\n• ihr → -t: ihr lernt\n• sie/Sie → -en: sie lernen\n\nKökü -t veya -d ile biten fiillerde du ve er/sie/es biçimine -e eklenir: arbeiten → du arbeitest, er arbeitet.\n\nsein (olmak): ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind.\nhaben (sahip olmak): ich habe, du hast, er/sie/es hat, wir haben, ihr habt, sie/Sie haben.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Aşağıdaki cümlelerde özneye göre fiilin nasıl değiştiğine dikkat et.",
+    examples: [
+      { text: "Ich lerne Deutsch.", tr: "Almanca öğreniyorum.", note: "ich → fiil sonuna -e: lerne." },
+      { text: "Er arbeitet in Berlin.", tr: "Berlin'de çalışıyor.", note: "arbeiten kökü -t ile bittiği için er biçimi arbeite-t: arbeitet." },
+      { text: "Wir sind müde.", tr: "Yorgunuz.", note: "sein fiilinin wir biçimi sind'dir." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• “Ich bin müde” doğrudur ama “Ich lerne” derken değil: sein sadece “olmak” anlamı verir.\n• “Du lernen” yanlıştır; doğrusu “Du lernst”.\n• “Er arbeite” değil, “Er arbeitet” denir; kök -t ile bitince -e eklenir.\n• Türkçede “hastam” gibi tek kelimeyle söylediğimiz durumlar Almancada iki kelimedir: Ich bin krank.\n• “Sie hat ein Buch.” cümlesinde haben “sahip olmak” demektir; “es gibt” (var) ile karıştırma.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Almancada Präsens hem şimdiki hem geniş zamanı anlatır.\n• Düzenli ekler: ich -e, du -st, er/sie/es -t, wir -en, ihr -t, sie/Sie -en.\n• -t/-d ile biten köklerde du ve er/sie/es biçimine -e eklenir: arbeitest, arbeitet.\n• sein: bin, bist, ist, sind, seid, sind.\n• haben: habe, hast, hat, haben, habt, haben.",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["de-a1-fragen"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Almancada soru iki şekilde kurulur",
+    body: "Bir bilgiyi doğrulamak için evet/hayır cevabı olan sorular sorarız: “Almanca mı öğreniyorsun?” gibi. Bu sorularda Almancada kelime sırasını değiştirmemiz gerekir: fiili cümlenin başına alırız.\n\nÖte yandan bir bilgiyi öğrenmek için soru kelimesi kullanırız: kim, ne, nerede, ne zaman, nasıl, neden. Almancada bu sorulara W-Fragen denir çünkü soru kelimelerinin çoğu w- ile başlar (wer, was, wo, wie, wann). Bu sorularda soru kelimesi başta, fiil ikinci sırada olur.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Evet/hayır sorusu ve W-Fragen",
+    body: "Evet/hayır sorusu: fiil başa, özne hemen sonra gelir.\n• Du lernst Deutsch. → Lernst du Deutsch?\n• Er wohnt in Berlin. → Wohnt er in Berlin?\n\nW-Fragen: soru kelimesi + fiil + özne + geri kalanı.\n• Wo wohnst du? (Nerede oturuyorsun?)\n• Was ist das? (Bu nedir?)\n• Wann beginnt der Kurs? (Kurs ne zaman başlıyor?)\n\nSoru kelimeleri:\n• wer = kim\n• was = ne\n• wo = nerede\n• woher = nereden\n• wohin = nereye\n• wie = nasıl\n• wann = ne zaman\n• warum = neden\n• wie viel = ne kadar\n• welcher = hangi",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "İlk cümle evet/hayır sorusu, ikinci ve üçüncü cümle W-Frage örneğidir.",
+    examples: [
+      { text: "Lernst du Deutsch?", tr: "Almanca mı öğreniyorsun?", note: "Düz cümlede ikinci sıradaki fiil (lernst) soruda başa geldi." },
+      { text: "Wo wohnst du?", tr: "Nerede oturuyorsun?", note: "wo başta, fiil ikinci sırada: wohnst." },
+      { text: "Wann beginnt der Kurs?", tr: "Kurs ne zaman başlıyor?", note: "wann + beginnt + özne (der Kurs)." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• “Du lernst Deutsch?” sadece tonlamayla sorulabilir; yazılıda ve net konuşmada fiil başa alınır: “Lernst du Deutsch?”\n• W-Frage'de fiil ikinci sıradadır: “Wo du wohnst?” yanlıştır; doğrusu “Wo wohnst du?”\n• “Was” ile “wer” karıştırılmamalıdır: was = ne (şey), wer = kim (kişi).\n• “Wie heißt du?” (Adın ne?) kalıbı ezberlenir; “Was heißt du?” denmez.\n• Soru kelimesi cümlenin başına gelir; Türkçedeki gibi fiilin hemen önüne değil.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Evet/hayır sorusu: fiil başta → Lernst du Deutsch?\n• W-Frage: soru kelimesi + fiil + özne → Wo wohnst du?\n• wer = kim, was = ne, wo = nerede, wann = ne zaman, wie = nasıl, warum = neden.\n• Fiilin yeri değişse de özneye göre çekimi aynı kalır.\n• Soru sorarken önce hangi bilgiyi istediğini belirle: evet/hayır mı, yoksa yeni bilgi mi?",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["de-a2-komparativ"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "İki şeyi karşılaştırmak",
+    body: "Türkçede “daha genç”, “en iyi” gibi ifadelerle karşılaştırma yaparız. Almancada bu görevi sıfatın komparativ (daha ...) ve superlativ (en ...) biçimleri görür.\n\nİki kişiyi veya şeyi karşılaştırırken sıfatın sonuna -er eklenir ve karşılaştırılan şeyden önce als gelir: “Anna ist jünger als Tom.” (Anna Tom'dan daha genç.) İki şey eşitse sıfat değişmez; so ... wie kalıbı kullanılır: “Er ist so groß wie ich.” (O benim kadar uzun.)",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Komparativ, Superlativ ve düzensizler",
+    body: "Komparativ: sıfat + -er + als\n• groß → größer: Das Haus ist größer als meine Wohnung.\n• schnell → schneller: Er läuft schneller als ich.\n\nEşitlik: so + sıfat + wie\n• Sie ist so alt wie ich. (O benimle aynı yaşta.)\n\nSuperlativ: am + sıfat + -sten VEYA der/die/das + sıfat + -ste\n• Das ist der beste Film. (Bu en iyi film.)\n• Er läuft am schnellsten. (En hızlı o koşuyor.)\n\nUmlaut alan tek heceli sıfatlar: alt → älter, groß → größer, kalt → kälter, stark → stärker, jung → jünger.\n\nDüzensizler: gut → besser → am besten; viel → mehr → am meisten; gern → lieber → am liebsten; hoch → höher; nah → näher.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Karşılaştırılan iki şeyi ve kullanılan yapıyı (als, wie, der/die/das ...-ste) bul.",
+    examples: [
+      { text: "Anna ist jünger als Tom.", tr: "Anna Tom'dan daha genç.", note: "jung + er = jünger; karşılaştırma als ile bağlanır." },
+      { text: "Er ist so groß wie ich.", tr: "O benim kadar uzun.", note: "Eşitlik: so ... wie; sıfat değişmez." },
+      { text: "Das ist der beste Film.", tr: "Bu en iyi film.", note: "gut düzensizdir: beste; artikel (der) superlativle birlikte gelir." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• “als” ve “wie” karıştırılmamalıdır: farklıysa als, eşitse wie kullanılır. “Anna ist jünger wie Tom” yanlıştır.\n• “mehr gut” denmez; doğrusu “besser”dir.\n• Tek heceli sıfatlarda umlautu unutma: “großer als” değil, “größer als”.\n• Superlativde “am” varsa sıfat -sten alır: am schnellsten. Artikel varsa -ste alır: der schnellste Läufer.\n• “gern” karşılaştırmasında lieber kullanılır: Ich trinke Tee lieber als Kaffee.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Farklılık: sıfat + -er + als → größer als.\n• Eşitlik: so + sıfat + wie → so groß wie.\n• En üstünlük: der/die/das + -ste veya am + -sten.\n• Umlaut: groß → größer, kalt → kälter, jung → jünger.\n• Düzensizler: gut → besser → am besten; gern → lieber → am liebsten; viel → mehr → am meisten.",
+    examples: []
+  }
+];
+
+window.GRAMMAR_LESSONS["de-a2-zeit"] = [
+  {
+    kind: "rule",
+    label: "1 · Başlangıç",
+    title: "Saat ve zaman sormak",
+    body: "Günlük konuşmada en çok ihtiyaç duyduğumuz şeylerden biri saat ve zaman sormaktır. Almancada saati sormak için “Wie spät ist es?” veya “Wie viel Uhr ist es?” denir.\n\nSaat söylerken Türkçeden farklı bir nokta var: Almancada “halb neun” (yarım dokuz) 8:30 demektir, 9:30 değil. Çünkü “yarım”, söylenen saatten önceki yarım saati anlatır: halb neun = dokuzdan yarım saat önce. Ayrıca gün, saat ve dönemlerle kullanılan edatlar farklıdır: am, um, im.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "2 · Kural",
+    title: "Saat söyleme ve am, um, im",
+    body: "Saat sorma ve söyleme:\n• Wie spät ist es? – Es ist acht Uhr. (Saat kaç? – Saat sekiz.)\n• Es ist halb neun. = 8:30\n• Es ist Viertel nach acht. = 8:15\n• Es ist Viertel vor neun. = 8:45\n\nEdatlar:\n• am + gün / gün bölümü: am Montag, am Morgen, am Wochenende\n• um + saat: um acht Uhr, um 15 Uhr\n• im + ay / mevsim / dönem: im Januar, im Sommer, im Urlaub\n\nSorular ve kısa cevaplar:\n• Wann? (Ne zaman?) → Am Montag. / Im Sommer.\n• Um wie viel Uhr? (Saat kaçta?) → Um acht Uhr.",
+    examples: []
+  },
+  {
+    kind: "example",
+    label: "3 · Örnekler",
+    title: "Cümlede nasıl görünür?",
+    body: "Her cümlede hangi edatın neden seçildiğine dikkat et.",
+    examples: [
+      { text: "Der Kurs beginnt um acht Uhr.", tr: "Kurs saat sekizde başlıyor.", note: "Saat ifadesi um alır: um acht Uhr." },
+      { text: "Am Montag habe ich frei.", tr: "Pazartesi günü iznim var.", note: "Gün adı am alır: am Montag; fiil (habe) ikinci sırada." },
+      { text: "Im Sommer fahren wir nach Italien.", tr: "Yazın İtalya'ya gidiyoruz.", note: "Mevsim adı im alır: im Sommer." }
+    ]
+  },
+  {
+    kind: "tip",
+    label: "4 · Dikkat",
+    title: "Sık yapılan hatalar",
+    body: "• “halb neun” 8:30 demektir; 9:30 için “halb zehn” denir.\n• Gün adlarıyla “um” değil “am” kullanılır: am Montag.\n• Ay ve mevsimlerde “in” değil “im” kullanılır: im Januar, im Winter.\n• Saatlerde “am” değil “um” kullanılır: um acht Uhr.\n• “Wie viel Uhr ist es?” günlük dilde yaygındır; ikisi de doğrudur.",
+    examples: []
+  },
+  {
+    kind: "rule",
+    label: "5 · Özet",
+    title: "Aklında kalması gerekenler",
+    body: "• Saat sorma: Wie spät ist es? / Wie viel Uhr ist es?\n• halb neun = 8:30; Viertel nach acht = 8:15; Viertel vor neun = 8:45.\n• am + gün: am Montag, am Wochenende.\n• um + saat: um acht Uhr.\n• im + ay/mevsim: im Januar, im Sommer.",
+    examples: []
+  }
+];

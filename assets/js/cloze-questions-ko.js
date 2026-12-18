@@ -1,4 +1,4 @@
-/* Korece boşluk doldurma soruları — B1, B2 ve C1 seviyelerinde 60 cümle */
+/* Korece boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 80 cümle */
 window.CLOZE_QUESTIONS_KO = [
   {
     "level": "B1",
@@ -659,5 +659,25 @@ window.CLOZE_QUESTIONS_KO = [
       "냐고",
       "자고"
     ]
-  }
+  },
+  { "level": "A2", "sentence": "저는 매일 아침 ___ 먹어요.", "answer": "밥을", "options": ["밥을", "밥이", "밥은", "밥에"] },
+  { "level": "A2", "sentence": "친구___ 만나요.", "answer": "를", "options": ["를", "가", "에", "는"] },
+  { "level": "A2", "sentence": "학교___ 공부해요.", "answer": "에서", "options": ["에서", "에", "를", "로"] },
+  { "level": "A2", "sentence": "지금 몇 ___예요?", "answer": "시", "options": ["시", "개", "명", "권"] },
+  { "level": "A2", "sentence": "저는 학생___ .", "answer": "이에요", "options": ["이에요", "예요", "이", "은"] },
+  { "level": "A2", "sentence": "이것은 제 ___이에요.", "answer": "가방", "options": ["가방", "가방을", "가방은", "가방에"] },
+  { "level": "A2", "sentence": "날씨가 ___.", "answer": "추워요", "options": ["추워요", "춥어요", "추버요", "춥아요"] },
+  { "level": "A2", "sentence": "주말에 친구하고 영화를 ___.", "answer": "봐요", "options": ["봐요", "먹어요", "읽어요", "가요"] },
+  { "level": "A2", "sentence": "저는 아침을 안 ___.", "answer": "먹어요", "options": ["먹어요", "먹고", "먹지", "먹"] },
+  { "level": "A2", "sentence": "어제 도서관에 ___.", "answer": "갔어요", "options": ["갔어요", "가요", "갈 거예요", "가서"] },
+  { "level": "A2", "sentence": "내일 친구를 ___.", "answer": "만날 거예요", "options": ["만날 거예요", "만났어요", "만나요", "만나고"] },
+  { "level": "A2", "sentence": "여기 ___ 주세요.", "answer": "앉아", "options": ["앉아", "앉을", "앉는", "앉고"] },
+  { "level": "A2", "sentence": "한국어를 ___ 수 있어요.", "answer": "할", "options": ["할", "해", "하", "하고"] },
+  { "level": "A2", "sentence": "물을 한 ___ 주세요.", "answer": "잔", "options": ["잔", "개", "명", "권"] },
+  { "level": "A2", "sentence": "이 가방은 ___ 예요? — 제 거예요.", "answer": "누구", "options": ["누구", "무슨", "어디", "몇"] },
+  { "level": "A2", "sentence": "저는 고기를 ___ 않아요.", "answer": "먹지", "options": ["먹지", "먹고", "먹어", "먹는"] },
+  { "level": "A2", "sentence": "지금 비가 ___.", "answer": "와요", "options": ["와요", "왔어요", "올 거예요", "와서"] },
+  { "level": "A2", "sentence": "학교가 집___ 가까워요.", "answer": "에서", "options": ["에서", "에", "를", "로"] },
+  { "level": "A2", "sentence": "저는 ___ 시에 일어나요.", "answer": "일곱", "options": ["일곱", "칠", "일", "한"] },
+  { "level": "A2", "sentence": "주말에 뭐 ___? — 영화를 봐요.", "answer": "해요", "options": ["해요", "했어요", "할 거예요", "하고"] }
 ];

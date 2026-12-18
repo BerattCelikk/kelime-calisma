@@ -1,4 +1,4 @@
-/* Korece gramer konuları ve mini testler — B1'den C1'e 13 konu */
+/* Korece gramer konuları ve mini testler — A1'den C1'e 17 konu */
 window.GRAMMAR_TOPICS_KO = [
   {
     "id": "ko-basic-order",
@@ -947,6 +947,66 @@ window.GRAMMAR_TOPICS_KO = [
         ],
         "answer": "에 따라"
       }
+    ]
+  },
+  {
+    "id": "ko-a1-pronouns",
+    "title": "Kişi zamirleri ve işaret kelimeleri: 저, 나, 이, 그, 저",
+    "level": "A1",
+    "rule": "Korecede kişi zamirleri: 저 (ben, nazik), 나 (ben, samimi), 너 (sen), 그 (o, erkek), 그녀 (o, kadın), 우리 (biz). Nazik dilde 저는, samimi dilde 나는 kullanılır. İşaret kelimeleri isimden önce gelir: 이 = bu (yakın), 그 = o (orta), 저 = şu (uzak): 이 책 (bu kitap), 그 사람 (o kişi), 저 집 (şu ev). Tek başına bu/şu/o şey demek için 것 eklenir: 이것, 그것, 저것. Sahiplik eki 의’dir: 저의 책; günlük konuşmada 제 책 denir.",
+    "examples": ["저는 학생이에요.", "이 책은 제 거예요.", "그 사람은 제 친구예요."],
+    "quiz": [
+      { "q": "___는 학생이에요.", "options": ["저", "제", "저를", "저의"], "answer": "저" },
+      { "q": "이 책은 ___ 거예요. (benim)", "options": ["제", "저", "저는", "저를"], "answer": "제" },
+      { "q": "___ 책은 새 책이에요. (bu)", "options": ["이", "그", "저", "너"], "answer": "이" },
+      { "q": "___ 사람은 누구예요? (şu, uzak)", "options": ["저", "이", "그", "너"], "answer": "저" },
+      { "q": "“biz” Korecede hangisidir?", "options": ["우리", "저", "너", "그"], "answer": "우리" },
+      { "q": "이 가방은 누구 ___예요?", "options": ["거", "것", "의", "는"], "answer": "거" }
+    ]
+  },
+  {
+    "id": "ko-a1-numbers",
+    "title": "Korece sayılar ve saat sorma: 하나, 둘 / 일, 이",
+    "level": "A1",
+    "rule": "Korecede iki sayı sistemi vardır. Yerli sayılar (하나, 둘, 셋, 넷, 다섯, 여섯, 일곱, 여덟, 아홉, 열) sayma ve saat için kullanılır: 한 시 (saat bir), 두 시 (saat iki), 세 명 (üç kişi), 네 개 (dört tane). Sino-Korece sayılar (일, 이, 삼, 사, 오, 육, 칠, 팔, 구, 십) tarih, para ve dakika için kullanılır: 삼월 (mart), 이십 분 (20 dakika), 천 원 (1000 won). Saat sormak için 지금 몇 시예요? (şimdi saat kaç?), dakika için 몇 분이에요? kullanılır. 반 yarım demektir: 세 시 반 = üç buçuk.",
+    "examples": ["지금 두 시예요.", "세 명이 와요.", "이천 원이에요."],
+    "quiz": [
+      { "q": "지금 ___ 시예요? — 세 시예요.", "options": ["몇", "무슨", "어느", "누구"], "answer": "몇" },
+      { "q": "한 시, ___ 시, 세 시", "options": ["두", "둘", "이", "일"], "answer": "두" },
+      { "q": "3월은 ___월이에요.", "options": ["삼", "세", "셋", "서"], "answer": "삼" },
+      { "q": "친구가 ___ 명 와요.", "options": ["두", "둘", "이", "일"], "answer": "두" },
+      { "q": "50 dakika Korecede ___이에요.", "options": ["오십 분", "다섯 십 분", "오십 시", "오 분"], "answer": "오십 분" },
+      { "q": "네 시 반은 몇 시예요?", "options": ["4:30", "4:00", "4:15", "4:45"], "answer": "4:30" }
+    ]
+  },
+  {
+    "id": "ko-a2-irregular",
+    "title": "Düzensiz fiiller: ㅂ, ㄷ, 르, ㅅ düzensizlikleri",
+    "level": "A2",
+    "rule": "Bazı Korece fiil ve sıfatlar ek alırken kök harfini değiştirir. ㅂ düzensizliği: ㅂ, ünlüyle başlayan ekten önce 우 veya 오 olur: 춥다 → 추워요 (soğuk), 쉽다 → 쉬워요 (kolay), 돕다 → 도와요 (yardım eder). ㄷ düzensizliği: ㄷ, ünlü ekten önce ㄹ olur: 듣다 → 들어요 (dinler), 걷다 → 걸어요 (yürür). 르 düzensizliği: 르 → ㄹㄹ: 모르다 → 몰라요 (bilmez), 빠르다 → 빨라요 (hızlı). ㅅ düzensizliği: ㅅ ünlü ekten önce düşer: 낫다 → 나아요 (iyileşir), 짓다 → 지어요 (yapar). Her fiil düzensiz değildir: 입다 → 입어요 (giyer), 닫다 → 닫아요 (kapatır).",
+    "examples": ["날씨가 추워요.", "저는 음악을 들어요.", "빨리 걸어요."],
+    "quiz": [
+      { "q": "날씨가 ___.", "options": ["추워요", "추버요", "춥아요", "춥어요"], "answer": "추워요" },
+      { "q": "저는 음악을 ___.", "options": ["들어요", "듣어요", "들어어요", "듣아요"], "answer": "들어요" },
+      { "q": "저는 그 사람을 ___.", "options": ["몰라요", "모르어요", "몰으아요", "몰러요"], "answer": "몰라요" },
+      { "q": "이 책은 아주 ___. (kolay)", "options": ["쉬워요", "쉽어요", "쉬어요", "쉽아요"], "answer": "쉬워요" },
+      { "q": "빨리 ___! (yürüyün)", "options": ["걸으세요", "걷으세요", "걸으시요", "걷으시요"], "answer": "걸으세요" },
+      { "q": "감기가 ___. (iyileşti)", "options": ["나아요", "낫아요", "나어요", "낫어요"], "answer": "나아요" }
+    ]
+  },
+  {
+    "id": "ko-a2-ability",
+    "title": "Yetenek ve ricada bulunma: -(으)ㄹ 수 있다, -아/어 주세요",
+    "level": "A2",
+    "rule": "Yetenek ve olasılık için fiil gövdesine -(으)ㄹ 수 있다/없다 gelir: 한국어를 말할 수 있어요 (Korece konuşabilirim), 수영할 수 없어요 (yüzemem). Ünlüyle biten gövdede ㄹ 수, ünsüzle biten gövdede 을 수 kullanılır: 가다 → 갈 수 있어요, 먹다 → 먹을 수 있어요. Rica için -아/어 주세요 gelir: 도와주세요 (lütfen yardım edin), 천천히 말해 주세요 (lütfen yavaş konuşun). Bir şey isterken isim + 주세요 kullanılır: 커피 주세요 (kahve lütfen).",
+    "examples": ["한국어를 말할 수 있어요.", "천천히 말해 주세요.", "여기 앉을 수 있어요?"],
+    "quiz": [
+      { "q": "한국어를 ___ 수 있어요.", "options": ["말할", "말해", "말하", "말"], "answer": "말할" },
+      { "q": "여기 ___ 수 있어요? (oturmak)", "options": ["앉을", "앉아", "앉하", "앉"], "answer": "앉을" },
+      { "q": "수영할 수 ___. (yüzemem)", "options": ["없어요", "있어요", "아니에요", "모르겠어요"], "answer": "없어요" },
+      { "q": "천천히 말해 ___. (lütfen)", "options": ["주세요", "있어요", "없어요", "싶어요"], "answer": "주세요" },
+      { "q": "도와___. (lütfen yardım edin)", "options": ["주세요", "해요", "있어요", "싶어요"], "answer": "주세요" },
+      { "q": "여기서 사진을 ___ 수 있어요? (çekmek)", "options": ["찍을", "찍어", "찍하", "찍"], "answer": "찍을" }
     ]
   }
 ];

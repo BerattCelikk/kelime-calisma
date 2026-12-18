@@ -1414,13 +1414,18 @@
     if (state.view === 'settings' || state.view === 'home') render();
   }
 
+  function backupFileName(payload) {
+    var hashPart = String((payload && payload.hash) || '').slice(0, 8);
+    return 'kelime-yedek-' + todayStr() + (hashPart ? '-' + hashPart : '') + '.json';
+  }
+
   function exportBackup() {
     var payload = backupPayload();
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'kelime-yedek-' + todayStr() + '.json';
+    a.download = backupFileName(payload);
     a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();

@@ -141,11 +141,11 @@ test('boşluk doldurma soruları A2-C1 seviyelerinde çok sayıda ve geçerli', 
   }
 });
 
-test('Almanca gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 soru var', () => {
+test('Almanca gramer konuları A1-C1 seviyelerini kapsar ve her konuda en az 6 soru var', () => {
   assert.ok(Array.isArray(grammarDe), 'GRAMMAR_TOPICS_DE dizisi yok');
   assert.ok(grammarDe.length >= 10, 'en az 10 Almanca gramer konusu gerekli, var: ' + grammarDe.length);
 
-  const allowed = new Set(['B1', 'B2', 'C1']);
+  const allowed = new Set(['A1', 'A2', 'B1', 'B2', 'C1']);
   const ids = new Set();
   const coverage = new Set();
   let totalQuestions = 0;
@@ -163,7 +163,7 @@ test('Almanca gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 s
 
     const levels = coveredLevels(topic.level);
     assert.ok(levels.length > 0, topic.id + ' geçersiz seviye: ' + topic.level);
-    levels.forEach((lv) => { assert.ok(allowed.has(lv), topic.id + ' B1-C1 dışı seviye: ' + lv); coverage.add(lv); });
+    levels.forEach((lv) => { assert.ok(allowed.has(lv), topic.id + ' A1-C1 dışı seviye: ' + lv); coverage.add(lv); });
 
     assert.ok(Array.isArray(topic.quiz) && topic.quiz.length >= 6, topic.id + ' en az 6 soru içermeli');
     totalQuestions += topic.quiz.length;
@@ -178,14 +178,14 @@ test('Almanca gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 s
     }
   }
 
-  assert.deepEqual([...coverage].sort(), ['B1', 'B2', 'C1']);
-  assert.ok(totalQuestions >= 60, 'toplam Almanca gramer sorusu en az 60 olmalı, var: ' + totalQuestions);
+  assert.deepEqual([...coverage].sort(), ['A1', 'A2', 'B1', 'B2', 'C1']);
+  assert.ok(totalQuestions >= 102, 'toplam Almanca gramer sorusu en az 102 olmalı, var: ' + totalQuestions);
 });
 
-test('Almanca boşluk doldurma soruları B1-C1 seviyelerinde ve geçerli', () => {
+test('Almanca boşluk doldurma soruları A2-C1 seviyelerinde ve geçerli', () => {
   assert.ok(Array.isArray(clozeDe), 'CLOZE_QUESTIONS_DE dizisi yok');
-  assert.ok(clozeDe.length >= 45, 'en az 45 Almanca boşluk sorusu gerekli, var: ' + clozeDe.length);
-  const expectedLevels = ['B1', 'B2', 'C1'];
+  assert.ok(clozeDe.length >= 60, 'en az 60 Almanca boşluk sorusu gerekli, var: ' + clozeDe.length);
+  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seen = new Set();
   for (const q of clozeDe) {
@@ -225,11 +225,11 @@ test('Speaking konuları İngilizce ve Almanca için geçerli ve benzersiz', () 
 });
 
 
-test('Çince gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 soru var', () => {
+test('Çince gramer konuları A1-C1 seviyelerini kapsar ve her konuda en az 6 soru var', () => {
   assert.ok(Array.isArray(grammarZh), 'GRAMMAR_TOPICS_ZH dizisi yok');
   assert.ok(grammarZh.length >= 10, 'en az 10 Çince gramer konusu gerekli, var: ' + grammarZh.length);
 
-  const allowed = new Set(['B1', 'B2', 'C1']);
+  const allowed = new Set(['A1', 'A2', 'B1', 'B2', 'C1']);
   const ids = new Set();
   const coverage = new Set();
   let totalQuestions = 0;
@@ -248,7 +248,7 @@ test('Çince gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 so
 
     const levels = coveredLevels(topic.level);
     assert.ok(levels.length > 0, topic.id + ' geçersiz seviye: ' + topic.level);
-    levels.forEach((lv) => { assert.ok(allowed.has(lv), topic.id + ' B1-C1 dışı seviye: ' + lv); coverage.add(lv); });
+    levels.forEach((lv) => { assert.ok(allowed.has(lv), topic.id + ' A1-C1 dışı seviye: ' + lv); coverage.add(lv); });
 
     assert.ok(Array.isArray(topic.quiz) && topic.quiz.length >= 6, topic.id + ' en az 6 soru içermeli');
     totalQuestions += topic.quiz.length;
@@ -263,14 +263,14 @@ test('Çince gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 so
     }
   }
 
-  assert.deepEqual([...coverage].sort(), ['B1', 'B2', 'C1']);
-  assert.ok(totalQuestions >= 60, 'toplam Çince gramer sorusu en az 60 olmalı, var: ' + totalQuestions);
+  assert.deepEqual([...coverage].sort(), ['A1', 'A2', 'B1', 'B2', 'C1']);
+  assert.ok(totalQuestions >= 102, 'toplam Çince gramer sorusu en az 102 olmalı, var: ' + totalQuestions);
 });
 
-test('Çince boşluk doldurma soruları B1-C1 seviyelerinde ve geçerli', () => {
+test('Çince boşluk doldurma soruları A2-C1 seviyelerinde ve geçerli', () => {
   assert.ok(Array.isArray(clozeZh), 'CLOZE_QUESTIONS_ZH dizisi yok');
-  assert.ok(clozeZh.length >= 45, 'en az 45 Çince boşluk sorusu gerekli, var: ' + clozeZh.length);
-  const expectedLevels = ['B1', 'B2', 'C1'];
+  assert.ok(clozeZh.length >= 60, 'en az 60 Çince boşluk sorusu gerekli, var: ' + clozeZh.length);
+  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seen = new Set();
   for (const q of clozeZh) {
@@ -308,11 +308,11 @@ test('Çince speaking konuları geçerli ve benzersiz', () => {
   }
 });
 
-test('Korece gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 soru var', () => {
+test('Korece gramer konuları A1-C1 seviyelerini kapsar ve her konuda en az 6 soru var', () => {
   assert.ok(Array.isArray(grammarKo), 'GRAMMAR_TOPICS_KO dizisi yok');
   assert.ok(grammarKo.length >= 10, 'en az 10 Korece gramer konusu gerekli, var: ' + grammarKo.length);
 
-  const allowed = new Set(['B1', 'B2', 'C1']);
+  const allowed = new Set(['A1', 'A2', 'B1', 'B2', 'C1']);
   const ids = new Set();
   const coverage = new Set();
   let totalQuestions = 0;
@@ -332,7 +332,7 @@ test('Korece gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 so
 
     const levels = coveredLevels(topic.level);
     assert.ok(levels.length > 0, topic.id + ' geçersiz seviye: ' + topic.level);
-    levels.forEach((lv) => { assert.ok(allowed.has(lv), topic.id + ' B1-C1 dışı seviye: ' + lv); coverage.add(lv); });
+    levels.forEach((lv) => { assert.ok(allowed.has(lv), topic.id + ' A1-C1 dışı seviye: ' + lv); coverage.add(lv); });
 
     assert.ok(Array.isArray(topic.quiz) && topic.quiz.length >= 6, topic.id + ' en az 6 soru içermeli');
     totalQuestions += topic.quiz.length;
@@ -347,14 +347,14 @@ test('Korece gramer konuları B1-C1 seviyelerini kapsar ve her konuda en az 6 so
     }
   }
 
-  assert.deepEqual([...coverage].sort(), ['B1', 'B2', 'C1']);
-  assert.ok(totalQuestions >= 60, 'toplam Korece gramer sorusu en az 60 olmalı, var: ' + totalQuestions);
+  assert.deepEqual([...coverage].sort(), ['A1', 'A2', 'B1', 'B2', 'C1']);
+  assert.ok(totalQuestions >= 102, 'toplam Korece gramer sorusu en az 102 olmalı, var: ' + totalQuestions);
 });
 
-test('Korece boşluk doldurma soruları B1-C1 seviyelerinde ve geçerli', () => {
+test('Korece boşluk doldurma soruları A2-C1 seviyelerinde ve geçerli', () => {
   assert.ok(Array.isArray(clozeKo), 'CLOZE_QUESTIONS_KO dizisi yok');
-  assert.ok(clozeKo.length >= 45, 'en az 45 Korece boşluk sorusu gerekli, var: ' + clozeKo.length);
-  const expectedLevels = ['B1', 'B2', 'C1'];
+  assert.ok(clozeKo.length >= 60, 'en az 60 Korece boşluk sorusu gerekli, var: ' + clozeKo.length);
+  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seen = new Set();
   for (const q of clozeKo) {

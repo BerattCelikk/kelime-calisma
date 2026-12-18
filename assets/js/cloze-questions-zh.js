@@ -1,4 +1,4 @@
-/* Çince boşluk doldurma soruları — B1, B2 ve C1 seviyelerinde 60 cümle */
+/* Çince boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 80 cümle */
 window.CLOZE_QUESTIONS_ZH = [
   /* ---------- B1 ---------- */
   { level: 'B1', sentence: '我昨天买___一本书。', answer: '了', options: ['了', '过', '着', '的'] },
@@ -64,5 +64,26 @@ window.CLOZE_QUESTIONS_ZH = [
   { level: 'C1', sentence: '经过再三考虑，他最终接受___这份工作邀请。', answer: '了', options: ['了', '过', '着', '得'] },
   { level: 'C1', sentence: '这所大学___培养了数以万计的优秀人才。', answer: '多年来', options: ['多年来', '很久前', '经常', '偶尔'] },
   { level: 'C1', sentence: '他___有丰富的专业知识，还具备出色的沟通能力。', answer: '不仅', options: ['不仅', '虽然', '因为', '尽管'] },
-  { level: 'C1', sentence: '综上所述，我们___该方案在技术和经济上都是可行的。', answer: '认为', options: ['认为', '怀疑', '否认', '估计'] }
+  { level: 'C1', sentence: '综上所述，我们___该方案在技术和经济上都是可行的。', answer: '认为', options: ['认为', '怀疑', '否认', '估计'] },
+  /* ---------- A2 ---------- */
+  { level: 'A2', sentence: '我想___一杯茶。', answer: '喝', options: ['喝', '吃', '看', '买'] },
+  { level: 'A2', sentence: '这是我们___学校。', answer: '的', options: ['的', '是', '在', '了'] },
+  { level: 'A2', sentence: '他每天七点___起床。', answer: '半', options: ['半', '分', '点', '号'] },
+  { level: 'A2', sentence: '昨天我___了两个苹果。', answer: '吃', options: ['吃', '喝', '看', '听'] },
+  { level: 'A2', sentence: '你___哪儿? — 我在家。', answer: '在', options: ['在', '去', '来', '从'] },
+  { level: 'A2', sentence: '请___我一下。', answer: '帮', options: ['帮', '教', '问', '给'] },
+  { level: 'A2', sentence: '今天天气___冷。', answer: '很', options: ['很', '在', '是', '有'] },
+  { level: 'A2', sentence: '我们下午三___见。', answer: '点', options: ['点', '个', '本', '号'] },
+  { level: 'A2', sentence: '他___说汉语。', answer: '会', options: ['会', '要', '想', '在'] },
+  { level: 'A2', sentence: '这个杯子是___的? — 我的。', answer: '谁', options: ['谁', '什么', '哪', '几'] },
+  { level: 'A2', sentence: '我___喜欢猫。', answer: '不', options: ['不', '没', '别', '无'] },
+  { level: 'A2', sentence: '你昨天去商店___? — 去了。', answer: '了吗', options: ['了吗', '吗了', '呢吗', '的'] },
+  { level: 'A2', sentence: '妹妹正在___作业。', answer: '写', options: ['写', '看', '听', '打'] },
+  { level: 'A2', sentence: '我家附近___一个超市。', answer: '有', options: ['有', '在', '是', '和'] },
+  { level: 'A2', sentence: '快要下雨___。', answer: '了', options: ['了', '过', '着', '的'] },
+  { level: 'A2', sentence: '他___我大两岁。', answer: '比', options: ['比', '跟', '和', '像'] },
+  { level: 'A2', sentence: '请把门___上。', answer: '关', options: ['关', '开', '推', '拉'] },
+  { level: 'A2', sentence: '我___他一起去公园。', answer: '和', options: ['和', '比', '从', '对'] },
+  { level: 'A2', sentence: '我要两___书。', answer: '本', options: ['本', '个', '杯', '张'] },
+  { level: 'A2', sentence: '他___老师，不是学生。', answer: '是', options: ['是', '在', '有', '的'] }
 ];
