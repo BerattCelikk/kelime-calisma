@@ -169,6 +169,48 @@ test('normalizeDB ekstra ilerleme alanını onarır', () => {
   assert.equal(kept.extra.speaking.scored, 0);
 });
 
+test('grammarLessonCards kural ve örnekleri kaydırmalı kartlara böler', () => {
+  const parts = core.splitRuleParts('İki şeyi karşılaştırmak için -er / more kullanılır. En üstünlük için -est / most kullanılır.');
+  assert.deepEqual(parts, [
+    'İki şeyi karşılaştırmak için -er / more kullanılır.',
+    'En üstünlük için -est / most kullanılır.'
+  ]);
+  assert.deepEqual(core.splitRuleParts('Bir kural; ikinci kısım. Son cümle.'), [
+    'Bir kural.',
+    'ikinci kısım.',
+    'Son cümle.'
+  ]);
+  assert.deepEqual(core.splitRuleParts('第一。第二。'), ['第一。', '第二。']);
+
+  const topic = {
+    id: 'g-cmp',
+    title: 'Comparatives',
+    level: 'A2-B1',
+    rule: 'İki şeyi karşılaştırmak için -er / more kullanılır. En üstünlük için -est / most kullanılır.',
+    examples: ['This book is more interesting than that one.', 'She is the tallest in the class.'],
+    quiz: [{ q: 'a' }, { q: 'b' }, { q: 'c' }]
+  };
+  const cards = core.grammarLessonCards(topic);
+  assert.equal(cards.length, 5);
+  assert.deepEqual(cards.map((c) => c.kind), ['rule', 'rule', 'example', 'example', 'ready']);
+  assert.equal(cards[0].label, 'Kural 1 / 2');
+  assert.equal(cards[1].body, 'En üstünlük için -est / most kullanılır.');
+  assert.equal(cards[2].label, 'Örnek 1');
+  assert.equal(cards[2].body, topic.examples[0]);
+  assert.ok(cards[4].body.includes('3 soruluk'));
+  assert.ok(topic.examples);
+
+  const explicit = core.grammarLessonCards({
+    title: 'Özel',
+    rule: 'yok',
+    quiz: [],
+    lesson: [{ title: 'Giriş', body: 'Anlatım' }, { kind: 'example', body: 'Hello!' }]
+  });
+  assert.deepEqual(explicit.map((c) => c.kind), ['rule', 'example', 'ready']);
+  assert.equal(explicit[0].title, 'Giriş');
+  assert.equal(explicit[2].kind, 'ready');
+});
+
 test('backupSummary benzersiz kelimeleri ve seviyeleri sayar', () => {
   assert.deepEqual(core.backupSummary(null), { words: 0, levelCount: 0 });
   assert.deepEqual(core.backupSummary({}), { words: 0, levelCount: 0 });

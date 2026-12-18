@@ -14,6 +14,10 @@ const contentFiles = [
   'assets/js/grammar-topics-de.js',
   'assets/js/grammar-topics-zh.js',
   'assets/js/grammar-topics-ko.js',
+  'assets/js/grammar-lessons-en.js',
+  'assets/js/grammar-lessons-de.js',
+  'assets/js/grammar-lessons-zh.js',
+  'assets/js/grammar-lessons-ko.js',
   'assets/js/cloze-questions.js',
   'assets/js/cloze-questions-de.js',
   'assets/js/cloze-questions-zh.js',
@@ -112,6 +116,51 @@ checkGrammar('GRAMMAR_TOPICS', sandbox.window.GRAMMAR_TOPICS);
 checkGrammar('GRAMMAR_TOPICS_DE', sandbox.window.GRAMMAR_TOPICS_DE);
 checkGrammar('GRAMMAR_TOPICS_ZH', sandbox.window.GRAMMAR_TOPICS_ZH);
 checkGrammar('GRAMMAR_TOPICS_KO', sandbox.window.GRAMMAR_TOPICS_KO);
+
+function checkLessons(name, grammar, skills) {
+  const lessons = skills || {};
+  const before = errors;
+  const ids = new Set(grammar.map((t) => t && t.id));
+  for (const id of ids) {
+    const cards = lessons[id];
+    const at = name + ' (' + id + ')';
+    if (!Array.isArray(cards) || !cards.length) { fail(at + ' ders kartları yok'); continue; }
+    if (cards.length < 5) fail(at + ' en az 5 ders kartı gerekli, var: ' + cards.length);
+    let hasExample = false;
+    let hasRule = false;
+    cards.forEach((c, i) => {
+      const cat = at + ' kart#' + (i + 1);
+      if (!c || typeof c !== 'object') { fail(cat + ' geçersiz kart'); return; }
+      if (!['rule', 'example', 'tip', 'ready'].includes(c.kind)) fail(cat + ' geçersiz kind: ' + (c && c.kind));
+      if (typeof c.label !== 'string' || !c.label.trim()) fail(cat + ' etiket yok');
+      if (typeof c.title !== 'string' || !c.title.trim()) fail(cat + ' başlık yok');
+      if (c.kind === 'rule' || c.kind === 'tip') {
+        hasRule = true;
+        if (typeof c.body !== 'string' || c.body.trim().length < 30) fail(cat + ' açıklama çok kısa veya yok');
+      }
+      if (c.kind === 'example') {
+        hasExample = true;
+        if (Array.isArray(c.examples) && c.examples.length) {
+          c.examples.forEach((ex, ei) => {
+            const xat = cat + ' örnek#' + (ei + 1);
+            if (!ex || typeof ex.text !== 'string' || !ex.text.trim()) fail(xat + ' metin yok');
+            if (!ex || typeof ex.tr !== 'string' || !ex.tr.trim()) fail(xat + ' çeviri yok');
+          });
+        } else if (typeof c.body !== 'string' || !c.body.trim()) {
+          fail(cat + ' örnek metni yok');
+        }
+      }
+    });
+    if (!hasRule) fail(at + ' kural/açıklama kartı yok');
+    if (!hasExample) fail(at + ' örnek kartı yok');
+  }
+  if (errors === before) ok(name + ': ' + ids.size + ' konu için ayrıntılı ders');
+}
+
+checkLessons('GRAMMAR_LESSONS (en)', sandbox.window.GRAMMAR_TOPICS, sandbox.window.GRAMMAR_LESSONS);
+checkLessons('GRAMMAR_LESSONS (de)', sandbox.window.GRAMMAR_TOPICS_DE, sandbox.window.GRAMMAR_LESSONS);
+checkLessons('GRAMMAR_LESSONS (zh)', sandbox.window.GRAMMAR_TOPICS_ZH, sandbox.window.GRAMMAR_LESSONS);
+checkLessons('GRAMMAR_LESSONS (ko)', sandbox.window.GRAMMAR_TOPICS_KO, sandbox.window.GRAMMAR_LESSONS);
 checkCloze('CLOZE_QUESTIONS', sandbox.window.CLOZE_QUESTIONS, ['A2', 'B1', 'B2', 'C1']);
 checkCloze('CLOZE_QUESTIONS_DE', sandbox.window.CLOZE_QUESTIONS_DE, ['B1', 'B2', 'C1']);
 checkCloze('CLOZE_QUESTIONS_ZH', sandbox.window.CLOZE_QUESTIONS_ZH, ['B1', 'B2', 'C1']);

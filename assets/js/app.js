@@ -72,7 +72,7 @@
   var LIST_PAGE = 60;  // Kelime listesinde bir seferde gösterilen satır sayısı
   var SECTIONS = [
     { view: 'home', act: 'home', letter: 'K', title: 'Kelime', sub: 'Vocabulary · kelime çalışması' },
-    { view: 'grammar', act: 'grammar', letter: 'G', title: 'Gramer', sub: 'Grammar · kural + mini test' },
+    { view: 'grammar', act: 'grammar', letter: 'G', title: 'Gramer', sub: 'Grammar · kartlarla öğren + mini test' },
     { view: 'speaking', act: 'speaking', letter: 'S', title: 'Speaking', sub: 'Konuşma · IELTS soruları' },
     { view: 'cloze', act: 'cloze', letter: 'B', title: 'Boşluk Doldur', sub: 'Cloze · cümle tamamlama' }
   ];
@@ -498,7 +498,7 @@
     speaking: { topicId: null, text: '', result: '', loading: false, listening: false },
     cloze: { idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null },
     clozeLevel: 'all',
-    grammar: { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null },
+    grammar: { topicId: null, phase: 'topics', card: 0, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null, items: null },
     speakingLang: null,
     clozeLang: null,
     grammarLang: null
@@ -1876,20 +1876,281 @@
     '</section>';
   }
 
-  function startGrammar(topicId) {
+  function findGrammarTopic(id) {
     var topics = contentTopics('grammar');
+    for (var i = 0; i < topics.length; i++) if (topics[i].id === id) return topics[i];
+    return null;
+  }
+
+  function emptyGrammar(phase, topicId) {
+    return {
+      topicId: topicId || null,
+      phase: phase || 'topics',
+      card: 0,
+      idx: 0,
+      score: 0,
+      total: 0,
+      done: false,
+      answered: false,
+      chosen: null,
+      items: null
+    };
+  }
+
+  function grammarLessonCards(topic) {
+    var map = window.GRAMMAR_LESSONS;
+    var explicit = map && topic && Array.isArray(map[topic.id]) ? map[topic.id] : null;
+    return core.grammarLessonCards(topic, explicit);
+  }
+
+  function showGrammarTopics() {
     var entered = state.view !== 'grammar';
-    if (!topicId) topicId = state.grammar.topicId;
-    if (!topicId && topics.length) topicId = topics[0].id;
-    var topic = null;
-    for (var i = 0; i < topics.length; i++) if (topics[i].id === topicId) topic = topics[i];
-    if (!topic && topics.length) topic = topics[0];
-    if (!topic) { state.view = 'home'; render(); return; }
-    var items = (topic.quiz || []).slice();
-    state.grammar = { topicId: topic.id, idx: 0, score: 0, total: items.length, done: false, answered: false, chosen: null, items: items };
+    state.grammar = emptyGrammar('topics', null);
     state.view = 'grammar';
-    if (entered) { rememberHomeScroll(); pushHistory(); scrollTop(); }
+    if (entered) { rememberHomeScroll(); pushHistory(); }
+    scrollTop();
     render();
+  }
+
+  function startGrammar(topicId, mode) {
+    var entered = state.view !== 'grammar';
+    var topic = topicId ? findGrammarTopic(topicId) : null;
+    if (!topic) {
+      state.grammar = emptyGrammar('topics', null);
+      state.view = 'grammar';
+      if (entered) { rememberHomeScroll(); pushHistory(); }
+      scrollTop();
+      render();
+      return;
+    }
+    var items = (topic.quiz || []).slice();
+    state.grammar = {
+      topicId: topic.id,
+      phase: mode === 'quiz' ? 'quiz' : 'lesson',
+      card: 0,
+      idx: 0,
+      score: 0,
+      total: items.length,
+      done: false,
+      answered: false,
+      chosen: null,
+      items: items
+    };
+    state.view = 'grammar';
+    if (entered) { rememberHomeScroll(); pushHistory(); }
+    scrollTop();
+    render();
+  }
+
+  function startGrammarQuiz(topicId) {
+    var id = topicId || state.grammar.topicId;
+    var topic = findGrammarTopic(id);
+    if (!topic) { showGrammarTopics(); return; }
+    var items = (topic.quiz || []).slice();
+    state.grammar = {
+      topicId: topic.id,
+      phase: 'quiz',
+      card: 0,
+      idx: 0,
+      score: 0,
+      total: items.length,
+      done: false,
+      answered: false,
+      chosen: null,
+      items: items
+    };
+    state.view = 'grammar';
+    scrollTop();
+    render();
+  }
+
+  function startGrammarLesson(topicId) {
+    var id = topicId || state.grammar.topicId;
+    if (!id) { showGrammarTopics(); return; }
+    startGrammar(id, 'lesson');
+  }
+
+  function grammarTopicBarHTML(topic, showLessonBtn) {
+    return '<div class="grammar-topic-bar">' +
+      '<button class="back-btn" type="button" data-act="grammar-topics" aria-label="Gramer konularına dön">' + ICON_BACK + '</button>' +
+      '<div class="grammar-topic-bar-text"><h2>' + esc(topic.title) + '</h2><p>' + esc(topic.level) + ' · ' + (topic.quiz || []).length + ' soru</p></div>' +
+      (showLessonBtn ? '<button class="chip-btn" type="button" data-act="grammar-lesson" data-topic="' + esc(topic.id) + '">Dersi oku</button>' : '') +
+    '</div>';
+  }
+
+  function grammarTopicsHTML(topics) {
+    var byTopic = db.extra && db.extra.grammar && db.extra.grammar.byTopic ? db.extra.grammar.byTopic : {};
+    var cards = topics.map(function (t) {
+      var cardCount = grammarLessonCards(t).length;
+      var qn = (t.quiz || []).length;
+      var st = byTopic[t.id];
+      var progress = st && st.answered
+        ? '%' + Math.round((st.correct / st.answered) * 100) + ' doğru · ' + st.answered + ' soru'
+        : 'Henüz çözülmedi';
+      return '<button class="grammar-topic-card" type="button" data-act="grammar" data-topic="' + esc(t.id) + '">' +
+        '<span class="gt-top"><span class="gt-level">' + esc(t.level) + '</span><span class="gt-meta">' + cardCount + ' kart · ' + qn + ' soru</span></span>' +
+        '<strong class="gt-title">' + esc(t.title) + '</strong>' +
+        '<span class="gt-progress' + (st && st.answered ? ' has-progress' : '') + '">' + esc(progress) + '</span>' +
+        '<span class="gt-arrow" aria-hidden="true">›</span>' +
+      '</button>';
+    }).join('');
+    return '<div class="panel grammar-topics-intro"><p class="panel-desc">Bir konuya dokun: önce kaydırmalı kartlarla kuralı ve örnekleri öğren, sonra mini testi çöz.</p></div>' +
+      '<div class="grammar-topic-list">' + cards + '</div>';
+  }
+
+  function lessonExamplesHTML(card, lang, big) {
+    if (!card.examples || !card.examples.length) return '';
+    return '<div class="lesson-ex-list' + (big ? ' is-big' : '') + '">' + card.examples.map(function (ex) {
+      return '<div class="lesson-ex-item">' +
+        '<div class="lesson-ex-head">' +
+          '<p class="lesson-ex-text" lang="' + lang + '">' + esc(ex.text) + '</p>' +
+          (CAN_SPEAK ? '<button class="q-speak-btn lesson-ex-speak" type="button" data-act="speak-en" data-text="' + esc(ex.text) + '" data-lang="' + lang + '" aria-label="Örnek cümleyi dinle">' + ICON_SPEAK + '</button>' : '') +
+        '</div>' +
+        (ex.tr ? '<p class="lesson-ex-tr">' + esc(ex.tr) + '</p>' : '') +
+        (ex.note ? '<p class="lesson-ex-note">' + esc(ex.note) + '</p>' : '') +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function grammarLessonHTML(topic, lang) {
+    var g = state.grammar;
+    var cards = grammarLessonCards(topic);
+    var total = cards.length;
+    var idx = Math.max(0, Math.min(g.card || 0, total - 1));
+    var qn = (topic.quiz || []).length;
+    var cardsHTML = cards.map(function (c, i) {
+      var inner = '';
+      if (c.kind === 'ready') {
+        inner = '<span class="lesson-badge">' + esc(c.label) + '</span>' +
+          '<h3 class="lesson-title">' + esc(c.title) + '</h3>' +
+          '<p class="lesson-body">' + esc(c.body) + '</p>' +
+          '<div class="lesson-ready-actions">' +
+            (qn ? '<button class="btn btn-primary" type="button" data-act="grammar-quiz">Mini Teste Başla</button>' : '') +
+            '<button class="btn btn-ghost" type="button" data-act="grammar-topics">Konulara Dön</button>' +
+          '</div>';
+      } else if (c.kind === 'example') {
+        if (c.examples && c.examples.length) {
+          inner = '<span class="lesson-badge">' + esc(c.label) + '</span>' +
+            '<h3 class="lesson-title">' + esc(c.title) + '</h3>' +
+            (c.body ? '<p class="lesson-body lesson-lead">' + esc(c.body) + '</p>' : '') +
+            lessonExamplesHTML(c, lang, true) +
+            '<p class="lesson-hint">Cümleleri yüksek sesle tekrar et; sonra mini testte denersin.</p>';
+        } else {
+          inner = '<span class="lesson-badge">' + esc(c.label) + '</span>' +
+            '<h3 class="lesson-title">' + esc(c.title) + '</h3>' +
+            '<p class="lesson-example" lang="' + lang + '">' + esc(c.body) + '</p>' +
+            (CAN_SPEAK ? '<button class="lesson-speak q-speak-btn" type="button" data-act="speak-en" data-text="' + esc(c.body) + '" data-lang="' + lang + '" aria-label="Örnek cümleyi dinle">' + ICON_SPEAK + '</button>' : '') +
+            '<p class="lesson-hint">Kuralı bu cümlede tekrar oku; sonra mini testte denersin.</p>';
+        }
+      } else {
+        inner = '<span class="lesson-badge">' + esc(c.label) + '</span>' +
+          '<h3 class="lesson-title">' + esc(c.title) + '</h3>' +
+          (c.body ? '<p class="lesson-body">' + esc(c.body) + '</p>' : '') +
+          lessonExamplesHTML(c, lang, false);
+      }
+      return '<article class="lesson-card lesson-card-' + c.kind + '" data-card="' + i + '" aria-label="Kart ' + (i + 1) + ' / ' + total + '">' + inner + '</article>';
+    }).join('');
+    var dots = cards.map(function (c, i) {
+      return '<button class="lesson-dot' + (i === idx ? ' is-on' : '') + '" type="button" data-act="grammar-card-jump" data-index="' + i + '" aria-label="Kart ' + (i + 1) + ': ' + esc(c.title) + '"' + (i === idx ? ' aria-current="true"' : '') + '></button>';
+    }).join('');
+    return '<div class="lesson-top"><span class="lesson-count" id="lesson-count">' + (idx + 1) + ' / ' + total + '</span><span class="lesson-step-label">Kaydırarak ilerle</span></div>' +
+      '<div class="lesson-track" id="lesson-track" tabindex="0" aria-label="' + esc(topic.title) + ' konu anlatım kartları">' + cardsHTML + '</div>' +
+      '<div class="lesson-dots">' + dots + '</div>' +
+      '<div class="lesson-nav">' +
+        '<button class="btn btn-ghost" id="lesson-prev" type="button" data-act="grammar-card-prev"' + (idx <= 0 ? ' disabled' : '') + '>Geri</button>' +
+        '<button class="btn btn-primary" id="lesson-next" type="button" data-act="grammar-card-next">' + (idx >= total - 1 ? (qn ? 'Teste Başla' : 'Konulara Dön') : 'İleri') + '</button>' +
+      '</div>';
+  }
+
+  function nearestLessonCard(track, cards) {
+    var tRect = track.getBoundingClientRect();
+    var center = tRect.left + track.clientWidth / 2;
+    var best = 0, dist = Infinity;
+    for (var i = 0; i < cards.length; i++) {
+      var r = cards[i].getBoundingClientRect();
+      var d = Math.abs((r.left + r.right) / 2 - center);
+      if (d < dist) { dist = d; best = i; }
+    }
+    return best;
+  }
+
+  function updateLessonNavUI(track, idx, total) {
+    state.grammar.card = idx;
+    var count = document.getElementById('lesson-count');
+    if (count) count.textContent = (idx + 1) + ' / ' + total;
+    var root = track.parentNode;
+    if (root) {
+      var dots = root.querySelectorAll('[data-act="grammar-card-jump"]');
+      for (var i = 0; i < dots.length; i++) {
+        var on = i === idx;
+        if (on) dots[i].classList.add('is-on'); else dots[i].classList.remove('is-on');
+        if (on) dots[i].setAttribute('aria-current', 'true'); else dots[i].removeAttribute('aria-current');
+      }
+    }
+    var prev = document.getElementById('lesson-prev');
+    var next = document.getElementById('lesson-next');
+    if (prev) prev.disabled = idx <= 0;
+    if (next) next.textContent = idx >= total - 1 ? ((state.grammar.items || []).length ? 'Teste Başla' : 'Konulara Dön') : 'İleri';
+  }
+
+  function initLessonTrack() {
+    var track = document.getElementById('lesson-track');
+    if (!track) return;
+    var cards = track.querySelectorAll('.lesson-card');
+    if (!cards.length) return;
+    var idx = Math.max(0, Math.min(state.grammar.card || 0, cards.length - 1));
+    var left0 = cards[idx].getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+    track.scrollLeft = left0;
+    updateLessonNavUI(track, idx, cards.length);
+    var raf = null;
+    var rafFn = window.requestAnimationFrame || function (cb) { return setTimeout(cb, 50); };
+    track.addEventListener('scroll', function () {
+      if (track.dataset.lock === '1') return;
+      if (raf) return;
+      raf = rafFn(function () {
+        raf = null;
+        if (!document.contains(track)) return;
+        updateLessonNavUI(track, nearestLessonCard(track, cards), cards.length);
+      });
+    }, { passive: true });
+  }
+
+  function lessonGoTo(index) {
+    var track = document.getElementById('lesson-track');
+    if (!track) return;
+    var cards = track.querySelectorAll('.lesson-card');
+    if (!cards.length) return;
+    var idx = Math.max(0, Math.min(index, cards.length - 1));
+    updateLessonNavUI(track, idx, cards.length);
+    track.dataset.lock = '1';
+    if (track._lockTimer) clearTimeout(track._lockTimer);
+    track._lockTimer = setTimeout(function () {
+      track.dataset.lock = '';
+      if (!document.contains(track)) return;
+      updateLessonNavUI(track, nearestLessonCard(track, cards), cards.length);
+    }, 480);
+    var left = cards[idx].getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+    if (typeof track.scrollTo === 'function') {
+      try { track.scrollTo({ left: left, behavior: 'smooth' }); }
+      catch (e) { track.scrollLeft = left; }
+    } else {
+      track.scrollLeft = left;
+    }
+  }
+
+  function lessonStep(delta) {
+    var track = document.getElementById('lesson-track');
+    if (!track) return;
+    var total = track.querySelectorAll('.lesson-card').length;
+    if (!total) return;
+    var next = (state.grammar.card || 0) + delta;
+    if (next < 0) return;
+    if (next >= total) {
+      if ((state.grammar.items || []).length) startGrammarQuiz();
+      else showGrammarTopics();
+      return;
+    }
+    lessonGoTo(next);
   }
 
   function grammarHTML() {
@@ -1898,35 +2159,30 @@
     var g = state.grammar;
     var totalQ = 0;
     topics.forEach(function (t) { totalQ += (t.quiz || []).length; });
-    var sub = (LANGS[lang] || LANGS.en).label + ' · ' + (topics.length ? topics.length + ' konu · ' + totalQ + ' soru' : 'Dilbilgisi') + ' · kural + mini test';
+    var sub = (LANGS[lang] || LANGS.en).label + ' · ' + (topics.length ? topics.length + ' konu · ' + totalQ + ' soru' : 'Dilbilgisi') + ' · kartlarla öğren + mini test';
     var head = sectionHeaderHTML('grammar', 'Gramer', sub);
     var chips = langChipsHTML('grammar-lang', 'grammar');
     if (!topics.length) {
       return '<section class="view" data-view="grammar">' + head + chips +
         '<div class="panel"><p class="panel-desc">Gramer konusu bulunamadı.</p></div></section>';
     }
-    var topic = null;
-    for (var i = 0; i < topics.length; i++) if (topics[i].id === g.topicId) topic = topics[i];
-    if (!topic) topic = topics[0];
-    var topicOpts = topics.map(function (t) {
-      return '<option value="' + esc(t.id) + '"' + (topic.id === t.id ? ' selected' : '') + '>' + esc(t.title) + ' (' + esc(t.level) + ')</option>';
-    }).join('');
-    var picker = '<div class="panel"><label class="field-label" for="grammar-topic">Konu seç</label><select id="grammar-topic" class="write-input select-input">' + topicOpts + '</select></div>';
-    var rulePanel = '<div class="panel">' +
-      '<div class="subject-head"><span class="subject-letter" aria-hidden="true">G</span><div><h3 class="panel-title">' + esc(topic.title) + '</h3><p class="panel-desc">' + esc(topic.level) + '</p></div></div>' +
-      '<p class="grammar-rule">' + esc(topic.rule) + '</p>' +
-      '<ul class="grammar-examples">' + (topic.examples || []).map(function (e) { return '<li lang="' + lang + '">' + esc(e) + '</li>'; }).join('') + '</ul>' +
-    '</div>';
+    var topic = g.topicId ? findGrammarTopic(g.topicId) : null;
+    if (g.phase === 'topics' || !topic) {
+      return '<section class="view" data-view="grammar">' + head + chips + grammarTopicsHTML(topics) + '</section>';
+    }
+    if (g.phase === 'lesson') {
+      return '<section class="view" data-view="grammar">' + head + grammarTopicBarHTML(topic, false) + grammarLessonHTML(topic, lang) + '</section>';
+    }
     if (!g.items || !g.items.length) {
-      return '<section class="view" data-view="grammar">' + head + chips + picker + rulePanel +
+      return '<section class="view" data-view="grammar">' + head + grammarTopicBarHTML(topic, true) +
         '<div class="panel"><p class="panel-desc">Bu konu için mini test henüz eklenmemiş.</p></div></section>';
     }
     if (g.done) {
       var pct = g.total ? Math.round((g.score / g.total) * 100) : 0;
-      return '<section class="view" data-view="grammar">' + head + chips + picker + rulePanel +
+      return '<section class="view" data-view="grammar">' + head + grammarTopicBarHTML(topic, true) +
         '<article class="result"><div class="ring" style="--p:' + pct + '"><div class="ring-inner"><div><div class="ring-num">%' + pct + '</div><div class="ring-lab">' + g.score + '/' + g.total + '</div></div></div></div>' +
         '<h2 class="result-title">Mini test bitti</h2><p class="result-sub">' + esc(topic.title) + '</p>' +
-        '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="grammar" data-topic="' + esc(topic.id) + '">Yeni Test</button><button class="btn btn-ghost" type="button" data-act="home">Ana Sayfa</button></div></article></section>';
+        '<div class="btn-row"><button class="btn btn-primary" type="button" data-act="grammar-quiz" data-topic="' + esc(topic.id) + '">Testi Tekrar Çöz</button><button class="btn btn-ghost" type="button" data-act="grammar-lesson" data-topic="' + esc(topic.id) + '">Konuyu Tekrar Oku</button><button class="btn btn-ghost" type="button" data-act="grammar-topics">Konulara Dön</button></div></article></section>';
     }
     var it = g.items[g.idx];
     var pct = g.total ? Math.round(((g.idx + (g.answered ? 1 : 0)) / g.total) * 100) : 0;
@@ -1940,7 +2196,7 @@
       var ok = g.chosen === it.answer;
       fb = '<p class="feedback ' + (ok ? 'is-ok' : 'is-bad') + '">' + (ok ? 'Doğru!' : 'Yanlış. Doğru cevap: <strong>' + esc(it.answer) + '</strong>') + '</p>';
     }
-    return '<section class="view" data-view="grammar">' + head + chips + picker + rulePanel +
+    return '<section class="view" data-view="grammar">' + head + grammarTopicBarHTML(topic, true) +
       '<div class="section-progress"><div class="q-meta-row"><span class="quiz-title">Mini test · ' + esc(topic.title) + '</span><span class="q-count">' + (g.idx + 1) + ' / ' + g.total + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
       '<div class="quiz-card"><p class="q-word" style="font-size:1.05rem;line-height:1.5" lang="' + lang + '">' + esc(it.q) + '</p></div>' +
       '<div class="options">' + opts + '</div>' + fb +
@@ -1964,6 +2220,7 @@
     else if (state.view === 'grammar') html = grammarHTML();
     else html = homeHTML();
     app.innerHTML = html;
+    if (state.view === 'grammar' && state.grammar.phase === 'lesson') initLessonTrack();
     if (state.view === 'settings') refreshStorageStatus();
 
     if (state.view === 'quiz' && state.quiz && state.quiz.exam) {
@@ -2597,15 +2854,21 @@
     if (act === 'speaking-mic') { toggleSpeakingMic(); return; }
     if (act === 'grammar') {
       if (!state.grammarLang) state.grammarLang = LANGS[state.lang] ? state.lang : 'en';
-      startGrammar(el.dataset.topic || null);
+      if (el.dataset.topic) startGrammar(el.dataset.topic, 'lesson');
+      else showGrammarTopics();
       return;
     }
     if (act === 'grammar-lang') {
       state.grammarLang = LANGS[el.dataset.lang] ? el.dataset.lang : 'en';
-      state.grammar = { topicId: null, idx: 0, score: 0, total: 0, done: false, answered: false, chosen: null };
-      startGrammar(null);
+      showGrammarTopics();
       return;
     }
+    if (act === 'grammar-topics') { showGrammarTopics(); return; }
+    if (act === 'grammar-quiz') { startGrammarQuiz(el.dataset.topic || null); return; }
+    if (act === 'grammar-lesson') { startGrammarLesson(el.dataset.topic || null); return; }
+    if (act === 'grammar-card-prev') { lessonStep(-1); return; }
+    if (act === 'grammar-card-next') { lessonStep(1); return; }
+    if (act === 'grammar-card-jump') { lessonGoTo(parseInt(el.dataset.index, 10) || 0); return; }
     if (act === 'speaking-score') {
       var ta = document.getElementById('speaking-text');
       if (ta) state.speaking.text = ta.value;
@@ -2899,6 +3162,10 @@
 
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && state.navOpen) { closeNav(); return; }
+    if (state.view === 'grammar' && state.grammar.phase === 'lesson') {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); lessonStep(1); return; }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); lessonStep(-1); return; }
+    }
     if (state.view === 'cards' && state.cards && !state.cards.done) {
       if ((ev.key === 'Enter' || ev.key === ' ') && !state.cards.revealed) {
         ev.preventDefault();

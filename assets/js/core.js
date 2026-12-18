@@ -405,6 +405,100 @@
     return q;
   }
 
+  /* Gramer anlatım kartları: kural cümlelerini adımlara böler, örnekleri ayrı karta koyar. */
+  function splitRuleParts(rule) {
+    var text = String(rule || '')
+      .replace(/([.!?;])\s+/g, '$1\n')
+      .replace(/。\s*/g, '。\n');
+    return text.split('\n').map(function (s) {
+      s = s.trim();
+      if (/;$/.test(s)) s = s.replace(/;\s*$/, '.');
+      return s;
+    }).filter(function (s) { return s.length > 0; });
+  }
+
+  function normalizeLessonExamples(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (typeof x === 'string') {
+        if (x.trim()) out.push({ text: x.trim(), tr: '', note: '' });
+        continue;
+      }
+      if (!x || typeof x !== 'object') continue;
+      var text = typeof x.text === 'string' ? x.text.trim() : (typeof x.w === 'string' ? x.w.trim() : '');
+      if (!text) continue;
+      out.push({
+        text: text,
+        tr: typeof x.tr === 'string' ? x.tr.trim() : '',
+        note: typeof x.note === 'string' ? x.note.trim() : ''
+      });
+    }
+    return out;
+  }
+
+  function grammarLessonCards(topic, explicitLesson) {
+    topic = topic || {};
+    var cards = [];
+    var explicit = Array.isArray(explicitLesson) ? explicitLesson : (Array.isArray(topic.lesson) ? topic.lesson : []);
+    for (var i = 0; i < explicit.length; i++) {
+      var c = explicit[i];
+      if (!c || typeof c !== 'object') continue;
+      var kind = c.kind === 'example' ? 'example' : (c.kind === 'tip' ? 'tip' : (c.kind === 'ready' ? 'ready' : 'rule'));
+      var body = typeof c.body === 'string' ? c.body : (typeof c.text === 'string' ? c.text : '');
+      var examples = normalizeLessonExamples(c.examples);
+      cards.push({
+        kind: kind,
+        label: typeof c.label === 'string' && c.label.trim()
+          ? c.label.trim()
+          : (kind === 'example' ? 'Örnek ' + (i + 1) : (kind === 'ready' ? 'Hazırsın' : (kind === 'tip' ? 'Dikkat' : 'Kural'))),
+        title: typeof c.title === 'string' && c.title.trim()
+          ? c.title.trim()
+          : (kind === 'example' ? 'Örnek cümle' : (topic.title || '')),
+        body: body,
+        examples: examples
+      });
+    }
+    if (!cards.length) {
+      var parts = splitRuleParts(topic.rule);
+      if (!parts.length && topic.rule) parts = [String(topic.rule).trim()];
+      parts.forEach(function (part, idx) {
+        cards.push({
+          kind: 'rule',
+          label: parts.length > 1 ? 'Kural ' + (idx + 1) + ' / ' + parts.length : 'Kural',
+          title: topic.title || '',
+          body: part,
+          examples: []
+        });
+      });
+      var exs = Array.isArray(topic.examples) ? topic.examples : [];
+      exs.forEach(function (ex, idx) {
+        if (typeof ex !== 'string' || !ex.trim()) return;
+        cards.push({
+          kind: 'example',
+          label: 'Örnek ' + (idx + 1),
+          title: 'Örnek cümle ' + (idx + 1) + ' / ' + exs.length,
+          body: ex.trim(),
+          examples: []
+        });
+      });
+    }
+    var hasReady = cards.some(function (c) { return c.kind === 'ready'; });
+    if (!hasReady) {
+      var qn = Array.isArray(topic.quiz) ? topic.quiz.length : 0;
+      cards.push({
+        kind: 'ready',
+        label: 'Hazırsın',
+        title: 'Şimdi test zamanı',
+        body: qn
+          ? qn + ' soruluk mini testle öğrendiklerini dene. Her sorudan sonra doğru cevabı hemen göreceksin.'
+          : 'Bu konu için mini test henüz eklenmemiş.',
+        examples: []
+      });
+    }
+    return cards;
+  }
   return {
     KNOWN_BOX: KNOWN_BOX,
     pad2: pad2,
@@ -456,6 +550,8 @@
     computeHashHex: backupHash,
     yedekHash: backupHash,
     backupSummary: backupSummary,
-    makeQuestion: makeQuestion
+    makeQuestion: makeQuestion,
+    splitRuleParts: splitRuleParts,
+    grammarLessonCards: grammarLessonCards
   };
 });

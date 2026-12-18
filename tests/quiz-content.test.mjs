@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sandbox = {};
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const rel of ['assets/js/grammar-topics.js', 'assets/js/grammar-topics-de.js', 'assets/js/grammar-topics-zh.js', 'assets/js/grammar-topics-ko.js', 'assets/js/cloze-questions.js', 'assets/js/cloze-questions-de.js', 'assets/js/cloze-questions-zh.js', 'assets/js/cloze-questions-ko.js', 'assets/js/speaking-topics.js', 'assets/js/speaking-topics-de.js', 'assets/js/speaking-topics-zh.js', 'assets/js/speaking-topics-ko.js']) {
+for (const rel of ['assets/js/grammar-topics.js', 'assets/js/grammar-topics-de.js', 'assets/js/grammar-topics-zh.js', 'assets/js/grammar-topics-ko.js', 'assets/js/grammar-lessons-en.js', 'assets/js/grammar-lessons-de.js', 'assets/js/grammar-lessons-zh.js', 'assets/js/grammar-lessons-ko.js', 'assets/js/cloze-questions.js', 'assets/js/cloze-questions-de.js', 'assets/js/cloze-questions-zh.js', 'assets/js/cloze-questions-ko.js', 'assets/js/speaking-topics.js', 'assets/js/speaking-topics-de.js', 'assets/js/speaking-topics-zh.js', 'assets/js/speaking-topics-ko.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), sandbox, { filename: rel });
 }
 
@@ -26,6 +27,40 @@ const speakingZh = sandbox.window.SPEAKING_TOPICS_ZH;
 const grammarKo = sandbox.window.GRAMMAR_TOPICS_KO;
 const clozeKo = sandbox.window.CLOZE_QUESTIONS_KO;
 const speakingKo = sandbox.window.SPEAKING_TOPICS_KO;
+const lessons = sandbox.window.GRAMMAR_LESSONS;
+
+test('tüm dil ve konular için ayrıntılı ders kartları var', () => {
+  const core = createRequire(import.meta.url)('../assets/js/core.js');
+  for (const [name, topics] of [
+    ['en', grammar],
+    ['de', grammarDe],
+    ['zh', grammarZh],
+    ['ko', grammarKo]
+  ]) {
+    for (const topic of topics) {
+      const explicit = lessons[topic.id];
+      assert.ok(Array.isArray(explicit) && explicit.length >= 5, name + ' ' + topic.id + ' ders kartları eksik');
+      assert.ok(explicit.some((c) => c.kind === 'rule' || c.kind === 'tip'), name + ' ' + topic.id + ' kural kartı yok');
+      assert.ok(explicit.some((c) => c.kind === 'example'), name + ' ' + topic.id + ' örnek kartı yok');
+      for (const c of explicit) {
+        assert.ok(typeof c.title === 'string' && c.title.trim(), topic.id + ' kart başlığı boş');
+        if (c.kind === 'rule' || c.kind === 'tip') {
+          assert.ok(typeof c.body === 'string' && c.body.trim().length >= 30, topic.id + ' açıklama çok kısa');
+        }
+        if (c.kind === 'example') {
+          assert.ok(Array.isArray(c.examples) && c.examples.length > 0, topic.id + ' örnek listesi boş');
+          for (const ex of c.examples) {
+            assert.ok(typeof ex.text === 'string' && ex.text.trim(), topic.id + ' örnek metni boş');
+            assert.ok(typeof ex.tr === 'string' && ex.tr.trim(), topic.id + ' örnek çevirisi boş');
+          }
+        }
+      }
+      const cards = core.grammarLessonCards(topic, explicit);
+      assert.ok(cards.length >= explicit.length, topic.id + ' ders kartları uygulanmadı');
+      assert.equal(cards[cards.length - 1].kind, 'ready', topic.id + ' son kart hazırlık olmalı');
+    }
+  }
+});
 
 function coveredLevels(level) {
   const parts = String(level).split('-');
