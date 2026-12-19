@@ -683,6 +683,8 @@
         '<h3 class="panel-title">Son çalışılan favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde en son çalışılanlar.</p>' +
         recentFavHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En az çalışılan favori kelimeler</h3>' +
