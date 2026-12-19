@@ -738,6 +738,22 @@
       launchQuiz({ levelId: dlvl, lang: dlv.lang, mode: 'normal', title: LANGS[dlv.lang].label + ' · Günün kelimesi', items: [{ e: dentry, levelId: dlvl }], qtype: db.settings.qtype });
       return;
     }
+    if (act === 'daily-cards') {
+      var dlvl = el.dataset.level;
+      var dw = el.dataset.word;
+      if (!dlvl || !dw) return;
+      var dlv = levelById(dlvl);
+      var dentry = null;
+      data(dlvl).forEach(function (e) { if (e.w === dw) dentry = e; });
+      if (!dentry) return;
+      state.cards = { lang: dlv.lang, items: [{ e: dentry, levelId: dlvl }], idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
+      if (state.view === 'home') state.homeScroll = window.scrollY || 0;
+      state.view = 'cards';
+      pushHistory();
+      scrollTop();
+      render();
+      return;
+    }
     if (act === 'daily-fav') {
       var lvl = el.dataset.level;
       var w = el.dataset.word;

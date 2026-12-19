@@ -403,6 +403,7 @@
         (CAN_SPEAK ? '<button class="speak-btn" data-act="speak-daily" data-w="' + esc(e.w) + '" data-lang="' + lv.lang + '" aria-label="Günün kelimesini dinle">' + ICON_SPEAK + '</button>' : '') +
         '<button class="speak-btn" data-act="daily-fav" data-level="' + esc(lv.id) + '" data-word="' + esc(e.w) + '" aria-label="Favorilere ekle">' + (isFav ? '★' : '☆') + '</button>' +
         '<button class="btn btn-ghost daily-quiz-btn" data-act="daily-quiz" data-level="' + esc(lv.id) + '" data-word="' + esc(e.w) + '">Test et</button>' +
+        '<button class="btn btn-ghost daily-quiz-btn" data-act="daily-cards" data-level="' + esc(lv.id) + '" data-word="' + esc(e.w) + '">Kart</button>' +
         '<button class="btn btn-ghost daily-quiz-btn" data-act="daily-share" data-level="' + esc(lv.id) + '" data-word="' + esc(e.w) + '">Paylaş</button>' +
       '</div>' +
     '</div>';
