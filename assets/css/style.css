@@ -1729,6 +1729,7 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
   .mix-title { font-size: .9rem; }
   .mix-sub { display: none; }
   .quick-row .quick-btn:nth-child(2) { display: none; }
+  .foot-note { display: none; }
 }
 
 /* ---------- Günün kelimesi kompakt ---------- */
