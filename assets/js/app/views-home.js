@@ -254,6 +254,23 @@
     return res;
   }
 
+  function longUnpracticedItems(lang) {
+    var res = [];
+    langLevels(lang).forEach(function (l) {
+      var st = db.levels[l.id];
+      if (!st || !st.srs) return;
+      data(l.id).forEach(function (e) {
+        var s = st.srs[e.w];
+        if (s && ((s.ok || 0) + (s.bad || 0)) > 0) res.push({ e: e, levelId: l.id, ok: s.ok || 0, bad: s.bad || 0, total: (s.ok || 0) + (s.bad || 0), lastSeen: s.lastSeen || '' });
+      });
+    });
+    res.sort(function (a, b) {
+      if (a.lastSeen !== b.lastSeen) return a.lastSeen > b.lastSeen ? 1 : -1;
+      return b.bad - a.bad;
+    });
+    return res;
+  }
+
   function favItems(lang) {
     var res = [];
     langLevels(lang).forEach(function (l) {

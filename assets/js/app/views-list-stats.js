@@ -586,6 +586,8 @@
         '<h3 class="panel-title">Uzun süredir çalışılmayan kelimeler</h3>' +
         '<p class="panel-desc">Öğrenilmemiş ve uzun süredir çalışılmayan kelimeler.</p>' +
         longUnpracticedHTML +
+        (longUnpracticed.length ? '<button class="btn btn-ghost run-btn" data-act="long-unpracticed-run">Uzun süredir çalışılmayan kelimeleri çalış (' + Math.min(longUnpracticed.length, ROUND) + ')</button>' : '') +
+        (longUnpracticed.length ? '<button class="btn btn-ghost run-btn" data-act="long-unpracticed-cards">Uzun süredir çalışılmayan kelimeleri kart olarak çalış (' + Math.min(longUnpracticed.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok yanlış kelimeler</h3>' +
