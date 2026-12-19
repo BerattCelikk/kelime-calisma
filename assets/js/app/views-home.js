@@ -339,6 +339,23 @@
     return res;
   }
 
+  function favWrongItems(lang) {
+    var res = [];
+    langLevels(lang).forEach(function (l) {
+      var st = db.levels[l.id];
+      if (!st || !st.fav || !st.srs) return;
+      data(l.id).forEach(function (e) {
+        var s = st.srs[e.w];
+        if (s && st.fav[e.w] && (s.bad || 0) >= 1) res.push({ e: e, levelId: l.id, ok: s.ok || 0, bad: s.bad || 0, lastSeen: s.lastSeen || '' });
+      });
+    });
+    res.sort(function (a, b) {
+      if (b.bad !== a.bad) return b.bad - a.bad;
+      return a.ok - b.ok;
+    });
+    return res;
+  }
+
   function favItems(lang) {
     var res = [];
     langLevels(lang).forEach(function (l) {

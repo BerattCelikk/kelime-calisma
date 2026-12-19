@@ -651,6 +651,8 @@
         '<h3 class="panel-title">En çok yanlış favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde en çok yanlış.</p>' +
         favWrongHTML +
+        (favWrong.length ? '<button class="btn btn-ghost run-btn" data-act="fav-wrong-run">En çok yanlış favorileri çalış (' + Math.min(favWrong.length, ROUND) + ')</button>' : '') +
+        (favWrong.length ? '<button class="btn btn-ghost run-btn" data-act="fav-wrong-cards">En çok yanlış favorileri kart olarak çalış (' + Math.min(favWrong.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En az yanlış favori kelimeler</h3>' +

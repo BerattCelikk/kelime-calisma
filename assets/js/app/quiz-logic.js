@@ -120,6 +120,9 @@
     } else if (mode === 'recent-wrong-known') {
       items = recentWrongKnownItems(lang).slice(0, ROUND);
       title = LANGS[lang].label + ' · Son yanlış öğrenilenler';
+    } else if (mode === 'fav-wrong') {
+      items = favWrongItems(lang).slice(0, ROUND);
+      title = LANGS[lang].label + ' · En çok yanlış favoriler';
     } else {
       var st = lstate(levelId);
       var all = data(levelId);
@@ -378,6 +381,18 @@
   function startRecentWrongKnownCards() {
     var lang = state.lang;
     var items = recentWrongKnownItems(lang).slice(0, CARD_ROUND);
+    if (!items.length) return;
+    state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
+    if (state.view === 'home') state.homeScroll = window.scrollY || 0;
+    state.view = 'cards';
+    pushHistory();
+    scrollTop();
+    render();
+  }
+
+  function startFavWrongCards() {
+    var lang = state.lang;
+    var items = favWrongItems(lang).slice(0, CARD_ROUND);
     if (!items.length) return;
     state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
     if (state.view === 'home') state.homeScroll = window.scrollY || 0;
