@@ -609,6 +609,8 @@
         '<h3 class="panel-title">Son öğrenilen kelimeler (öğrenilmiş)</h3>' +
         '<p class="panel-desc">Öğrenilmiş kelimeler içinde en son çalışılanlar.</p>' +
         recentStrongKnownHTML +
+        (recentStrong.length ? '<button class="btn btn-ghost run-btn" data-act="recent-strong-run">Son öğrenilen kelimeleri çalış (' + Math.min(recentStrong.length, ROUND) + ')</button>' : '') +
+        (recentStrong.length ? '<button class="btn btn-ghost run-btn" data-act="recent-strong-cards">Son öğrenilen kelimeleri kart olarak çalış (' + Math.min(recentStrong.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Uzun süredir tekrar edilmeyen öğrenilenler</h3>' +
@@ -628,6 +630,8 @@
         '<h3 class="panel-title">En az çalışılan öğrenilen kelimeler</h3>' +
         '<p class="panel-desc">Öğrenilmiş kelimeler içinde en az soru çözülenler.</p>' +
         leastPracticedKnownHTML +
+        (leastPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-run">En az çalışılan kelimeleri çalış (' + Math.min(leastPracticed.length, ROUND) + ')</button>' : '') +
+        (leastPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-cards">En az çalışılan kelimeleri kart olarak çalış (' + Math.min(leastPracticed.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Favori kelimeler</h3>' +
@@ -702,16 +706,22 @@
         '<h3 class="panel-title">En az çalışılan favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde en az soru çözülenler.</p>' +
         favLeastPracticedHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Uzun süredir tekrar edilmeyen favoriler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde uzun süredir çalışılmayanlar.</p>' +
         favLongUnpracticedHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok çalışılan favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde en fazla soru çözülenler.</p>' +
         favPracticedHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       extraStatsHTML() +
     '</section>';
