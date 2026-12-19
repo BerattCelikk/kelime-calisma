@@ -658,26 +658,36 @@
         '<h3 class="panel-title">En az yanlış favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde yanlış sayısı en düşük olanlar.</p>' +
         favLeastWrongHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok doğru favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde en çok doğru.</p>' +
         favCorrectHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En az doğru favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde doğru sayısı en düşük olanlar.</p>' +
         favLeastCorrectHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En yüksek kutu favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde tekrar kutusu en yüksek olanlar.</p>' +
         favHighestBoxHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En düşük kutu favori kelimeler</h3>' +
         '<p class="panel-desc">Favori kelimeler içinde tekrar kutusu en düşük olanlar.</p>' +
         favLowestBoxHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Son çalışılan favori kelimeler</h3>' +
