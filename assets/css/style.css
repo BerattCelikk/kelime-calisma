@@ -1726,6 +1726,7 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
   .level-name { font-size: .85rem; }
   .panel-desc { display: none; }
   .brand-titles h1 { font-size: 1.2rem; }
+  .brand-sub { display: none; }
   .mix-btn { padding: 10px 12px; }
   .mix-title { font-size: .9rem; }
   .mix-sub { display: none; }
