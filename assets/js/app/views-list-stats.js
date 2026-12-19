@@ -632,8 +632,8 @@
         '<h3 class="panel-title">En az çalışılan öğrenilen kelimeler</h3>' +
         '<p class="panel-desc">Öğrenilmiş kelimeler içinde en az soru çözülenler.</p>' +
         leastPracticedKnownHTML +
-        (leastPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-run">En az çalışılan kelimeleri çalış (' + Math.min(leastPracticed.length, ROUND) + ')</button>' : '') +
-        (leastPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-cards">En az çalışılan kelimeleri kart olarak çalış (' + Math.min(leastPracticed.length, CARD_ROUND) + ')</button>' : '') +
+        (leastPracticedKnown.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-known-run">En az çalışılan öğrenilenleri çalış (' + Math.min(leastPracticedKnown.length, ROUND) + ')</button>' : '') +
+        (leastPracticedKnown.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-known-cards">En az çalışılan öğrenilenleri kart olarak çalış (' + Math.min(leastPracticedKnown.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Favori kelimeler</h3>' +
