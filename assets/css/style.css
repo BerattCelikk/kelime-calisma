@@ -1711,7 +1711,8 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
   .level-card { padding: 8px; }
   .mode-sub { display: none; }
   .mode-title { font-size: .9rem; }
-  .qtype-chip { padding: 6px 10px; font-size: .74rem; }
+  .qtype-chip { padding: 5px 8px; font-size: .72rem; }
+  .qtype-row { gap: 5px; margin-top: 6px; }
   .daily-quiz-btn { padding: 6px 8px; font-size: .74rem; }
   .run-btn { padding: 8px 10px; font-size: .78rem; }
   .level-foot { gap: 6px; }
