@@ -265,6 +265,10 @@
         db.extra.cloze.correct = (db.extra.cloze.correct || 0) + (ic.correct || 0);
         db.extra.speaking.scored = (db.extra.speaking.scored || 0) + (isp.scored || 0);
         // byTopic ve byLevel haritalarını konu bazında birleştir (en yüksek değerler korunur).
+        if (!db.extra.grammar.favTopics || typeof db.extra.grammar.favTopics !== 'object') db.extra.grammar.favTopics = {};
+        Object.keys(ig.favTopics || {}).forEach(function (id) { db.extra.grammar.favTopics[id] = true; });
+        if (!db.extra.grammar.notes || typeof db.extra.grammar.notes !== 'object') db.extra.grammar.notes = {};
+        Object.keys(ig.notes || {}).forEach(function (id) { if (!db.extra.grammar.notes[id]) db.extra.grammar.notes[id] = ig.notes[id]; });
         if (!db.extra.grammar.byTopic || typeof db.extra.grammar.byTopic !== 'object') db.extra.grammar.byTopic = {};
         Object.keys(ig.byTopic || {}).forEach(function (id) {
           var cur = db.extra.grammar.byTopic[id];
