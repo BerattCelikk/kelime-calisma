@@ -572,6 +572,8 @@
         '<h3 class="panel-title">En eski çalışılan kelimeler</h3>' +
         '<p class="panel-desc">En uzun süredir çalışılmayan kelimeler.</p>' +
         oldestPracticedHTML +
+        (oldestPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="oldest-practiced-run">En eski çalışılan kelimeleri çalış (' + Math.min(oldestPracticed.length, ROUND) + ')</button>' : '') +
+        (oldestPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="oldest-practiced-cards">En eski çalışılan kelimeleri kart olarak çalış (' + Math.min(oldestPracticed.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Son yanlış bilinen kelimeler</h3>' +
