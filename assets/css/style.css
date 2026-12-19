@@ -1707,7 +1707,8 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
   .panel { padding: 12px 12px; margin-top: 6px; }
   .stat { padding: 10px; }
   .stat-num { font-size: 1.25rem; }
-  .mode-btn { padding: 10px 12px; }
+  .mode-btn { padding: 8px 10px; }
+  .level-card { padding: 8px; }
   .mode-sub { display: none; }
   .mode-title { font-size: .9rem; }
   .qtype-chip { padding: 6px 10px; font-size: .74rem; }
