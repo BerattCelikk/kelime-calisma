@@ -565,6 +565,8 @@
         '<h3 class="panel-title">En son çalışılan kelimeler</h3>' +
         '<p class="panel-desc">Son çalışılma tarihine göre kelimeler.</p>' +
         recentPracticedHTML +
+        (recentPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="recent-practiced-run">En son çalışılan kelimeleri çalış (' + Math.min(recentPracticed.length, ROUND) + ')</button>' : '') +
+        (recentPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="recent-practiced-cards">En son çalışılan kelimeleri kart olarak çalış (' + Math.min(recentPracticed.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En eski çalışılan kelimeler</h3>' +

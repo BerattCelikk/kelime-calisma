@@ -99,6 +99,9 @@
     } else if (mode === 'least-practiced') {
       items = leastPracticedItems(lang).slice(0, ROUND);
       title = LANGS[lang].label + ' · En az çalışılan';
+    } else if (mode === 'recent-practiced') {
+      items = recentPracticedItems(lang).slice(0, ROUND);
+      title = LANGS[lang].label + ' · En son çalışılan';
     } else {
       var st = lstate(levelId);
       var all = data(levelId);
@@ -273,6 +276,18 @@
   function startLeastPracticedCards() {
     var lang = state.lang;
     var items = leastPracticedItems(lang).slice(0, CARD_ROUND);
+    if (!items.length) return;
+    state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
+    if (state.view === 'home') state.homeScroll = window.scrollY || 0;
+    state.view = 'cards';
+    pushHistory();
+    scrollTop();
+    render();
+  }
+
+  function startRecentPracticedCards() {
+    var lang = state.lang;
+    var items = recentPracticedItems(lang).slice(0, CARD_ROUND);
     if (!items.length) return;
     state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
     if (state.view === 'home') state.homeScroll = window.scrollY || 0;
