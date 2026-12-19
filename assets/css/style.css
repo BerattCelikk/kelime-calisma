@@ -1721,6 +1721,7 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
   .chip-btn { padding: 4px 6px; font-size: .7rem; }
   .level-arrow { display: none; }
   .level-foot { gap: 4px; }
+  .panel-title { font-size: .9rem; }
 }
 
 /* ---------- Günün kelimesi kompakt ---------- */
