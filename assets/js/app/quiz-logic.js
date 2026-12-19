@@ -93,6 +93,9 @@
     } else if (mode === 'recent-wrong') {
       items = recentWrongItems(lang).slice(0, ROUND);
       title = LANGS[lang].label + ' · Son yanlışlar';
+    } else if (mode === 'most-practiced') {
+      items = mostPracticedItems(lang).slice(0, ROUND);
+      title = LANGS[lang].label + ' · En çok çalışılan';
     } else {
       var st = lstate(levelId);
       var all = data(levelId);
@@ -243,6 +246,18 @@
   function startRecentWrongCards() {
     var lang = state.lang;
     var items = recentWrongItems(lang).slice(0, CARD_ROUND);
+    if (!items.length) return;
+    state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
+    if (state.view === 'home') state.homeScroll = window.scrollY || 0;
+    state.view = 'cards';
+    pushHistory();
+    scrollTop();
+    render();
+  }
+
+  function startMostPracticedCards() {
+    var lang = state.lang;
+    var items = mostPracticedItems(lang).slice(0, CARD_ROUND);
     if (!items.length) return;
     state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
     if (state.view === 'home') state.homeScroll = window.scrollY || 0;

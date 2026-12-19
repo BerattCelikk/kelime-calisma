@@ -607,6 +607,8 @@
         '<h3 class="panel-title">En çok çalışılan kelimeler</h3>' +
         '<p class="panel-desc">Toplam soru sayısı en yüksek kelimeler.</p>' +
         mostPracticedHTML +
+        (mostPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="most-practiced-run">En çok çalışılan kelimeleri çalış (' + Math.min(mostPracticed.length, ROUND) + ')</button>' : '') +
+        (mostPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="most-practiced-cards">En çok çalışılan kelimeleri kart olarak çalış (' + Math.min(mostPracticed.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En az çalışılan öğrenilen kelimeler</h3>' +
