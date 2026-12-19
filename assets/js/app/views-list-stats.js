@@ -213,6 +213,7 @@
         '<button class="back-btn" data-act="home" aria-label="Ana sayfaya dön">' + ICON_BACK + '</button>' +
         '<div class="sub-title"><h2>' + esc(LANGS[lv.lang].label) + ' · ' + esc(lv.code) + '</h2><p>' + arr.length + ' kelime · ' + known + ' öğrenildi</p></div>' +
         '<button class="print-btn" data-act="print" aria-label="Kelime listesini yazdır">Yazdır</button>' +
+        '<button class="print-btn" data-act="level-cards" data-level="' + lv.id + '" aria-label="Seviyeyi kart olarak çalış">Kartlar</button>' +
       '</header>' +
       '<h1 class="print-title">Kelime · ' + esc(LANGS[lv.lang].label) + ' ' + esc(lv.code) + '</h1>' +
       '<input id="list-search" class="list-search" type="search" placeholder="Kelime veya anlam ara..." autocomplete="off" spellcheck="false" aria-label="Kelime ara" value="' + esc(state.query) + '">' +
