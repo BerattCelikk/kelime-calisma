@@ -111,6 +111,9 @@
     } else if (mode === 'recent-strong') {
       items = recentStrongItems(lang).slice(0, ROUND);
       title = LANGS[lang].label + ' · Son öğrenilen';
+    } else if (mode === 'recent-strong-known') {
+      items = recentStrongKnownItems(lang).slice(0, ROUND);
+      title = LANGS[lang].label + ' · Son öğrenilen (öğrenilmiş)';
     } else if (mode === 'most-correct') {
       items = mostCorrectItems(lang).slice(0, ROUND);
       title = LANGS[lang].label + ' · En çok doğru';
@@ -348,6 +351,18 @@
   function startRecentStrongCards() {
     var lang = state.lang;
     var items = recentStrongItems(lang).slice(0, CARD_ROUND);
+    if (!items.length) return;
+    state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
+    if (state.view === 'home') state.homeScroll = window.scrollY || 0;
+    state.view = 'cards';
+    pushHistory();
+    scrollTop();
+    render();
+  }
+
+  function startRecentStrongKnownCards() {
+    var lang = state.lang;
+    var items = recentStrongKnownItems(lang).slice(0, CARD_ROUND);
     if (!items.length) return;
     state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
     if (state.view === 'home') state.homeScroll = window.scrollY || 0;
