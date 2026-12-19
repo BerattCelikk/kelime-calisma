@@ -264,6 +264,9 @@
         db.extra.cloze.answered = (db.extra.cloze.answered || 0) + (ic.answered || 0);
         db.extra.cloze.correct = (db.extra.cloze.correct || 0) + (ic.correct || 0);
         db.extra.speaking.scored = (db.extra.speaking.scored || 0) + (isp.scored || 0);
+        if (!db.extra.speaking.fav || typeof db.extra.speaking.fav !== 'object') db.extra.speaking.fav = {};
+        Object.keys(isp.fav || {}).forEach(function (id) { db.extra.speaking.fav[id] = true; });
+        if (typeof isp.lastTopic === 'string' && isp.lastTopic && !db.extra.speaking.lastTopic) db.extra.speaking.lastTopic = isp.lastTopic;
         // byTopic ve byLevel haritalarını konu bazında birleştir (en yüksek değerler korunur).
         if (!db.extra.grammar.favTopics || typeof db.extra.grammar.favTopics !== 'object') db.extra.grammar.favTopics = {};
         Object.keys(ig.favTopics || {}).forEach(function (id) { db.extra.grammar.favTopics[id] = true; });
