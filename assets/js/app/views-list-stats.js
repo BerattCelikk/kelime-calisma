@@ -532,6 +532,8 @@
         '<h3 class="panel-title">En az çalışılan kelimeler</h3>' +
         '<p class="panel-desc">En az soru çözülen kelimeler.</p>' +
         leastPracticedHTML +
+        (leastPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-run">En az çalışılan kelimeleri çalış (' + Math.min(leastPracticed.length, ROUND) + ')</button>' : '') +
+        (leastPracticed.length ? '<button class="btn btn-ghost run-btn" data-act="least-practiced-cards">En az çalışılan kelimeleri kart olarak çalış (' + Math.min(leastPracticed.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En düşük kutu kelimeler</h3>' +

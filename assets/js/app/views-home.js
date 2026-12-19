@@ -203,6 +203,23 @@
     return res;
   }
 
+  function leastPracticedItems(lang) {
+    var res = [];
+    langLevels(lang).forEach(function (l) {
+      var st = db.levels[l.id];
+      if (!st || !st.srs) return;
+      data(l.id).forEach(function (e) {
+        var s = st.srs[e.w];
+        if (s && ((s.ok || 0) + (s.bad || 0)) > 0) res.push({ e: e, levelId: l.id, ok: s.ok || 0, bad: s.bad || 0, total: (s.ok || 0) + (s.bad || 0) });
+      });
+    });
+    res.sort(function (a, b) {
+      if (a.total !== b.total) return a.total - b.total;
+      return a.bad - b.bad;
+    });
+    return res;
+  }
+
   function favItems(lang) {
     var res = [];
     langLevels(lang).forEach(function (l) {

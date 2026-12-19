@@ -106,6 +106,8 @@
     if (act === 'recent-wrong-cards') { startRecentWrongCards(); return; }
     if (act === 'most-practiced-run') { startLevelQuiz(langLevels(state.lang)[0].id, 'most-practiced'); return; }
     if (act === 'most-practiced-cards') { startMostPracticedCards(); return; }
+    if (act === 'least-practiced-run') { startLevelQuiz(langLevels(state.lang)[0].id, 'least-practiced'); return; }
+    if (act === 'least-practiced-cards') { startLeastPracticedCards(); return; }
     if (act === 'fav-cards') { startLevelFavCards(el.dataset.level); return; }
     if (act === 'level-cards') { startLevelCards(el.dataset.level); return; }
     if (act === 'strong-run') { startLevelQuiz(langLevels(state.lang)[0].id, 'strong'); return; }
