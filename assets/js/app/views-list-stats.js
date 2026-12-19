@@ -222,11 +222,11 @@
           return '<button class="qtype-chip' + (state.listFilter === fl.id ? ' is-on' : '') + '" aria-pressed="' + (state.listFilter === fl.id) + '" data-act="filter" data-filter="' + fl.id + '">' + fl.label + ' (' + listFilterCount(lv, fl.id) + ')</button>';
         }).join('') +
       '</div>' +
-      '<div class="qtype-row list-sort" role="group" aria-label="Sıralama">' +
+      '<details class="qtype-row list-sort"><summary class="sort-summary">Sıralama' + (state.listSort && state.listSort !== 'default' ? ' · ' + ({'alpha':'Alfabetik (kelime)','alpha-tr':'Alfabetik (anlam)','hard':'En zorlar','easy':'En kolaylar','strong':'En çok doğru','practiced':'En çok çalışılan','least-practiced':'En az çalışılan','least-correct':'En az doğru','lowest-box':'En düşük kutu','highest-box':'En yüksek kutu','recent':'En son çalışılan','oldest-practiced':'En uzun süredir çalışılmayan','longest':'En uzun kelimeler','shortest':'En kısa kelimeler','least-wrong':'En az yanlış','fav-first':'Favoriler önce'}[state.listSort] || 'Varsayılan') : '') + '</summary>' +
         [{id:'default',label:'Varsayılan'},{id:'alpha',label:'Alfabetik (kelime)'},{id:'alpha-tr',label:'Alfabetik (anlam)'},{id:'hard',label:'En zorlar'},{id:'easy',label:'En kolaylar'},{id:'strong',label:'En çok doğru'},{id:'practiced',label:'En çok çalışılan'},{id:'least-practiced',label:'En az çalışılan'},{id:'least-correct',label:'En az doğru'},{id:'lowest-box',label:'En düşük kutu'},{id:'highest-box',label:'En yüksek kutu'},{id:'recent',label:'En son çalışılan'},{id:'oldest-practiced',label:'En uzun süredir çalışılmayan'},{id:'longest',label:'En uzun kelimeler'},{id:'shortest',label:'En kısa kelimeler'},{id:'least-wrong',label:'En az yanlış'},{id:'fav-first',label:'Favoriler önce'}].map(function (s) {
           return '<button class="qtype-chip' + (state.listSort === s.id ? ' is-on' : '') + '" type="button" aria-pressed="' + (state.listSort === s.id) + '" data-act="list-sort" data-sort="' + s.id + '">' + s.label + '</button>';
         }).join('') +
-      '</div>' +
+      '</details>' +
       (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run" data-level="' + lv.id + '">Favorileri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
       (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards" data-level="' + lv.id + '">Favorileri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '<div class="list-bulk">' +
@@ -514,20 +514,21 @@
         weakHTML +
         (weak.length ? '<button class="btn btn-ghost run-btn" data-act="weak-run">Zayıf kelimeleri çalış (' + Math.min(weak.length, ROUND) + ')</button>' : '') +
         (weak.length ? '<button class="btn btn-ghost run-btn" data-act="weak-cards-all">Zayıf kelimeleri kart olarak çalış (' + Math.min(weak.length, CARD_ROUND) + ')</button>' : '') +
-        (strong.length ? '<button class="btn btn-ghost run-btn" data-act="strong-run">Güçlü kelimeleri çalış (' + Math.min(strong.length, ROUND) + ')</button>' : '') +
-        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
-        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Güçlü kelimeler</h3>' +
         '<p class="panel-desc">En çok doğru bilinen kelimeler.</p>' +
         strongHTML +
+        (strong.length ? '<button class="btn btn-ghost run-btn" data-act="strong-run">Güçlü kelimeleri çalış (' + Math.min(strong.length, ROUND) + ')</button>' : '') +
         (strong.length ? '<button class="btn btn-ghost run-btn" data-act="strong-cards-all">Güçlü kelimeleri kart olarak çalış (' + Math.min(strong.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
+      '<details class="panel more-stats"><summary class="panel-title">Daha fazla istatistik</summary>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok çalışılan kelimeler</h3>' +
         '<p class="panel-desc">En fazla soru çözülen kelimeler.</p>' +
         practicedHTML +
+        (practiced.length ? '<button class="btn btn-ghost run-btn" data-act="most-practiced-run">En çok çalışılan kelimeleri çalış (' + Math.min(practiced.length, ROUND) + ')</button>' : '') +
+        (practiced.length ? '<button class="btn btn-ghost run-btn" data-act="most-practiced-cards">En çok çalışılan kelimeleri kart olarak çalış (' + Math.min(practiced.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En az çalışılan kelimeler</h3>' +
@@ -638,6 +639,7 @@
         '<h3 class="panel-title">Favori kelimeler</h3>' +
         '<p class="panel-desc">Favori işaretlenen kelimeler.</p>' +
         favWordsHTML +
+        (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
         (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
@@ -724,6 +726,7 @@
         (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-run-all">Favori kelimeleri çalış (' + Math.min(favCount, ROUND) + ')</button>' : '') +
         (favCount ? '<button class="btn btn-ghost run-btn" data-act="fav-cards-all">Favori kelimeleri kart olarak çalış (' + Math.min(favCount, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
+      '</details>' +
       extraStatsHTML() +
     '</section>';
   }

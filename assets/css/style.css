@@ -867,6 +867,11 @@ button:focus-visible {
 }
 
 .panel-title { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
+.more-stats { padding: 0; }
+.more-stats > summary { list-style: none; cursor: pointer; padding: 15px 14px; font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
+.more-stats > summary::-webkit-details-marker { display: none; }
+.more-stats[open] > summary { border-bottom: 1px solid var(--line); }
+.more-stats > .panel { border: 0; box-shadow: none; margin-top: 0; border-radius: 0; }
 .panel-desc { font-size: .82rem; color: var(--ink-2); margin-top: 3px; }
 .panel-note { font-size: .76rem; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
 .panel-note.is-ok { color: var(--ok); font-weight: 700; }
@@ -1695,3 +1700,50 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
 /* Gramer konu ilerleme çubuğu */
 .gt-bar { display: block; height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; margin-top: 6px; }
 .gt-bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+
+/* ---------- Mobil sadeleştirme ---------- */
+@media (max-width: 480px) {
+  #app { padding-left: 12px; padding-right: 12px; }
+  .panel { padding: 12px 12px; margin-top: 10px; }
+  .stat { padding: 10px; }
+  .stat-num { font-size: 1.25rem; }
+  .mode-btn { padding: 10px 12px; }
+  .mode-sub { display: none; }
+  .mode-title { font-size: .9rem; }
+  .qtype-chip { padding: 6px 10px; font-size: .74rem; }
+  .daily-quiz-btn { padding: 6px 8px; font-size: .74rem; }
+  .run-btn { padding: 8px 10px; font-size: .78rem; }
+  .level-foot { gap: 6px; }
+  .chip-btn { padding: 6px 8px; font-size: .74rem; }
+  .stat-word-list { max-height: 220px; overflow-y: auto; }
+  .level-desc { display: none; }
+  .level-meta { font-size: .72rem; }
+  .chip-btn { padding: 4px 6px; font-size: .7rem; }
+  .level-arrow { display: none; }
+  .level-foot { gap: 4px; }
+}
+
+/* ---------- Günün kelimesi kompakt ---------- */
+.daily-card { padding: 12px 13px; }
+.daily-word { font-size: 1.35rem; }
+.daily-tr { font-size: .9rem; margin-top: 2px; }
+.daily-ex, .daily-ex-tr { font-size: .78rem; margin-top: 4px; }
+@media (max-width: 480px) {
+  .daily-card { padding: 10px 12px; }
+  .daily-word { font-size: 1.2rem; }
+  .daily-tr { font-size: .85rem; }
+  .daily-ex, .daily-ex-tr { font-size: .74rem; }
+  .daily-head { margin-bottom: 4px; }
+}
+
+/* ---------- Liste sıralama kompakt ---------- */
+.list-sort { display: block; }
+.list-sort > summary { cursor: pointer; font-size: .78rem; font-weight: 700; color: var(--ink-2); padding: 6px 0; list-style: none; }
+.list-sort > summary::-webkit-details-marker { display: none; }
+.list-sort[open] > summary { margin-bottom: 6px; }
+
+/* ---------- Ana sayfa daha fazla mod ---------- */
+.more-modes { margin-top: 8px; }
+.more-modes > summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--ink-2); padding: 8px 0; list-style: none; }
+.more-modes > summary::-webkit-details-marker { display: none; }
+.more-modes[open] > summary { margin-bottom: 6px; }
