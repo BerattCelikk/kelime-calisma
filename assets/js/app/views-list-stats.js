@@ -600,6 +600,8 @@
         '<h3 class="panel-title">Son öğrenilen kelimeler</h3>' +
         '<p class="panel-desc">Son çalışılma tarihine göre öğrenilenler.</p>' +
         recentStrongHTML +
+        (recentStrong.length ? '<button class="btn btn-ghost run-btn" data-act="recent-strong-run">Son öğrenilen kelimeleri çalış (' + Math.min(recentStrong.length, ROUND) + ')</button>' : '') +
+        (recentStrong.length ? '<button class="btn btn-ghost run-btn" data-act="recent-strong-cards">Son öğrenilen kelimeleri kart olarak çalış (' + Math.min(recentStrong.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">Son öğrenilen kelimeler (öğrenilmiş)</h3>' +
@@ -610,6 +612,8 @@
         '<h3 class="panel-title">Uzun süredir tekrar edilmeyen öğrenilenler</h3>' +
         '<p class="panel-desc">Öğrenilmiş ama uzun süredir çalışılmayan kelimeler.</p>' +
         longUnpracticedKnownHTML +
+        (longUnpracticedKnown.length ? '<button class="btn btn-ghost run-btn" data-act="long-unpracticed-known-run">Uzun süredir tekrar edilmeyen öğrenilenleri çalış (' + Math.min(longUnpracticedKnown.length, ROUND) + ')</button>' : '') +
+        (longUnpracticedKnown.length ? '<button class="btn btn-ghost run-btn" data-act="long-unpracticed-known-cards">Uzun süredir tekrar edilmeyen öğrenilenleri kart olarak çalış (' + Math.min(longUnpracticedKnown.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok çalışılan kelimeler</h3>' +
