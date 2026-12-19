@@ -370,6 +370,13 @@
       c.answered = true;
       c.chosen = -1;
       c.hint = true;
+      if (c.items && c.items[c.idx]) {
+        var wItem = c.items[c.idx];
+        var dup = false;
+        for (var wi = 0; wi < (c.wrong || []).length; wi++) { if (c.wrong[wi] === wItem) dup = true; }
+        if (!dup) c.wrong.push(wItem);
+      }
+      recordExtra('cloze', c.items[c.idx].level, false);
       render();
       return;
     }
