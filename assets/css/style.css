@@ -1704,7 +1704,7 @@ mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-
 /* ---------- Mobil sadeleştirme ---------- */
 @media (max-width: 480px) {
   #app { padding-left: 12px; padding-right: 12px; }
-  .panel { padding: 12px 12px; margin-top: 6px; }
+  .panel { padding: 10px 10px; margin-top: 4px; }
   .stat { padding: 10px; }
   .stat-num { font-size: 1.25rem; }
   .mode-btn { padding: 8px 10px; }
