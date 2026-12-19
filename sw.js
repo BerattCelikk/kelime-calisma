@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v306';
+var VERSION = 'v307';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
