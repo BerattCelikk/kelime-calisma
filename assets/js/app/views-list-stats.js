@@ -560,6 +560,8 @@
         '<h3 class="panel-title">En çok doğru kelimeler</h3>' +
         '<p class="panel-desc">Doğru sayısı en yüksek kelimeler.</p>' +
         mostCorrectHTML +
+        (mostCorrect.length ? '<button class="btn btn-ghost run-btn" data-act="most-correct-run">En çok doğru kelimeleri çalış (' + Math.min(mostCorrect.length, ROUND) + ')</button>' : '') +
+        (mostCorrect.length ? '<button class="btn btn-ghost run-btn" data-act="most-correct-cards">En çok doğru kelimeleri kart olarak çalış (' + Math.min(mostCorrect.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En son çalışılan kelimeler</h3>' +
