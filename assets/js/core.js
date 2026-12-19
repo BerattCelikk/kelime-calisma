@@ -150,7 +150,7 @@
       days: {},
       lastLang: 'en',
       settings: { goal: 20, qtype: 'choice', theme: 'system', rate: 'normal', size: 'normal', openaiKey: '', reminder: false, reminderTime: '20:00' },
-      extra: { grammar: { answered: 0, correct: 0, byTopic: {} }, cloze: { answered: 0, correct: 0, byLevel: {} }, speaking: { scored: 0 } }
+      extra: { grammar: { answered: 0, correct: 0, byTopic: {}, favTopics: {}, notes: {}, lastTopic: '', bestTime: 0, lastScore: 0, lastTotal: 0, lastAt: '' }, cloze: { answered: 0, correct: 0, byLevel: {}, fav: {}, bestTime: 0, bestByLevel: {}, lastLevel: '', lastScore: 0, lastTotal: 0, lastAt: '' }, speaking: { scored: 0, fav: {}, history: [], lastTopic: '' }, quiz: { levelId: '', mode: '', title: '', correct: 0, total: 0, elapsed: 0, exam: false, at: '', lang: '' } }
     };
   }
 
@@ -164,6 +164,20 @@
       if (!st.wrong || typeof st.wrong !== 'object') st.wrong = {};
       if (!st.srs || typeof st.srs !== 'object') st.srs = {};
       if (!st.fav || typeof st.fav !== 'object') st.fav = {};
+      // Eski veya bozuk SRS kayıtlarını onar: due/lastSeen alanlarını güvenceye al.
+      Object.keys(st.srs).forEach(function (w) {
+        var s = st.srs[w];
+        if (!s || typeof s !== 'object') { st.srs[w] = { box: 0, due: today, ok: 0, bad: 0, lastSeen: '' }; return; }
+        if (typeof s.box !== 'number' || !(s.box >= 0) || Math.floor(s.box) !== s.box) s.box = 0;
+        if (typeof s.ok !== 'number' || !(s.ok >= 0)) s.ok = 0;
+        if (typeof s.bad !== 'number' || !(s.bad >= 0)) s.bad = 0;
+        if (typeof s.due !== 'string') {
+          if (typeof s.nextDue === 'string' && s.nextDue) s.due = s.nextDue;
+          else s.due = today;
+        }
+        if (typeof s.lastSeen !== 'string') s.lastSeen = '';
+        if ('nextDue' in s) delete s.nextDue;
+      });
       // Eski sürümde ilk doğruda işaretlenen "öğrenildi" kayıtlarını yeni kurala uyarla:
       // 3. kutuya (3 doğru) ulaşmamış kelimeler yeniden "öğreniliyor" sayılır.
       Object.keys(st.known).forEach(function (w) {
@@ -213,6 +227,38 @@
     });
     if (!d.extra.speaking || typeof d.extra.speaking !== 'object') d.extra.speaking = { scored: 0 };
     if (typeof d.extra.speaking.scored !== 'number' || !(d.extra.speaking.scored >= 0)) d.extra.speaking.scored = 0;
+    if (!d.extra.speaking.fav || typeof d.extra.speaking.fav !== 'object') d.extra.speaking.fav = {};
+    if (!Array.isArray(d.extra.speaking.history)) d.extra.speaking.history = [];
+    if (typeof d.extra.speaking.lastTopic !== 'string') d.extra.speaking.lastTopic = '';
+    if (!d.extra.quiz || typeof d.extra.quiz !== 'object') d.extra.quiz = { levelId: '', mode: '', title: '', correct: 0, total: 0, elapsed: 0, exam: false, at: '' };
+    if (typeof d.extra.quiz.levelId !== 'string') d.extra.quiz.levelId = '';
+    if (typeof d.extra.quiz.mode !== 'string') d.extra.quiz.mode = '';
+    if (typeof d.extra.quiz.title !== 'string') d.extra.quiz.title = '';
+    if (typeof d.extra.quiz.correct !== 'number' || !(d.extra.quiz.correct >= 0)) d.extra.quiz.correct = 0;
+    if (typeof d.extra.quiz.total !== 'number' || !(d.extra.quiz.total >= 0)) d.extra.quiz.total = 0;
+    if (d.extra.quiz.correct > d.extra.quiz.total) d.extra.quiz.correct = d.extra.quiz.total;
+    if (typeof d.extra.quiz.elapsed !== 'number' || !(d.extra.quiz.elapsed >= 0)) d.extra.quiz.elapsed = 0;
+    if (typeof d.extra.quiz.exam !== 'boolean') d.extra.quiz.exam = false;
+    if (typeof d.extra.quiz.at !== 'string') d.extra.quiz.at = '';
+    if (typeof d.extra.quiz.lang !== 'string') d.extra.quiz.lang = '';
+    // grammar yeni alanlar
+    if (!d.extra.grammar.favTopics || typeof d.extra.grammar.favTopics !== 'object') d.extra.grammar.favTopics = {};
+    if (!d.extra.grammar.notes || typeof d.extra.grammar.notes !== 'object') d.extra.grammar.notes = {};
+    if (typeof d.extra.grammar.lastTopic !== 'string') d.extra.grammar.lastTopic = '';
+    if (typeof d.extra.grammar.bestTime !== 'number' || !(d.extra.grammar.bestTime > 0)) d.extra.grammar.bestTime = 0;
+    if (typeof d.extra.grammar.lastScore !== 'number' || !(d.extra.grammar.lastScore >= 0)) d.extra.grammar.lastScore = 0;
+    if (typeof d.extra.grammar.lastTotal !== 'number' || !(d.extra.grammar.lastTotal >= 0)) d.extra.grammar.lastTotal = 0;
+    if (d.extra.grammar.lastScore > d.extra.grammar.lastTotal) d.extra.grammar.lastScore = d.extra.grammar.lastTotal;
+    if (typeof d.extra.grammar.lastAt !== 'string') d.extra.grammar.lastAt = '';
+    // cloze yeni alanlar
+    if (!d.extra.cloze.fav || typeof d.extra.cloze.fav !== 'object') d.extra.cloze.fav = {};
+    if (typeof d.extra.cloze.bestTime !== 'number' || !(d.extra.cloze.bestTime > 0)) d.extra.cloze.bestTime = 0;
+    if (!d.extra.cloze.bestByLevel || typeof d.extra.cloze.bestByLevel !== 'object') d.extra.cloze.bestByLevel = {};
+    if (typeof d.extra.cloze.lastLevel !== 'string') d.extra.cloze.lastLevel = '';
+    if (typeof d.extra.cloze.lastScore !== 'number' || !(d.extra.cloze.lastScore >= 0)) d.extra.cloze.lastScore = 0;
+    if (typeof d.extra.cloze.lastTotal !== 'number' || !(d.extra.cloze.lastTotal >= 0)) d.extra.cloze.lastTotal = 0;
+    if (d.extra.cloze.lastScore > d.extra.cloze.lastTotal) d.extra.cloze.lastScore = d.extra.cloze.lastTotal;
+    if (typeof d.extra.cloze.lastAt !== 'string') d.extra.cloze.lastAt = '';
     d.v = 2;
     return d;
   }
@@ -230,7 +276,8 @@
       box: cur.box || 0,
       due: cur.due || today,
       ok: cur.ok || 0,
-      bad: cur.bad || 0
+      bad: cur.bad || 0,
+      lastSeen: today
     };
     if (ok) {
       var nb = Math.min(boxDays.length - 1, next.box + 1);
@@ -372,6 +419,7 @@
     qtype = resolveQtype(entry, qtype, canSpeak);
     var q = { levelId: levelId, w: entry.w, tr: entry.tr, p: entry.p, qtype: qtype };
     if (entry.ex) q.ex = entry.ex;
+    if (entry.exTr) q.exTr = entry.exTr;
     if (entry.py) q.py = entry.py;
     if (entry.rom) q.rom = entry.rom;
 

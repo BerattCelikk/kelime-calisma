@@ -1,4 +1,4 @@
-/* Almanca konuşma (B1-C1) konuları */
+/* Almanca konuşma (A1-C1) konuları */
 window.SPEAKING_TOPICS_DE = [
   { id: 'de-sp-work', part: 1, topic: 'Arbeit / Studium', questions: [
     'Was machen Sie beruflich?',
@@ -62,5 +62,20 @@ window.SPEAKING_TOPICS_DE = [
     'Was macht guten Unterricht aus?',
     'Sollten Schulen mehr praktische Fähigkeiten vermitteln?',
     'Ist lebenslanges Lernen notwendig?'
+  ] },
+  { id: 'de-sp-intro', part: 1, topic: 'Sich vorstellen', questions: [
+    'Wie heißen Sie?',
+    'Woher kommen Sie?',
+    'Wie alt sind Sie?'
+  ] },
+  { id: 'de-sp-family', part: 1, topic: 'Familie', questions: [
+    'Wie viele Personen hat Ihre Familie?',
+    'Haben Sie Geschwister?',
+    'Mit wem in Ihrer Familie verstehen Sie sich am besten?'
+  ] },
+  { id: 'de-sp-daily', part: 1, topic: 'Tagesablauf', questions: [
+    'Wann stehen Sie morgens auf?',
+    'Was frühstücken Sie?',
+    'Was machen Sie normalerweise am Abend?'
   ] }
 ];

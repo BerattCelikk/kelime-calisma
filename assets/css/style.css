@@ -1,4 +1,20 @@
 /* Kelime — mobil öncelikli stil dosyası */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: var(--accent, #2f6f4f);
+  color: #fff;
+  border-radius: 0 0 8px 0;
+}
+.skip-link:focus { left: 0; }
+
+.goal-dots { display: flex; gap: 6px; margin-top: 8px; }
+.goal-dot { width: 12px; height: 12px; border-radius: 50%; background: #d9d3c7; }
+.goal-dot.is-on { background: #2f6f4f; }
+
 :root {
   color-scheme: light dark;
   --bg: #f4f0e6;
@@ -1125,6 +1141,13 @@ button:focus-visible {
 }
 .flash-ex { margin-top: 10px; font-size: .92rem; font-style: italic; color: var(--ink-2); }
 
+.word-ex-tr, .w-ex-tr, .daily-ex-tr, .flash-ex-tr { color: var(--ink-2); font-size: .78rem; overflow-wrap: anywhere; }
+.word-ex-tr { margin-top: 2px; }
+.w-ex-tr { font-size: .76rem; }
+.daily-ex-tr { margin-top: 2px; }
+.flash-ex-tr { margin-top: 4px; font-size: .84rem; }
+.stat-word .chip-btn { flex: 0 0 auto; }
+
 /* ---------- Yazdırma düğmesi & yazdırma görünümü ---------- */
 .print-btn {
   flex: 0 0 auto;
@@ -1561,3 +1584,114 @@ body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   .q-speak-btn:hover { background: var(--accent-soft); }
 }
 .option:disabled { cursor: default; }
+
+/* Günlük hedef kutlama animasyonu */
+.goal-box.is-celebrating {
+  animation: goal-celebrate 0.9s ease;
+}
+@keyframes goal-celebrate {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(34,197,94,0); }
+  35% { transform: scale(1.04); box-shadow: 0 0 18px rgba(34,197,94,0.45); }
+  100% { transform: scale(1); box-shadow: 0 0 0 rgba(34,197,94,0); }
+}
+
+/* Gramer konu favori yıldızı */
+.gt-star {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--ink-3);
+  background: var(--surface-2);
+}
+.gt-star.is-on { color: #f59e0b; }
+
+/* Son 30 gün grafiği */
+.month-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 64px;
+  padding: 6px 2px;
+  overflow-x: auto;
+}
+.month-col { flex: 0 0 8px; height: 100%; display: flex; align-items: flex-end; }
+.month-bar { width: 100%; height: 100%; background: var(--surface-2); border-radius: 3px; overflow: hidden; display: flex; align-items: flex-end; }
+.month-bar i { width: 100%; background: var(--accent); border-radius: 3px; min-height: 2px; }
+.month-col.is-today .month-bar i { background: var(--accent-2); }
+
+/* Kelime listesi toplu seçim */
+.list-check { width: 18px; height: 18px; margin: 0 8px 0 0; accent-color: var(--accent); }
+.list-bulk { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.list-bulk-count { font-size: .75rem; color: var(--ink-2); margin-left: 4px; }
+
+/* Gramer konu rozetleri */
+.gt-badge {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.gt-badge.is-read { background: rgba(34,197,94,.12); color: #16a34a; }
+.gt-badge.is-tested { background: rgba(59,130,246,.12); color: #2563eb; }
+
+/* Gramer not kutusu */
+.grammar-note-box { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.grammar-note-box textarea { min-height: 72px; }
+
+/* Seri rozeti */
+.streak-badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(245,158,11,.15);
+  color: #b45309;
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+/* Ana sayfa mini hafta grafiği */
+.week-mini {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 36px;
+  margin: 8px 0 12px;
+}
+.week-mini-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.week-mini-col i {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  min-height: 2px;
+}
+.week-mini-col.is-today i { background: var(--accent-2); }
+
+/* Arama vurgusu */
+mark { background: rgba(250,204,21,.35); color: inherit; padding: 0 2px; border-radius: 3px; }
+
+/* Speaking konu araçları */
+.speaking-topic-tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+
+/* Gramer not önizlemesi */
+.gt-note-preview { font-size: .72rem; color: var(--ink-2); margin: 4px 0 0; font-style: italic; }
+
+/* Gramer konu ilerleme çubuğu */
+.gt-bar { display: block; height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+.gt-bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }

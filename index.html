@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.openai.com; base-uri 'self'">
   <title>Kelime — İngilizce, Almanca, Çince & Korece Kelime Çalışması</title>
   <meta name="description" content="Telefonda İngilizce (B1, B2, C1, C2, IELTS, IELTS+, iş İngilizcesi, eşdizimler, deyimsel fiiller, bağlantı kalıpları, deyimler), Almanca (A1, A2, B1, B2, C1, iş Almancası, önekli fiiller, günlük kalıplar) ve Çince (A1, A2, B1, B2, C1, iş Çincesi, fiil birleşimleri, günlük kalıplar) ve Korece (A1, A2, B1, B2, C1, iş Korecesi, fiil birleşimleri, günlük kalıplar) kelime çalış. 8029 kelime, çoktan seçmeli, ters çevirme, yazarak, dinleyerek ve dinleyip yazarak çalışma, telaffuz, aralıklı tekrar ve cihazda ilerleme takibi.">
   <link rel="canonical" href="https://berattcelikk.github.io/kelime-calisma/">
@@ -58,6 +59,7 @@
   <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#app">İçeriğe atla</a>
   <main id="app"></main>
   <noscript>Kelime, telefonda İngilizce, Almanca, Çince ve Korece kelime çalışmak için hazırlanmış bir uygulamadır. 8029 kelime, çoktan seçmeli test, yazarak ve dinleyerek çalışma, aralıklı tekrar ve cihazda ilerleme takibi içerir. Bu site için JavaScript gerekir; lütfen tarayıcında JavaScript'i etkinleştir.</noscript>
 
@@ -78,6 +80,24 @@
   <script src="./assets/js/grammar-lessons-zh.js"></script>
   <script src="./assets/js/grammar-lessons-ko.js"></script>
   <script src="./assets/js/core.js"></script>
-  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/app/constants.js"></script>
+  <script src="./assets/js/app/helpers.js"></script>
+  <script src="./assets/js/app/storage.js"></script>
+  <script src="./assets/js/app/srs-state.js"></script>
+  <script src="./assets/js/app/content-lang.js"></script>
+  <script src="./assets/js/app/speech.js"></script>
+  <script src="./assets/js/app/views-home.js"></script>
+  <script src="./assets/js/app/views-quiz.js"></script>
+  <script src="./assets/js/app/views-list-stats.js"></script>
+  <script src="./assets/js/app/reminder.js"></script>
+  <script src="./assets/js/app/views-settings.js"></script>
+  <script src="./assets/js/app/views-cards.js"></script>
+  <script src="./assets/js/app/views-speaking.js"></script>
+  <script src="./assets/js/app/views-cloze.js"></script>
+  <script src="./assets/js/app/views-grammar.js"></script>
+  <script src="./assets/js/app/views-render.js"></script>
+  <script src="./assets/js/app/quiz-logic.js"></script>
+  <script src="./assets/js/app/events.js"></script>
+  <script src="./assets/js/app/app.js"></script>
 </body>
 </html>

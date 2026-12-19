@@ -97,13 +97,32 @@ checkCountText('manifest.webmanifest', manifest, 1);
 
 // 3) index.html core.js script sırası
 if (!indexHtml.includes('./assets/js/core.js')) fail('index.html core.js scriptini içermiyor');
-else if (indexHtml.indexOf('./assets/js/core.js') > indexHtml.indexOf('./assets/js/app.js')) fail('core.js app.js\'ten sonra yükleniyor');
+else if (indexHtml.indexOf('./assets/js/core.js') > indexHtml.indexOf('./assets/js/app/app.js')) fail('core.js app.js\'ten sonra yükleniyor');
 else ok('index.html core.js sırası');
 
 // 4) sw.js core.js önbelleği
 const sw = read('sw.js');
 if (!sw.includes('./assets/js/core.js')) fail('sw.js SHELL listesinde core.js yok');
 else ok('sw.js core.js önbelleği');
+
+// 4b) sw.js SHELL listesi tüm kaynak dosyaları kapsıyor mu?
+const shellFiles = new Set([...sw.matchAll(/'\.\/([^']+\.js)'/g)].map((m) => m[1]));
+const requiredDirs = [
+  ['assets/js', false],
+  ['assets/js/app', true],
+  ['assets/data', true]
+];
+let missingShell = 0;
+for (const [relDir, onlyJs] of requiredDirs) {
+  const full = path.join(root, relDir);
+  for (const f of fs.readdirSync(full)) {
+    if (onlyJs && !f.endsWith('.js')) continue;
+    if (!f.endsWith('.js')) continue;
+    const rel = relDir + '/' + f;
+    if (!shellFiles.has(rel)) { missingShell++; fail('sw.js SHELL listesinde yok: ' + rel); }
+  }
+}
+if (!missingShell) ok('sw.js SHELL listesi tüm JS dosyalarını kapsıyor');
 
 // 5) manifest kısayolları app.js ile uyumlu mu?
 let manifestObj = null;
@@ -112,7 +131,9 @@ if (manifestObj) {
   const shortcuts = Array.isArray(manifestObj.shortcuts) ? manifestObj.shortcuts : [];
   if (!shortcuts.length) fail('manifest.webmanifest kısayol içermiyor');
   else {
-    const appSrc = read('assets/js/app.js');
+    const appSrc = fs.readdirSync(path.join(root, 'assets', 'js', 'app'))
+    .filter((f) => f.endsWith('.js')).sort()
+    .map((f) => read('assets/js/app/' + f)).join('\n');
     for (const s of shortcuts) {
       const m = /\?action=([a-z-]+)/.exec(s.url || '');
       if (!m) { fail('kısayol adresinde action yok: ' + s.url); continue; }

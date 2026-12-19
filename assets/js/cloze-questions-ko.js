@@ -1,4 +1,4 @@
-/* Korece boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 80 cümle */
+/* Korece boşluk doldurma soruları — A1, A2, B1, B2 ve C1 seviyelerinde 100 cümle */
 window.CLOZE_QUESTIONS_KO = [
   {
     "level": "B1",
@@ -679,5 +679,25 @@ window.CLOZE_QUESTIONS_KO = [
   { "level": "A2", "sentence": "지금 비가 ___.", "answer": "와요", "options": ["와요", "왔어요", "올 거예요", "와서"] },
   { "level": "A2", "sentence": "학교가 집___ 가까워요.", "answer": "에서", "options": ["에서", "에", "를", "로"] },
   { "level": "A2", "sentence": "저는 ___ 시에 일어나요.", "answer": "일곱", "options": ["일곱", "칠", "일", "한"] },
-  { "level": "A2", "sentence": "주말에 뭐 ___? — 영화를 봐요.", "answer": "해요", "options": ["해요", "했어요", "할 거예요", "하고"] }
+  { "level": "A2", "sentence": "주말에 뭐 ___? — 영화를 봐요.", "answer": "해요", "options": ["해요", "했어요", "할 거예요", "하고"] },
+  { "level": "A1", "sentence": "저는 의사___ .", "answer": "예요", "options": ["예요", "이에요", "이", "은"] },
+  { "level": "A1", "sentence": "이것은 ___이에요.", "answer": "책", "options": ["책", "책을", "책은", "책에"] },
+  { "level": "A1", "sentence": "감사___ .", "answer": "합니다", "options": ["합니다", "해요", "하세요", "했다"] },
+  { "level": "A1", "sentence": "안녕___ ?", "answer": "하세요", "options": ["하세요", "해요", "합니다", "히"] },
+  { "level": "A1", "sentence": "저는 터키 사람___ .", "answer": "이에요", "options": ["이에요", "예요", "이", "은"] },
+  { "level": "A1", "sentence": "이것은 물___ .", "answer": "이에요", "options": ["이에요", "예요", "은", "를"] },
+  { "level": "A1", "sentence": "친구___ 학교에 가요.", "answer": "가", "options": ["가", "를", "에", "는"] },
+  { "level": "A1", "sentence": "집___ 가요.", "answer": "에", "options": ["에", "에서", "를", "로"] },
+  { "level": "A1", "sentence": "밥___ 먹어요.", "answer": "을", "options": ["을", "이", "에", "는"] },
+  { "level": "A1", "sentence": "사과___ 먹어요.", "answer": "를", "options": ["를", "을", "이", "에"] },
+  { "level": "A1", "sentence": "저는 ___ 있어요. (evde)", "answer": "집에", "options": ["집에", "집을", "집은", "집에서"] },
+  { "level": "A1", "sentence": "지금 두 ___예요.", "answer": "시", "options": ["시", "개", "명", "권"] },
+  { "level": "A1", "sentence": "이름___ 뭐예요?", "answer": "이", "options": ["이", "가", "은", "를"] },
+  { "level": "A1", "sentence": "어느 ___ 사람이에요?", "answer": "나라", "options": ["나라", "나라를", "나라가", "나라에"] },
+  { "level": "A1", "sentence": "저는 커피___ 좋아해요.", "answer": "를", "options": ["를", "가", "에", "로"] },
+  { "level": "A1", "sentence": "물___ 주세요.", "answer": "을", "options": ["을", "를", "에", "가"] },
+  { "level": "A1", "sentence": "오늘 날씨가 ___.", "answer": "좋아요", "options": ["좋아요", "좋아", "좋은", "좋다"] },
+  { "level": "A1", "sentence": "저는 아침에 빵___ 먹어요.", "answer": "을", "options": ["을", "를", "이", "에"] },
+  { "level": "A1", "sentence": "여기는 ___ 교실이에요. (bizim)", "answer": "우리", "options": ["우리", "우리를", "우리가", "우리에"] },
+  { "level": "A1", "sentence": "내일 ___ 만나요. (okulda)", "answer": "학교에서", "options": ["학교에서", "학교에", "학교를", "학교"] }
 ];

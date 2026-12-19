@@ -42,6 +42,7 @@ function checkGrammar(name, grammar) {
   }
   const before = errors;
   const ids = new Set();
+  const seenQ = new Map();
   let totalQ = 0;
   grammar.forEach((topic, ti) => {
     const at = name + '#' + (ti + 1) + (topic && topic.id ? ' (' + topic.id + ')' : '');
@@ -57,6 +58,11 @@ function checkGrammar(name, grammar) {
       const qat = at + ' soru#' + (qi + 1);
       totalQ++;
       if (!q || typeof q.q !== 'string' || !q.q.trim()) fail(qat + ' soru metni yok');
+      else {
+        const qt = q.q.trim();
+        if (seenQ.has(qt)) fail(qat + ' tekrar eden soru: ' + qt + ' (önce ' + seenQ.get(qt) + ')');
+        else seenQ.set(qt, at);
+      }
       if (!q || !Array.isArray(q.options) || q.options.length !== 4) fail(qat + ' 4 seçenek gerekli');
       else if (new Set(q.options).size !== 4) fail(qat + ' seçenekler benzersiz değil');
       if (!q || typeof q.answer !== 'string' || !Array.isArray(q.options) || !q.options.includes(q.answer)) fail(qat + ' cevap seçeneklerde yok');
@@ -161,10 +167,10 @@ checkLessons('GRAMMAR_LESSONS (en)', sandbox.window.GRAMMAR_TOPICS, sandbox.wind
 checkLessons('GRAMMAR_LESSONS (de)', sandbox.window.GRAMMAR_TOPICS_DE, sandbox.window.GRAMMAR_LESSONS);
 checkLessons('GRAMMAR_LESSONS (zh)', sandbox.window.GRAMMAR_TOPICS_ZH, sandbox.window.GRAMMAR_LESSONS);
 checkLessons('GRAMMAR_LESSONS (ko)', sandbox.window.GRAMMAR_TOPICS_KO, sandbox.window.GRAMMAR_LESSONS);
-checkCloze('CLOZE_QUESTIONS', sandbox.window.CLOZE_QUESTIONS, ['A2', 'B1', 'B2', 'C1']);
-checkCloze('CLOZE_QUESTIONS_DE', sandbox.window.CLOZE_QUESTIONS_DE, ['A2', 'B1', 'B2', 'C1']);
-checkCloze('CLOZE_QUESTIONS_ZH', sandbox.window.CLOZE_QUESTIONS_ZH, ['A2', 'B1', 'B2', 'C1']);
-checkCloze('CLOZE_QUESTIONS_KO', sandbox.window.CLOZE_QUESTIONS_KO, ['A2', 'B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS', sandbox.window.CLOZE_QUESTIONS, ['A1', 'A2', 'B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS_DE', sandbox.window.CLOZE_QUESTIONS_DE, ['A1', 'A2', 'B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS_ZH', sandbox.window.CLOZE_QUESTIONS_ZH, ['A1', 'A2', 'B1', 'B2', 'C1']);
+checkCloze('CLOZE_QUESTIONS_KO', sandbox.window.CLOZE_QUESTIONS_KO, ['A1', 'A2', 'B1', 'B2', 'C1']);
 checkSpeaking('SPEAKING_TOPICS', sandbox.window.SPEAKING_TOPICS);
 checkSpeaking('SPEAKING_TOPICS_DE', sandbox.window.SPEAKING_TOPICS_DE);
 checkSpeaking('SPEAKING_TOPICS_ZH', sandbox.window.SPEAKING_TOPICS_ZH);

@@ -1,4 +1,4 @@
-/* Çince boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 80 cümle */
+/* Çince boşluk doldurma soruları — A1, A2, B1, B2 ve C1 seviyelerinde 100 cümle */
 window.CLOZE_QUESTIONS_ZH = [
   /* ---------- B1 ---------- */
   { level: 'B1', sentence: '我昨天买___一本书。', answer: '了', options: ['了', '过', '着', '的'] },
@@ -85,5 +85,26 @@ window.CLOZE_QUESTIONS_ZH = [
   { level: 'A2', sentence: '请把门___上。', answer: '关', options: ['关', '开', '推', '拉'] },
   { level: 'A2', sentence: '我___他一起去公园。', answer: '和', options: ['和', '比', '从', '对'] },
   { level: 'A2', sentence: '我要两___书。', answer: '本', options: ['本', '个', '杯', '张'] },
-  { level: 'A2', sentence: '他___老师，不是学生。', answer: '是', options: ['是', '在', '有', '的'] }
+  { level: 'A2', sentence: '他___老师，不是学生。', answer: '是', options: ['是', '在', '有', '的'] },
+  /* ---------- A1 ---------- */
+  { level: 'A1', sentence: '我___中国人。', answer: '是', options: ['是', '在', '有', '的'] },
+  { level: 'A1', sentence: '你___吗?', answer: '好', options: ['好', '是', '在', '有'] },
+  { level: 'A1', sentence: '谢谢___!', answer: '你', options: ['你', '我', '他', '她'] },
+  { level: 'A1', sentence: '这___一本书。', answer: '是', options: ['是', '在', '有', '的'] },
+  { level: 'A1', sentence: '他___老师。', answer: '是', options: ['是', '在', '有', '和'] },
+  { level: 'A1', sentence: '我___一个哥哥。', answer: '有', options: ['有', '在', '是', '的'] },
+  { level: 'A1', sentence: '你叫___么名字?', answer: '什', options: ['什', '怎', '这', '那'] },
+  { level: 'A1', sentence: '我___土耳其人。', answer: '是', options: ['是', '在', '有', '吗'] },
+  { level: 'A1', sentence: '她___我姐姐。', answer: '是', options: ['是', '在', '有', '的'] },
+  { level: 'A1', sentence: '我今年二十___。', answer: '岁', options: ['岁', '年', '天', '月'] },
+  { level: 'A1', sentence: '今天___星期五。', answer: '是', options: ['是', '在', '有', '了'] },
+  { level: 'A1', sentence: '妈妈___家。', answer: '在', options: ['在', '有', '是', '去'] },
+  { level: 'A1', sentence: '我___喝水。', answer: '想', options: ['想', '去', '在', '的'] },
+  { level: 'A1', sentence: '这___书很好看。', answer: '本', options: ['本', '个', '杯', '张'] },
+  { level: 'A1', sentence: '我喜___看书。', answer: '欢', options: ['欢', '爱', '好', '看'] },
+  { level: 'A1', sentence: '他___汉语。', answer: '说', options: ['说', '看', '吃', '喝'] },
+  { level: 'A1', sentence: '我们___学校学习。', answer: '在', options: ['在', '有', '是', '去'] },
+  { level: 'A1', sentence: '你___几岁?', answer: '今年', options: ['今年', '今天', '现在', '明天'] },
+  { level: 'A1', sentence: '我每天七点___床。', answer: '起', options: ['起', '睡', '吃', '回'] },
+  { level: 'A1', sentence: '他___学生，不是老师。', answer: '是', options: ['是', '在', '有', '的'] }
 ];

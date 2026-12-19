@@ -116,11 +116,12 @@ test('gramer konuları A1-C2 seviyelerini kapsar ve her konuda en az 6 soru var'
   assert.ok(totalQuestions >= 132, 'toplam gramer sorusu en az 132 olmalı, var: ' + totalQuestions);
 });
 
-test('boşluk doldurma soruları A2-C1 seviyelerinde çok sayıda ve geçerli', () => {
+test('boşluk doldurma soruları A1-C1 seviyelerinde çok sayıda ve geçerli', () => {
   assert.ok(Array.isArray(cloze), 'CLOZE_QUESTIONS dizisi yok');
-  assert.ok(cloze.length >= 100, 'en az 100 boşluk sorusu gerekli, var: ' + cloze.length);
+  assert.ok(cloze.length >= 120, 'en az 120 boşluk sorusu gerekli, var: ' + cloze.length);
+  assert.equal(cloze.length, 122, 'boşluk doldurma sorusu sayısı 122 olmalı, var: ' + cloze.length);
 
-  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
+  const expectedLevels = ['A1', 'A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seenSentences = new Set();
 
@@ -182,10 +183,10 @@ test('Almanca gramer konuları A1-C1 seviyelerini kapsar ve her konuda en az 6 s
   assert.ok(totalQuestions >= 102, 'toplam Almanca gramer sorusu en az 102 olmalı, var: ' + totalQuestions);
 });
 
-test('Almanca boşluk doldurma soruları A2-C1 seviyelerinde ve geçerli', () => {
+test('Almanca boşluk doldurma soruları A1-C1 seviyelerinde ve geçerli', () => {
   assert.ok(Array.isArray(clozeDe), 'CLOZE_QUESTIONS_DE dizisi yok');
-  assert.ok(clozeDe.length >= 60, 'en az 60 Almanca boşluk sorusu gerekli, var: ' + clozeDe.length);
-  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
+  assert.ok(clozeDe.length >= 75, 'en az 75 Almanca boşluk sorusu gerekli, var: ' + clozeDe.length);
+  const expectedLevels = ['A1', 'A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seen = new Set();
   for (const q of clozeDe) {
@@ -267,10 +268,10 @@ test('Çince gramer konuları A1-C1 seviyelerini kapsar ve her konuda en az 6 so
   assert.ok(totalQuestions >= 102, 'toplam Çince gramer sorusu en az 102 olmalı, var: ' + totalQuestions);
 });
 
-test('Çince boşluk doldurma soruları A2-C1 seviyelerinde ve geçerli', () => {
+test('Çince boşluk doldurma soruları A1-C1 seviyelerinde ve geçerli', () => {
   assert.ok(Array.isArray(clozeZh), 'CLOZE_QUESTIONS_ZH dizisi yok');
-  assert.ok(clozeZh.length >= 60, 'en az 60 Çince boşluk sorusu gerekli, var: ' + clozeZh.length);
-  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
+  assert.ok(clozeZh.length >= 75, 'en az 75 Çince boşluk sorusu gerekli, var: ' + clozeZh.length);
+  const expectedLevels = ['A1', 'A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seen = new Set();
   for (const q of clozeZh) {
@@ -351,10 +352,10 @@ test('Korece gramer konuları A1-C1 seviyelerini kapsar ve her konuda en az 6 so
   assert.ok(totalQuestions >= 102, 'toplam Korece gramer sorusu en az 102 olmalı, var: ' + totalQuestions);
 });
 
-test('Korece boşluk doldurma soruları A2-C1 seviyelerinde ve geçerli', () => {
+test('Korece boşluk doldurma soruları A1-C1 seviyelerinde ve geçerli', () => {
   assert.ok(Array.isArray(clozeKo), 'CLOZE_QUESTIONS_KO dizisi yok');
-  assert.ok(clozeKo.length >= 60, 'en az 60 Korece boşluk sorusu gerekli, var: ' + clozeKo.length);
-  const expectedLevels = ['A2', 'B1', 'B2', 'C1'];
+  assert.ok(clozeKo.length >= 75, 'en az 75 Korece boşluk sorusu gerekli, var: ' + clozeKo.length);
+  const expectedLevels = ['A1', 'A2', 'B1', 'B2', 'C1'];
   const counts = {};
   const seen = new Set();
   for (const q of clozeKo) {

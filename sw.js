@@ -1,6 +1,6 @@
 /* Kelime — çevrimdışı önbellek (service worker)
    Dosyaları önbellekten sunar, arka planda günceller. */
-var VERSION = 'v116';
+var VERSION = 'v269';
 var CACHE = 'kelime-' + VERSION;
 var SHELL = [
   './',
@@ -8,12 +8,32 @@ var SHELL = [
   './manifest.webmanifest',
   './assets/css/style.css',
   './assets/js/core.js',
-  './assets/js/app.js',
+  './assets/js/app/constants.js',
+  './assets/js/app/helpers.js',
+  './assets/js/app/storage.js',
+  './assets/js/app/srs-state.js',
+  './assets/js/app/content-lang.js',
+  './assets/js/app/speech.js',
+  './assets/js/app/views-home.js',
+  './assets/js/app/views-quiz.js',
+  './assets/js/app/views-list-stats.js',
+  './assets/js/app/reminder.js',
+  './assets/js/app/views-settings.js',
+  './assets/js/app/views-cards.js',
+  './assets/js/app/views-speaking.js',
+  './assets/js/app/views-cloze.js',
+  './assets/js/app/views-grammar.js',
+  './assets/js/app/views-render.js',
+  './assets/js/app/quiz-logic.js',
+  './assets/js/app/events.js',
+  './assets/js/app/app.js',
   './assets/icon.svg',
   './assets/icon-180.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-512.png',
+  './assets/screenshot-mobile.png',
+  './assets/screenshot-desktop.png',
   './assets/data/en-b1.js',
   './assets/data/en-b2.js',
   './assets/data/en-c1.js',

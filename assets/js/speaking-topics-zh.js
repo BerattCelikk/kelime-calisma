@@ -1,4 +1,4 @@
-/* Çince konuşma (B1-C1) konuları */
+/* Çince konuşma (A1-C1) konuları */
 window.SPEAKING_TOPICS_ZH = [
   { id: 'zh-sp-work', part: 1, topic: '工作 / 学习', questions: [
     '你现在做什么工作？',
@@ -62,5 +62,20 @@ window.SPEAKING_TOPICS_ZH = [
     '什么样的课堂才是好课堂？',
     '学校是否应该教学生更多实用技能？',
     '终身学习是必要的吗？'
+  ] },
+  { id: 'zh-sp-intro', part: 1, topic: 'Kendini tanıtma', questions: [
+    '你叫什么名字？',
+    '你是哪国人？',
+    '你今年多大？'
+  ] },
+  { id: 'zh-sp-family', part: 1, topic: 'Ailem', questions: [
+    '你家有几口人？',
+    '你有兄弟姐妹吗？',
+    '你最喜欢和谁一起玩？'
+  ] },
+  { id: 'zh-sp-daily', part: 1, topic: 'Günlük rutin', questions: [
+    '你每天几点起床？',
+    '你早上吃什么？',
+    '你晚上一般做什么？'
   ] }
 ];

@@ -1,4 +1,4 @@
-/* Korece konuşma (B1-C1) konuları */
+/* Korece konuşma (A1-C1) konuları */
 window.SPEAKING_TOPICS_KO = [
   {
     "id": "ko-sp-work",
@@ -124,6 +124,36 @@ window.SPEAKING_TOPICS_KO = [
       "환경 문제를 해결하기 위해 개인과 정부 중 누가 더 큰 역할을 해야 할까요?",
       "일회용품 사용을 줄이는 가장 좋은 방법은 무엇일까요?",
       "경제 성장과 환경 보호를 동시에 이루려면 어떻게 해야 할까요?"
+    ]
+  },
+  {
+    "id": "ko-sp-intro",
+    "part": 1,
+    "topic": "Kendini tanıtma",
+    "questions": [
+      "이름이 뭐예요?",
+      "어느 나라 사람이에요?",
+      "몇 살이에요?"
+    ]
+  },
+  {
+    "id": "ko-sp-family",
+    "part": 1,
+    "topic": "Aile",
+    "questions": [
+      "가족이 몇 명이에요?",
+      "형제자매가 있어요?",
+      "가족 중에 누구와 가장 가까워요?"
+    ]
+  },
+  {
+    "id": "ko-sp-daily",
+    "part": 1,
+    "topic": "Günlük rutin",
+    "questions": [
+      "매일 몇 시에 일어나요?",
+      "아침에 뭐 먹어요?",
+      "저녁에 보통 뭐 해요?"
     ]
   }
 ];

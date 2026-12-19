@@ -1,4 +1,4 @@
-/* Almanca boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 80 cümle */
+/* Almanca boşluk doldurma soruları — A1, A2, B1, B2 ve C1 seviyelerinde 100 cümle */
 window.CLOZE_QUESTIONS_DE = [
   /* ---------- B1 ---------- */
   { level: 'B1', sentence: 'Ich ___ jeden Morgen um sieben Uhr auf.', answer: 'stehe', options: ['stehe', 'stehst', 'steht', 'stehen'] },
@@ -85,5 +85,26 @@ window.CLOZE_QUESTIONS_DE = [
   { level: 'A2', sentence: 'Ich ___ morgen meine Oma besuchen.', answer: 'werde', options: ['werde', 'wirst', 'wird', 'werden'] },
   { level: 'A2', sentence: 'Er ___ heute nicht kommen, weil er krank ist.', answer: 'kann', options: ['kann', 'kannst', 'können', 'könnt'] },
   { level: 'A2', sentence: 'Wir sitzen in ___ Küche.', answer: 'der', options: ['der', 'dem', 'den', 'das'] },
-  { level: 'A2', sentence: 'Ich möchte ___ Tasse Tee, bitte.', answer: 'eine', options: ['eine', 'einen', 'ein', 'einem'] }
+  { level: 'A2', sentence: 'Ich möchte ___ Tasse Tee, bitte.', answer: 'eine', options: ['eine', 'einen', 'ein', 'einem'] },
+  /* ---------- A1 ---------- */
+  { level: 'A1', sentence: 'Ich ___ Anna.', answer: 'heiße', options: ['heiße', 'heißt', 'heißen', 'heiß'] },
+  { level: 'A1', sentence: '___ kommst du?', answer: 'Woher', options: ['Woher', 'Wohin', 'Wo', 'Wer'] },
+  { level: 'A1', sentence: 'Ich komme ___ Deutschland.', answer: 'aus', options: ['aus', 'in', 'nach', 'bei'] },
+  { level: 'A1', sentence: 'Das ___ ein Buch.', answer: 'ist', options: ['ist', 'bist', 'sind', 'sein'] },
+  { level: 'A1', sentence: 'Wir ___ Studenten.', answer: 'sind', options: ['sind', 'ist', 'seid', 'bin'] },
+  { level: 'A1', sentence: 'Das ist ___ Freund.', answer: 'mein', options: ['mein', 'meine', 'meinen', 'meinem'] },
+  { level: 'A1', sentence: 'Wie ___ du?', answer: 'heißt', options: ['heißt', 'heiße', 'heißen', 'heiß'] },
+  { level: 'A1', sentence: 'Ich wohne ___ Wien.', answer: 'in', options: ['in', 'am', 'im', 'aus'] },
+  { level: 'A1', sentence: 'Er ___ aus der Schweiz.', answer: 'kommt', options: ['kommt', 'komme', 'kommen', 'kommst'] },
+  { level: 'A1', sentence: 'Ich ___ 25 Jahre alt.', answer: 'bin', options: ['bin', 'ist', 'bist', 'sind'] },
+  { level: 'A1', sentence: 'Meine Mutter ___ Lehrerin.', answer: 'ist', options: ['ist', 'bin', 'bist', 'sind'] },
+  { level: 'A1', sentence: 'Wir wohnen ___ einem Haus.', answer: 'in', options: ['in', 'am', 'im', 'an'] },
+  { level: 'A1', sentence: 'Das Kind ___ sechs Jahre alt.', answer: 'ist', options: ['ist', 'bist', 'bin', 'sind'] },
+  { level: 'A1', sentence: 'Ich habe ___ Hund.', answer: 'einen', options: ['einen', 'ein', 'eine', 'einem'] },
+  { level: 'A1', sentence: '___ ist das? — Das ist mein Vater.', answer: 'Wer', options: ['Wer', 'Was', 'Wo', 'Wie'] },
+  { level: 'A1', sentence: 'Ich ___ gern Musik.', answer: 'höre', options: ['höre', 'hörst', 'hört', 'hören'] },
+  { level: 'A1', sentence: 'Am Montag ___ ich Deutsch.', answer: 'lerne', options: ['lerne', 'lernst', 'lernt', 'lernen'] },
+  { level: 'A1', sentence: 'Die Kinder ___ im Zimmer.', answer: 'sind', options: ['sind', 'ist', 'bin', 'seid'] },
+  { level: 'A1', sentence: 'Ich möchte ___ Apfel, bitte.', answer: 'einen', options: ['einen', 'ein', 'eine', 'einem'] },
+  { level: 'A1', sentence: 'Der Tisch ___ im Zimmer.', answer: 'steht', options: ['steht', 'stehe', 'stehst', 'stehen'] }
 ];

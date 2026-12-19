@@ -1,5 +1,26 @@
-/* Boşluk doldurma soruları — A2, B1, B2 ve C1 seviyelerinde 102 cümle */
+/* Boşluk doldurma soruları — A1, A2, B1, B2 ve C1 seviyelerinde 122 cümle */
 window.CLOZE_QUESTIONS = [
+  /* ---------- A1 ---------- */
+  { level: 'A1', sentence: 'I ___ a student.', answer: 'am', options: ['am', 'is', 'are', 'be'] },
+  { level: 'A1', sentence: 'She ___ my sister.', answer: 'is', options: ['is', 'am', 'are', 'be'] },
+  { level: 'A1', sentence: 'They ___ from Turkey.', answer: 'are', options: ['are', 'is', 'am', 'be'] },
+  { level: 'A1', sentence: 'My name ___ Ali.', answer: 'is', options: ['is', 'am', 'are', 'be'] },
+  { level: 'A1', sentence: 'I ___ nine years old.', answer: 'am', options: ['am', 'is', 'are', 'be'] },
+  { level: 'A1', sentence: 'This ___ a book.', answer: 'is', options: ['is', 'am', 'are', 'be'] },
+  { level: 'A1', sentence: 'We ___ happy.', answer: 'are', options: ['are', 'is', 'am', 'be'] },
+  { level: 'A1', sentence: 'He ___ a teacher.', answer: 'is', options: ['is', 'am', 'are', 'be'] },
+  { level: 'A1', sentence: 'I ___ a pen.', answer: 'have', options: ['have', 'has', 'am', 'is'] },
+  { level: 'A1', sentence: 'She ___ a cat.', answer: 'has', options: ['has', 'have', 'is', 'are'] },
+  { level: 'A1', sentence: 'I ___ apples.', answer: 'like', options: ['like', 'likes', 'liking', 'to like'] },
+  { level: 'A1', sentence: 'He ___ football.', answer: 'plays', options: ['plays', 'play', 'playing', 'to play'] },
+  { level: 'A1', sentence: '___ you like tea?', answer: 'Do', options: ['Do', 'Does', 'Is', 'Are'] },
+  { level: 'A1', sentence: '___ your father work in a bank?', answer: 'Does', options: ['Does', 'Do', 'Is', 'Are'] },
+  { level: 'A1', sentence: 'I ___ not like coffee.', answer: 'do', options: ['do', 'does', 'am', 'is'] },
+  { level: 'A1', sentence: 'Where ___ you from?', answer: 'are', options: ['are', 'is', 'am', 'do'] },
+  { level: 'A1', sentence: 'How old ___ he?', answer: 'is', options: ['is', 'are', 'am', 'do'] },
+  { level: 'A1', sentence: 'My mother ___ a doctor.', answer: 'is', options: ['is', 'are', 'am', 'be'] },
+  { level: 'A1', sentence: 'The children ___ in the park.', answer: 'are', options: ['are', 'is', 'am', 'be'] },
+  { level: 'A1', sentence: 'I ___ to school every day.', answer: 'go', options: ['go', 'goes', 'going', 'to go'] },
   /* ---------- A2 ---------- */
   { level: 'A2', sentence: 'She ___ to school every morning.', answer: 'goes', options: ['goes', 'go', 'going', 'gone'] },
   { level: 'A2', sentence: 'There ___ a book on the table.', answer: 'is', options: ['is', 'are', 'be', 'am'] },

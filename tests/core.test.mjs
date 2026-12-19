@@ -147,7 +147,7 @@ test('writeCandidates her anlamın kendisini içerir', () => {
 
 test('normalizeDB ekstra ilerleme alanını onarır', () => {
   const fresh = core.normalizeDB(null, '2026-12-15');
-  assert.deepEqual(fresh.extra, { grammar: { answered: 0, correct: 0, byTopic: {} }, cloze: { answered: 0, correct: 0, byLevel: {} }, speaking: { scored: 0 } });
+  assert.deepEqual(fresh.extra, { grammar: { answered: 0, correct: 0, byTopic: {}, favTopics: {}, notes: {}, lastTopic: '', bestTime: 0, lastScore: 0, lastTotal: 0, lastAt: '' }, cloze: { answered: 0, correct: 0, byLevel: {}, fav: {}, bestTime: 0, bestByLevel: {}, lastLevel: '', lastScore: 0, lastTotal: 0, lastAt: '' }, speaking: { scored: 0, fav: {}, history: [], lastTopic: '' }, quiz: { levelId: '', mode: '', title: '', correct: 0, total: 0, elapsed: 0, exam: false, at: '', lang: '' } });
 
   const fixed = core.normalizeDB({
     extra: {
@@ -160,7 +160,7 @@ test('normalizeDB ekstra ilerleme alanını onarır', () => {
   assert.equal(fixed.extra.grammar.correct, 5);
   assert.deepEqual(fixed.extra.grammar.byTopic['g-to-be'], { answered: 2, correct: 1 });
   assert.deepEqual(fixed.extra.grammar.byTopic.x, { answered: 0, correct: 0 });
-  assert.deepEqual(fixed.extra.cloze, { answered: 0, correct: 0, byLevel: {} });
+  assert.deepEqual(fixed.extra.cloze, { answered: 0, correct: 0, byLevel: {}, fav: {}, bestTime: 0, bestByLevel: {}, lastLevel: '', lastScore: 0, lastTotal: 0, lastAt: '' });
   assert.equal(fixed.extra.speaking.scored, 0);
 
   const kept = core.normalizeDB({ extra: { grammar: { answered: 4, correct: 3, byTopic: { a: { answered: 1, correct: 1 } } } } }, '2026-12-15');

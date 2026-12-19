@@ -45,6 +45,8 @@ for (const id of expected) {
     if (e.p !== undefined && !POS.has(e.p)) err(at + ' "' + e.w + '" geçersiz tür: ' + e.p);
     if (e.p === undefined && !NO_P_FILES.has(id)) warn(at + ' "' + e.w + '" kelime türü (p) yok');
     if (e.ex !== undefined && (typeof e.ex !== 'string' || !e.ex.trim())) err(at + ' "' + e.w + '" örnek cümle (ex) boş');
+    if (e.exTr !== undefined && (typeof e.exTr !== 'string' || !e.exTr.trim())) err(at + ' "' + e.w + '" örnek çevirisi (exTr) boş');
+    if (e.exTr !== undefined && (e.ex === undefined || typeof e.ex !== 'string' || !e.ex.trim())) err(at + ' "' + e.w + '" exTr var ama ex yok');
     if (id.startsWith('zh-')) {
       if (typeof e.py !== 'string' || !e.py.trim()) err(at + ' "' + e.w + '" pinyin (py) yok');
       if (!/[\u4e00-\u9fff]/.test(e.w)) err(at + ' "' + e.w + '" Çince karakter içermiyor');
