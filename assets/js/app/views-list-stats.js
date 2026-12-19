@@ -637,11 +637,15 @@
         '<h3 class="panel-title">Son yanlış bilinen öğrenilmiş kelimeler</h3>' +
         '<p class="panel-desc">Öğrenilmiş kelimeler içinde son yanlışlar.</p>' +
         recentWrongKnownHTML +
+        (recentWrongKnown.length ? '<button class="btn btn-ghost run-btn" data-act="recent-wrong-known-run">Son yanlış öğrenilenleri çalış (' + Math.min(recentWrongKnown.length, ROUND) + ')</button>' : '') +
+        (recentWrongKnown.length ? '<button class="btn btn-ghost run-btn" data-act="recent-wrong-known-cards">Son yanlış öğrenilenleri kart olarak çalış (' + Math.min(recentWrongKnown.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok yanlış öğrenilmiş kelimeler</h3>' +
         '<p class="panel-desc">Öğrenilmiş kelimeler içinde en çok yanlış.</p>' +
         mostWrongKnownHTML +
+        (mostWrongKnown.length ? '<button class="btn btn-ghost run-btn" data-act="most-wrong-known-run">En çok yanlış öğrenilenleri çalış (' + Math.min(mostWrongKnown.length, ROUND) + ')</button>' : '') +
+        (mostWrongKnown.length ? '<button class="btn btn-ghost run-btn" data-act="most-wrong-known-cards">En çok yanlış öğrenilenleri kart olarak çalış (' + Math.min(mostWrongKnown.length, CARD_ROUND) + ')</button>' : '') +
       '</div>' +
       '<div class="panel">' +
         '<h3 class="panel-title">En çok yanlış favori kelimeler</h3>' +
