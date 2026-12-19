@@ -279,6 +279,8 @@
           if (typeof inc.card === 'number' && (typeof cur.card !== 'number' || inc.card > cur.card)) cur.card = inc.card;
           if (inc.read === true) cur.read = true;
         });
+        if (!db.extra.cloze.fav || typeof db.extra.cloze.fav !== 'object') db.extra.cloze.fav = {};
+        Object.keys(ic.fav || {}).forEach(function (s) { db.extra.cloze.fav[s] = true; });
         if (!db.extra.cloze.byLevel || typeof db.extra.cloze.byLevel !== 'object') db.extra.cloze.byLevel = {};
         Object.keys(ic.byLevel || {}).forEach(function (lv) {
           var cur = db.extra.cloze.byLevel[lv];
