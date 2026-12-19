@@ -250,6 +250,10 @@
       Object.keys(incoming.days || {}).forEach(function (d) {
         if (!db.days[d] || (incoming.days[d] || 0) > (db.days[d] || 0)) db.days[d] = incoming.days[d];
       });
+      // Bugünün sayacı da birleştir (aynı gün için en yüksek değer korunur).
+      if (incoming.daily && incoming.daily.date === todayStr()) {
+        db.daily.count = Math.max(db.daily.count || 0, incoming.daily.count || 0);
+      }
       if (incoming.extra) {
         var ig = incoming.extra.grammar || {};
         var ic = incoming.extra.cloze || {};
