@@ -258,11 +258,42 @@
         var ig = incoming.extra.grammar || {};
         var ic = incoming.extra.cloze || {};
         var isp = incoming.extra.speaking || {};
+        var iq = incoming.extra.quiz || {};
         db.extra.grammar.answered = (db.extra.grammar.answered || 0) + (ig.answered || 0);
         db.extra.grammar.correct = (db.extra.grammar.correct || 0) + (ig.correct || 0);
         db.extra.cloze.answered = (db.extra.cloze.answered || 0) + (ic.answered || 0);
         db.extra.cloze.correct = (db.extra.cloze.correct || 0) + (ic.correct || 0);
         db.extra.speaking.scored = (db.extra.speaking.scored || 0) + (isp.scored || 0);
+        // byTopic ve byLevel haritalarını konu bazında birleştir (en yüksek değerler korunur).
+        if (!db.extra.grammar.byTopic || typeof db.extra.grammar.byTopic !== 'object') db.extra.grammar.byTopic = {};
+        Object.keys(ig.byTopic || {}).forEach(function (id) {
+          var cur = db.extra.grammar.byTopic[id];
+          var inc = ig.byTopic[id];
+          if (!cur) { db.extra.grammar.byTopic[id] = JSON.parse(JSON.stringify(inc)); return; }
+          cur.answered = (cur.answered || 0) + (inc.answered || 0);
+          cur.correct = (cur.correct || 0) + (inc.correct || 0);
+          if (typeof inc.card === 'number' && (typeof cur.card !== 'number' || inc.card > cur.card)) cur.card = inc.card;
+          if (inc.read === true) cur.read = true;
+        });
+        if (!db.extra.cloze.byLevel || typeof db.extra.cloze.byLevel !== 'object') db.extra.cloze.byLevel = {};
+        Object.keys(ic.byLevel || {}).forEach(function (lv) {
+          var cur = db.extra.cloze.byLevel[lv];
+          var inc = ic.byLevel[lv];
+          if (!cur) { db.extra.cloze.byLevel[lv] = JSON.parse(JSON.stringify(inc)); return; }
+          cur.answered = (cur.answered || 0) + (inc.answered || 0);
+          cur.correct = (cur.correct || 0) + (inc.correct || 0);
+        });
+        // Speaking geçmişi: en yeni 10 kayıt birleştirilir.
+        if (Array.isArray(isp.history)) {
+          if (!Array.isArray(db.extra.speaking.history)) db.extra.speaking.history = [];
+          db.extra.speaking.history = db.extra.speaking.history.concat(isp.history);
+          db.extra.speaking.history.sort(function (a, b) { return String(b && b.at || '').localeCompare(String(a && a.at || '')); });
+          db.extra.speaking.history = db.extra.speaking.history.slice(0, 10);
+        }
+        // Quiz özeti: daha yeni olan korunur.
+        if (iq && iq.at && (!db.extra.quiz || !db.extra.quiz.at || iq.at > db.extra.quiz.at)) {
+          db.extra.quiz = JSON.parse(JSON.stringify(iq));
+        }
       }
     } else {
       db = incoming;
