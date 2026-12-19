@@ -531,6 +531,7 @@
       if (!fl) return;
       state.listFilter = fl;
       state.listLimit = LIST_PAGE;
+      state.listSelected = {};
       render();
       return;
     }
