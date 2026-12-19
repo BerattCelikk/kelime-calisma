@@ -241,6 +241,8 @@
           if ((b.box || 0) > (a.box || 0)) a.box = b.box;
           if (b.lastSeen && (!a.lastSeen || b.lastSeen > a.lastSeen)) a.lastSeen = b.lastSeen;
           if (b.due && (!a.due || b.due < a.due)) a.due = b.due;
+          a.ok = Math.max(a.ok || 0, b.ok || 0);
+          a.bad = Math.max(a.bad || 0, b.bad || 0);
         });
         Object.keys(inc.known || {}).forEach(function (w) { cur.known[w] = inc.known[w]; });
         Object.keys(inc.fav || {}).forEach(function (w) { cur.fav[w] = true; });
