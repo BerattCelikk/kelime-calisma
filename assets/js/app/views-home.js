@@ -356,6 +356,15 @@
     return res;
   }
 
+  function dueItems(lang) {
+    var res = [];
+    langLevels(lang).forEach(function (l) {
+      var st = lstate(l.id);
+      data(l.id).forEach(function (e) { if (isDue(e, st)) res.push({ e: e, levelId: l.id }); });
+    });
+    return res;
+  }
+
   function favWrongItems(lang) {
     var res = [];
     langLevels(lang).forEach(function (l) {
@@ -603,7 +612,7 @@
         '<span><span class="mix-title">Karma Çalış</span><span class="mix-sub">' + LANGS[lang].label + ' · tüm seviyelerden ' + ROUND_MIX + ' soru · ' + QTYPES[qtype].label + '</span></span>' +
         '<span class="mix-arrow" aria-hidden="true">→</span>' +
       '</button>' +
-      (dueItems.length ? '<div class="panel"><h3 class="panel-title">Bugün çalışılacaklar (' + dueItems.length + ')</h3><p class="panel-desc">Tekrar zamanı gelen kelimeler.</p><ul class="stat-word-list">' + dueItems.slice(0, 5).map(function (x) { return '<li class="stat-word"><span class="stat-word-main"><span class="w-word" lang="' + levelById(x.levelId).lang + '">' + formatWord(x.e) + '</span><span class="w-tr">' + esc(x.e.tr) + '</span></span><span class="pos-chip">' + esc(levelById(x.levelId).code) + '</span></li>'; }).join('') + '</ul><button class="btn btn-primary run-btn" data-act="today-run">Bugünü çalış</button></div>' : '') +
+      (dueItems.length ? '<div class="panel"><h3 class="panel-title">Bugün çalışılacaklar (' + dueItems.length + ')</h3><p class="panel-desc">Tekrar zamanı gelen kelimeler.</p><ul class="stat-word-list">' + dueItems.slice(0, 5).map(function (x) { return '<li class="stat-word"><span class="stat-word-main"><span class="w-word" lang="' + levelById(x.levelId).lang + '">' + formatWord(x.e) + '</span><span class="w-tr">' + esc(x.e.tr) + '</span></span><span class="pos-chip">' + esc(levelById(x.levelId).code) + '</span></li>'; }).join('') + '</ul><button class="btn btn-primary run-btn" data-act="today-run">Bugünü çalış</button><button class="btn btn-ghost run-btn" data-act="due-cards">Bugünü kart olarak çalış</button></div>' : '') +
       (lastGrammarTopic ? '<div class="panel"><h3 class="panel-title">Gramerde devam et</h3><p class="panel-desc">' + esc(lastGrammarTopic.title) + ((db.extra && db.extra.grammar && db.extra.grammar.bestTime) ? ' · en iyi süre ' + db.extra.grammar.bestTime + ' sn' : '') + ((db.extra && db.extra.grammar && db.extra.grammar.lastTotal) ? ' · son: ' + (db.extra.grammar.lastScore || 0) + '/' + db.extra.grammar.lastTotal : '') + (lastGrammarAt && !isNaN(Date.parse(lastGrammarAt)) ? ' · ' + new Date(lastGrammarAt).toLocaleDateString('tr-TR') : '') + '</p><button class="btn btn-primary run-btn" data-act="grammar-continue">Devam et</button></div>' : '') +
       (lastClozeLevel ? '<div class="panel"><h3 class="panel-title">Boşluk doldurmada devam et</h3><p class="panel-desc">Son seviye: ' + esc(lastClozeLevel === 'all' ? 'Tümü' : lastClozeLevel) + ((db.extra && db.extra.cloze && db.extra.cloze.bestTime) ? ' · en iyi süre ' + db.extra.cloze.bestTime + ' sn' : '') + (((db.extra && db.extra.cloze && db.extra.cloze.bestByLevel && db.extra.cloze.bestByLevel[lastClozeLevel] && db.extra.cloze.bestByLevel[lastClozeLevel] !== (db.extra.cloze.bestTime || 0)) ? ' · seviye en iyi ' + db.extra.cloze.bestByLevel[lastClozeLevel] + ' sn' : '')) + ((db.extra && db.extra.cloze && db.extra.cloze.lastTotal) ? ' · son: ' + (db.extra.cloze.lastScore || 0) + '/' + db.extra.cloze.lastTotal : '') + (lastClozeAt && !isNaN(Date.parse(lastClozeAt)) ? ' · ' + new Date(lastClozeAt).toLocaleDateString('tr-TR') : '') + '</p><button class="btn btn-primary run-btn" data-act="cloze-continue">Devam et</button></div>' : '') +
       (lastSpeakingTopic ? '<div class="panel"><h3 class="panel-title">Speakingde devam et</h3><p class="panel-desc">' + esc(lastSpeakingTopic.topic) + ((db.extra && db.extra.speaking && db.extra.speaking.scored) ? ' · ' + db.extra.speaking.scored + ' değerlendirme' : '') + (lastSpeakingEval && lastSpeakingEval.result ? ' · son: ' + esc(String(lastSpeakingEval.result).slice(0, 60)) : '') + (lastSpeakingEval && lastSpeakingEval.at && !isNaN(Date.parse(lastSpeakingEval.at)) ? ' · ' + new Date(lastSpeakingEval.at).toLocaleDateString('tr-TR') : '') + '</p><button class="btn btn-primary run-btn" data-act="speaking-continue">Devam et</button></div>' : '') +

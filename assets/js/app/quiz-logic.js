@@ -417,6 +417,18 @@
     render();
   }
 
+  function startDueCards() {
+    var lang = state.lang;
+    var items = dueItems(lang).slice(0, CARD_ROUND);
+    if (!items.length) return;
+    state.cards = { lang: lang, items: items, idx: 0, revealed: false, known: 0, unknown: 0, wrong: [], done: false };
+    if (state.view === 'home') state.homeScroll = window.scrollY || 0;
+    state.view = 'cards';
+    pushHistory();
+    scrollTop();
+    render();
+  }
+
   function startLevelCards(levelId) {
     var lv = levelById(levelId);
     var st = lstate(levelId);

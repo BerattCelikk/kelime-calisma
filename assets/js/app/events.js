@@ -738,6 +738,7 @@
       launchQuiz({ levelId: dlvl, lang: dlv.lang, mode: 'normal', title: LANGS[dlv.lang].label + ' · Günün kelimesi', items: [{ e: dentry, levelId: dlvl }], qtype: db.settings.qtype });
       return;
     }
+    if (act === 'due-cards') { startDueCards(); return; }
     if (act === 'daily-cards') {
       var dlvl = el.dataset.level;
       var dw = el.dataset.word;
