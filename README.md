@@ -1,4 +1,4 @@
-# Kelime — İngilizce, Almanca, Çince & Korece Kelime Çalışması https://groups.google.com/g/odak-kutuphane-test
+# Kelime — İngilizce, Almanca, Çince & Korece Kelime Çalışması 
 
 Telefon için tasarlanmış, tek sayfalık kelime çalışma sitesi. GitHub Pages'te doğrudan çalışır; sunucu veya veritabanı gerekmez. İnternete bağlanmadan da açılabilir (service worker + tarayıcı kaydı).
 
